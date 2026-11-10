@@ -1,122 +1,120 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useEffect, useReducer, useState } from 'react'
+import { Icona } from './Art.jsx'
+import { Cami, Llico } from './Apren.jsx'
+import { LLICONS } from './contingut.js'
+import { CLAU, esOberta, recuperaPartida, redueix } from './estat.js'
+import { Puzle, Vestíbul } from './Jocs.jsx'
+import { SobreRodes } from './SobreRodes.jsx'
+import { Ajustos, Armari, Botiga, Comunitat, Donacio, Habitacio } from './Pantalles.jsx'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+const pestanyes = [['armari', 'Armari'], ['botiga', 'Botiga'], ['jocs', 'Jocs'], ['social', 'Social']]
+const vistes = ['habitacio', 'armari', 'botiga', 'jocs', 'social', 'apren', 'cursa', 'puzle', 'donacio', 'ajustos']
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function vistaActual() {
+  const id = window.location.hash.slice(1)
+  if (vistes.includes(id) || /^(llico|armari)\/[a-z]+$/.test(id)) return id
+  return 'habitacio'
 }
 
-export default App
+export default function App() {
+  const [partida, accio] = useReducer(redueix, undefined, () => recuperaPartida())
+  const [vista, posaVista] = useState(vistaActual)
+  const [pagina, detall] = vista.split('/')
+  const a = (dest) => () => navega(dest)
+  const aCasa = a('habitacio')
+  const aJocs = a('jocs')
+  const alCami = a('apren')
+
+  useEffect(() => {
+    function canvi() {
+      posaVista(vistaActual())
+    }
+    window.addEventListener('hashchange', canvi)
+    return () => window.removeEventListener('hashchange', canvi)
+  }, [])
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [vista])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(CLAU, JSON.stringify(partida))
+    } catch {
+      // La partida es pot jugar durant la sessió encara que el navegador bloquegi el desat.
+    }
+  }, [partida])
+
+  function navega(dest) {
+    if (vista === dest) return
+    window.location.hash = dest
+    posaVista(dest)
+  }
+
+  function obreLlico(id) {
+    if (esOberta(partida.lliçons, id)) navega('llico/' + id)
+  }
+
+  function desaAspecte(aspecte) {
+    accio({ tipus: 'aspecte', aspecte })
+    navega('habitacio')
+  }
+
+  function premia(joc, id) {
+    accio({ tipus: 'premiJoc', joc, id })
+  }
+
+  const llico = LLICONS.find(l => l.id === detall && esOberta(partida.lliçons, l.id))
+  const activa = ['apren', 'llico', 'cursa', 'puzle'].includes(pagina) ? 'jocs' : pagina
+  const immersiva = ['cursa', 'puzle'].includes(pagina) || (pagina === 'llico' && Boolean(llico))
+  let contingut
+  switch (pagina) {
+    case 'armari':
+      contingut = <Armari key={vista} partida={partida} desa={desaAspecte} enrere={aCasa} inicial={detall}/>
+      break
+    case 'botiga':
+      contingut = <Botiga partida={partida} enrere={aCasa} compra={id => accio({ tipus: 'compra', id })}
+        prova={id => navega('armari/' + id)} equipa={peca => desaAspecte({ ...partida.aspecte, [peca.ranura]: peca.id })}/>
+      break
+    case 'jocs':
+      contingut = <Vestíbul monedes={partida.monedes} enrere={aCasa} navega={navega}/>
+      break
+    case 'apren':
+    case 'llico':
+      contingut = pagina === 'llico' && llico
+        ? <Llico key={llico.id} llico={llico} registre={partida.lliçons[llico.id]} aspecte={partida.aspecte}
+          desaResultat={(id, puntuacio) => accio({ tipus: 'lliço', id, puntuacio })}
+          obrir={obreLlico} enrere={alCami}/>
+        : <Cami partida={partida} obrir={obreLlico} enrere={aJocs}/>
+      break
+    case 'cursa':
+      contingut = <SobreRodes partida={partida} accio={accio} enrere={aJocs}/>
+      break
+    case 'puzle':
+      contingut = <Puzle aspecte={partida.aspecte} premia={premia} enrere={aJocs}/>
+      break
+    case 'social':
+      contingut = <Comunitat partida={partida} enrere={aCasa} vota={id => accio({ tipus: 'vot', id })}/>
+      break
+    case 'donacio':
+      contingut = <Donacio partida={partida} enrere={aCasa} registra={codi => accio({ tipus: 'donacio', codi })}/>
+      break
+    case 'ajustos':
+      contingut = <Ajustos partida={partida} enrere={aCasa} desaNom={nom => accio({ tipus: 'nom', nom })}
+        reinicia={() => { accio({ tipus: 'reinicia' }); navega('habitacio') }}/>
+      break
+    default:
+      contingut = <Habitacio partida={partida} accio={accio} navega={navega}/>
+  }
+
+  return <div className={'app app--' + pagina + (immersiva ? ' app--immersiva' : '')}>
+    <main className="pantalla">{contingut}</main>
+    {!immersiva && <nav className="navegacio" aria-label="Navegació principal">
+      {pestanyes.map(([id, text]) => <a key={id} href={'#' + id} className={activa === id ? 'activa' : ''}
+        aria-current={activa === id ? 'page' : undefined} onClick={event => { event.preventDefault(); navega(id) }}>
+        <Icona nom={id} mida={32}/><span>{text}</span>
+      </a>)}
+    </nav>}
+  </div>
+}

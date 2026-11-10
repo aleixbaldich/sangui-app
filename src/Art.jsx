@@ -1,0 +1,101 @@
+const simbols = {
+  aigua: <><path d="M12 2c0 4 7 8 7 13a7 7 0 0 1-14 0c0-5 5-9 7-13Z" fill="#64c5ef"/><path d="M8 15c0 2 1 3 3 4" stroke="#e0f8ff"/></>,
+  energia: <path d="m14 2-9 12h6l-1 8 9-12h-6Z" fill="#ffd363"/>,
+  sang: <><path d="M9 2h6v4H9z" fill="#ffded3"/><rect x="5" y="6" width="14" height="15" rx="3" fill="#fff1e4"/><path d="M6 13q5 2 12 0v5q0 2-2 2H8q-2 0-2-2Z" fill="#e75157" stroke="none"/><path d="M12 21v2"/></>,
+  moneda: <><circle cx="12" cy="12" r="9" fill="#ffce59"/><circle cx="12" cy="12" r="6.6" stroke="#c38834"/><path d="M13 7h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-3m2-9v11"/></>,
+  armari: <><path d="m4 4 9-2 7 3v17H4z" fill="#ba784d"/><path d="M4 5h12v16H4z" fill="#e9a86b"/><path d="M10 5v16M7 12h1m4 0h1m3-7 4-1"/></>,
+  botiga: <><path d="M4 10h16v11H4z" fill="#f7c392"/><path d="M7 13h5v5H7zm8 0h3v8h-3z" fill="#9dd7ee"/><path d="m2 9 3-6h14l3 6v3q-3 2-5 0-2 2-5 0-3 2-5 0-2 2-5 0z" fill="#ec5c5d"/><path d="m8 4-1 7m5-7v7m4-7 1 7" stroke="#fff5e3"/></>,
+  jocs: <><path d="M12 3h9v7h-5l-3 2V9h-1Z" fill="#ec5c65"/><path d="M7 10h10c3 0 4 2 5 7s-3 6-5 3l-1-2H8l-1 2c-2 3-6 2-5-3s2-7 5-7Z" fill="#8799b0"/><path d="M7 13v5m-2-2.5h4m7-1h.1m2 2h.1M16 5h2m-1 2h.1" stroke="#ffedac"/></>,
+  social: <><path d="M2 6q6-1 10-4 4 3 10 4v6q0 6-10 10Q2 18 2 12Z" fill="#7b91bd"/><path d="M5 8q5-1 7-3 2 2 7 3v4q0 4-7 7-7-3-7-7Z" fill="#b5d5ea"/><circle cx="12" cy="10" r="2.5" fill="#f6848c"/><path d="M7 16c0-5 10-5 10 0" fill="#f6848c"/></>,
+  estrella: <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#ffd66b"/>,
+  cor: <path d="M12 21 3 12C-2 5 6 1 12 7c6-6 14-2 9 5Z" fill="#f57e8b"/>,
+  trofeu: <><path d="M7 3h10v7a5 5 0 0 1-10 0Z" fill="#ffc75d"/><path d="M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 3v5m-5 1h10"/></>,
+  gorra: <><path d="M4 15c0-6 3-10 9-10s9 4 9 10l-10 2Z" fill="#ba6975"/><path d="M12 6q-4 3-4 9m6-9q4 3 5 8m-7 3c-6-3-10-2-11 0s3 4 6 2Z" fill="#445975"/></>,
+  ulleres: <><path d="M2 8h8l2 2 2-2h8l-2 8h-5l-3-4-3 4H4Z" fill="#35394a"/><path d="m5 10 3 3m8-3 3 3" stroke="#9cbacc"/></>,
+  dessuadora: <><path d="m7 4-4 3-2 7 4 2 1-3v7h12v-7l1 3 4-2-2-7-4-3q-5 5-10 0Z" fill="#5595c9"/><path d="M8 6q4 5 8 0m-6 4v4m4-4v4m-5 3h6" stroke="#dcf1ff"/></>,
+  corona: <><path d="m3 7 5 4 4-8 4 8 5-4-2 13H5Z" fill="#ffd466"/><path d="M5 17h14m-7-4v2"/><circle cx="12" cy="3" r="1.5" fill="#ffe8a3"/></>,
+  ales: <><path d="M11 20C3 19 1 12 2 5l5 5-1-5c5 4 7 9 5 15Zm2 0c8-1 10-8 9-15l-5 5 1-5c-5 4-7 9-5 15Z" fill="#c9eef8"/><path d="m5 12 4 5m10-5-4 5" stroke="#6ea6bb"/></>,
+  ajustos: <><path d="m10 3 4 0 1 3 3 1 3 3-2 3v3l-3 2-2 3h-4l-2-3-3-2v-3l-2-3 3-3 3-1Z" fill="#ffebd4"/><circle cx="12" cy="12" r="3" fill="#ba4650"/></>,
+  qr: <path d="M3 3h6v6H3zm12 0h6v6h-6zM3 15h6v6H3zm12 0h2v2h-2zm4 4h2v2h-2zm1-6h1v2h-1zm-6 6h2v2h-2z"/>,
+  pany: <><rect x="5" y="10" width="14" height="11" rx="3" fill="#c5b9b5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
+  fet: <path d="m5 12 4 4 10-9" strokeWidth="3"/>,
+  enrere: <path d="m15 4-8 8 8 8" strokeWidth="2.8"/>,
+  tanca: <path d="M6 6l12 12M18 6 6 18" strokeWidth="2.8"/>,
+  roda: <><circle cx="12" cy="12" r="9" fill="#57434f"/><circle cx="12" cy="12" r="5" fill="#cad7d8"/><path d="M12 7v10M7 12h10" stroke="#746170"/></>,
+  rellotge: <><circle cx="12" cy="13" r="8" fill="#c5e9f6"/><path d="M12 9v4l4 2M9 2h6m-3 0v3m5 2 2-2"/></>,
+  molles: <><path d="M9 3h6m-6 18h6M12 3v3m0 12v3"/><path d="m9 6 6 2-6 2 6 2-6 2 6 2-6 2" stroke="#8a5b61" strokeWidth="2.2"/></>,
+}
+
+export function Icona({ nom, mida = 24, className }) {
+  return <svg aria-hidden="true" className={className} width={mida} height={mida} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+    {simbols[nom === 'estrelles' ? 'estrella' : nom] ?? simbols.estrella}
+  </svg>
+}
+
+export function Mascota({ aspecte = {}, cansat = false, className = '' }) {
+  const pell = cansat ? '#df8c89' : '#ff2630'
+  const ombra = cansat ? '#b75d67' : '#d70c24'
+  const contorn = '#5c101a'
+  return <svg className={'mascota ' + className} role="img" aria-label={cansat ? 'En Sangui té set' : 'En Sangui somriu'} width="220" height="240" viewBox="0 0 220 240">
+    <ellipse cx="110" cy="223" rx="61" ry="12" fill="#913e45" opacity=".26"/>
+    {aspecte.esquena === 'ales' && <g fill="#c6ebf6" stroke="#527f9f" strokeWidth="3" strokeLinejoin="round">
+      <path d="M66 183C35 178 9 154 6 124c-1-9 6-6 17 9C10 114 7 92 13 89c7-2 15 16 32 28-14-18-20-31-14-35 8-2 13 16 24 26 13 12 22 28 24 45Zm87 0c31-5 57-29 60-59 1-9-6-6-17 9 13-19 16-41 10-44-7-2-15 16-32 28 14-18 20-31 14-35-8-2-13 16-24 26-13 12-22 28-24 45Z"/>
+      <path d="M24 133q13 15 32 20m140-20q-13 15-32 20" stroke="#8dc5e2" fill="none"/>
+    </g>}
+    <g fill={ombra} stroke={contorn} strokeWidth="3.5" strokeLinejoin="round">
+      <path d="M69 201h31c-1 13-6 27-14 27-9 0-14-9-17-27Zm51 0h31c-3 18-8 27-17 27-8 0-13-14-14-27Z"/>
+      <path d="M44 177c-8 0-12 8-12 14 1 8 12 10 18 3l7-9Zm132 0c8 0 12 8 12 14-1 8-12 10-18 3l-7-9Z"/>
+    </g>
+    <path d="M47 138c17-10 36 0 63 13 27-13 46-23 63-13 6 6 7 13 4 20l9 22-13 10-8-7-4 22q-8 9-51 9t-51-9l-4-22-8 7-13-10 9-22c-3-7-2-14 4-20Z"
+      fill="#4b88b8" stroke="#142c4b" strokeWidth="3.8" strokeLinejoin="round"/>
+    <path d="M53 159q10 8 8 22l-5 9-6-9Zm114 0q-10 8-8 22l5 9 6-9ZM63 193q8 8 47 8t47-8l-2 10q-12 7-45 7t-45-7Z" fill="#286294"/>
+    <path d="M44 157q17 12 41 16l25 9 25-9q24-4 41-16M40 175l13 9m127-9-13 9" fill="none" stroke="#77b7e1" strokeWidth="3.2" strokeLinecap="round"/>
+    <path d="M93 172v13m34-13v13" fill="none" stroke="#1a3556" strokeWidth="6" strokeLinecap="round"/>
+    <path d="M93 172v13m34-13v13" fill="none" stroke="#eef8ff" strokeWidth="2.8" strokeLinecap="round"/>
+    <path d="M146 24C131 23 91 51 68 78 46 104 38 128 55 146c12 12 37 11 55 24 18-13 43-12 55-24 17-18 9-41-3-61-12-20-27-40-16-61Z"
+      fill={pell} stroke={contorn} strokeWidth="3.8" strokeLinejoin="round"/>
+    <path d="M141 29c-5 21 8 41 20 62 11 20 14 37 1 52-11 11-34 11-52 23-14-9-34-11-46-19 18 7 42 11 64 2 38-15 41-31 23-69-11-23-16-34-10-51Z" fill={ombra}/>
+    <path d="M52 119c4-35 45-71 81-89-37 26-70 57-81 89Z" fill="#ff9a9a"/>
+    <ellipse cx="90" cy="66" rx="5" ry="11" transform="rotate(43 90 66)" fill="#ffc0bc"/>
+    <circle cx="77" cy="80" r="2.7" fill="#ffc0bc"/>
+    <ellipse cx="72" cy="133" rx="7" ry="3.2" fill="#ff8589"/><ellipse cx="148" cy="133" rx="7" ry="3.2" fill="#ff8589"/>
+    <path d={cansat ? 'M75 95q7-7 13-5m45 0q6-2 13 5' : 'M75 92q6-5 13-4m45 0q7-1 13 4'} fill="none" stroke={contorn} strokeWidth="4" strokeLinecap="round"/>
+    {[81, 139].map(x => <g key={x} transform={`translate(${x} 113)`}>
+      <ellipse rx="15" ry={cansat ? 9 : 15.8} fill="#fff7f2" stroke={contorn} strokeWidth="2.7"/>
+      <ellipse cy="1.6" rx={cansat ? 7 : 10.4} ry={cansat ? 6.8 : 11.9} fill="#64131f"/>
+      {!cansat && <path d="M-8 5Q0 10 8 5a9 9 0 0 1-16 0Z" fill="#d43442"/>}
+      <circle cx="-3" cy={cansat ? 0 : -4} r={cansat ? 2.4 : 3.9} fill="#fff"/>
+      {!cansat && <circle cx="5" cy="7" r="1.6" fill="#fff3eb"/>}
+    </g>)}
+    {cansat ? <path d="M101 143q9-9 18 0" fill="none" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/> : <>
+      <path d="M98 130q1-4 6-2 6 2 12 0 5-2 6 2 1 11-12 13-13-2-12-13Z" fill={contorn}/>
+      <path d="M104 138q4-5 13-3-2 5-7 5-3 0-6-2Z" fill="#ff727a"/>
+    </>}
+    {aspecte.cap === 'gorra' && <g stroke="#4f2029" strokeWidth="3.6" strokeLinejoin="round">
+      <path d="M54 96c0-34 18-60 53-62 34-1 55 17 58 49l-17 16-60-4z" fill="#b96e78"/><path d="M67 92c0-30 11-47 30-55m38 1c14 7 20 22 22 42" fill="none" stroke="#703c47"/>
+      <path d="M84 92c1-14 9-21 23-20 15 1 24 9 26 23" fill="#c34849"/><path d="M90 86l33 3 1 10-35-3z" fill="#2c5278"/><path d="M134 93c17-10 33-15 46-12 17 5 25 13 22 19-4 7-23 3-35 2l-30 1z" fill="#284663"/>
+    </g>}
+    {aspecte.cap === 'corona' && <g stroke="#774022" strokeWidth="3.3" strokeLinejoin="round"><path d="M67 69 59 39l24 14 20-27 18 22 31-20-9 36c-26-7-51-5-76 5z" fill="#ffce61"/><path d="M69 66q37-12 75-2l-2 8q-33-8-71 3Z" fill="#e58d25"/><path d="m103 51 6 5-6 7-6-6z" fill="#f45b63"/><circle cx="59" cy="38" r="5" fill="#ffe78a"/><circle cx="103" cy="25" r="5" fill="#ffe78a"/><circle cx="152" cy="28" r="5" fill="#ffe78a"/></g>}
+    {aspecte.ulls === 'ulleres' && <g transform="translate(0 -12)" stroke="#24222e" strokeWidth="3.4" strokeLinejoin="round"><path d="M54 114q18-7 39-4l15 5 15-5q24-4 45 2l-1 5-4 2c-1 11-4 21-17 23-16 4-27-4-31-17-2-5-10-5-12 0-4 13-12 20-28 17-13-2-16-12-17-23l-4-2z" fill="#2a3448"/><path d="m68 118 10 12m1-14 11 11m39-10 11 12m1-15 10 10" fill="none" stroke="#7991a5" strokeWidth="2.2" opacity=".76"/></g>}
+  </svg>
+}
+
+export function Escenari({ tipus = 'habitacio', aspecte, cansat, text }) {
+  return <div className={'escenari escenari--' + tipus + (aspecte.fons ? ' escenari--estrellat' : '')}>
+    <div className="bombolles" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+    {tipus === 'armari' && <><div className="cortina esquerra"/><div className="cortina dreta"/></>}
+    {text && <span className="bombolla-text">{text}</span>}
+    <div className="pedestal"/>
+    <Mascota aspecte={aspecte} cansat={cansat}/>
+  </div>
+}
+
+export function Mostrador({ jocs = false }) {
+  return <div className={'mostrador ' + (jocs ? 'mostrador--jocs' : '')}>
+    {jocs ? <><div className="cortina esquerra"/><div className="cortina dreta"/></> : <div className="tendal"/>}
+    <div className="prestatge" aria-hidden="true"><Icona nom="armari"/><Icona nom="moneda"/></div>
+    <span className="cartell">{jocs ? 'A jugar!' : 'Benvingut!'}</span>
+    <Mascota aspecte={jocs ? { cap: 'gorra' } : {}}/>
+    <div className="taulell" aria-hidden="true"/>
+  </div>
+}

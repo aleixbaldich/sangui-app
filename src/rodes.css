@@ -1,0 +1,90 @@
+.garatge, .rodes-cursa {
+  display: grid;
+  gap: 14px;
+  padding: 15px 18px 22px;
+}
+.rodes-cursa { flex: 1; align-content: start; touch-action: none; }
+.garatge__presentacio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #9db68c;
+  border-radius: 14px;
+  background: #edf4d8;
+}
+.garatge__presentacio h2 { font-size: 1.38rem; margin: 2px 0; }
+.garatge__presentacio p { font-size: .84rem; }
+.garatge__saldo { display: flex; justify-content: flex-end; }
+.garatge__bloc { display: grid; gap: 8px; }
+.garatge__bloc h2 { font-size: 1.22rem; }
+.garatge__terrenys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.terreny {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 5px;
+  min-height: 49px;
+  padding: 5px 6px;
+  text-align: left;
+  line-height: 1.2;
+  color: var(--tinta);
+  background: #fff1df;
+  border: 1.5px solid #ba7974;
+  border-radius: 10px;
+}
+.terreny[aria-pressed=true] { background: #dff0cd; border-color: #70a676; box-shadow: 0 0 0 1px #70a676 inset; }
+.terreny:disabled { background: #f2d8cf; color: #705359; }
+.terreny strong, .millora strong { display: block; font-size: .89rem; }
+.terreny small, .millora small { display: block; font-size: .71rem; line-height: 1.22; }
+.terreny__mostra {
+  width: 26px;
+  height: 25px;
+  border: 1px solid #a58b78;
+  border-radius: 7px;
+  background: radial-gradient(ellipse at 68% 126%, var(--marge) 0 50%, transparent 51%), var(--cel);
+}
+.terreny:disabled .terreny__mostra { filter: saturate(.4); }
+.garatge__millores { display: grid; gap: 6px; }
+.millora {
+  display: grid;
+  grid-template-columns: 25px 1fr auto;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  color: var(--tinta);
+  background: #ffebd9;
+  border: 1px solid #b87d74;
+  border-radius: 10px;
+}
+.millora .boto { padding: 3px 9px; min-height: 30px; font-size: .83rem; }
+.millora > svg, .terreny > svg { color: #754643; }
+.rodes-hud { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 5px; }
+.rodes-hud > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 35px;
+  font-size: .82rem;
+  font-weight: 900;
+  color: #713b41;
+  background: #fff0db;
+  border: 1px solid #bf7d75;
+  border-radius: 9px;
+}
+.rodes-hud > span.rodes-hud__urgent { color: #8a1c30; background: #ffb9b2; }
+.rodes-escena {
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+  border: 2px solid #a6716d;
+  border-radius: 14px;
+  box-shadow: 0 3px #a96b6354;
+}
+.rodes-paisatge { width: 100%; height: auto; pointer-events: none; }
+.pedals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pedals .boto { min-height: 51px; padding-inline: 5px; touch-action: none; user-select: none; }
+.pedals .premut { translate: 0 2px; filter: brightness(.94); }
+.rodes-ajuda { text-align: center; font-size: .81rem; color: var(--suau); font-weight: 700; }
