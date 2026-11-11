@@ -24,6 +24,7 @@ const simbols = {
   roda: <><circle cx="12" cy="12" r="9" fill="#57434f"/><circle cx="12" cy="12" r="5" fill="#cad7d8"/><path d="M12 7v10M7 12h10" stroke="#746170"/></>,
   rellotge: <><circle cx="12" cy="13" r="8" fill="#c5e9f6"/><path d="M12 9v4l4 2M9 2h6m-3 0v3m5 2 2-2"/></>,
   molles: <><path d="M9 3h6m-6 18h6M12 3v3m0 12v3"/><path d="m9 6 6 2-6 2 6 2-6 2 6 2-6 2" stroke="#8a5b61" strokeWidth="2.2"/></>,
+  insignia: <><path d="m7 14-2 8 7-4 7 4-2-8" fill="#df5863"/><circle cx="12" cy="10" r="8" fill="#ffd363"/><path d="M12 5c0 3 3 4 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6Z" fill="#da344b"/></>,
 }
 
 export function Icona({ nom, mida = 24, className }) {
@@ -71,6 +72,11 @@ export function Mascota({ aspecte = {}, cansat = false, className = '' }) {
       <path d="M98 130q1-4 6-2 6 2 12 0 5-2 6 2 1 11-12 13-13-2-12-13Z" fill={contorn}/>
       <path d="M104 138q4-5 13-3-2 5-7 5-3 0-6-2Z" fill="#ff727a"/>
     </>}
+    {aspecte.pit === 'insignia' && <g stroke="#865224" strokeWidth="1.5" strokeLinejoin="round">
+      <path d="m108 197-2 9 6-3 6 3-2-9" fill="#e64f5a"/>
+      <circle cx="112" cy="194" r="8" fill="#ffda69"/>
+      <path d="M112 189c0 3 3 4 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6Z" fill="#dc3045" stroke="none"/>
+    </g>}
     {aspecte.cap === 'gorra' && <g stroke="#4f2029" strokeWidth="3.6" strokeLinejoin="round">
       <path d="M54 96c0-34 18-60 53-62 34-1 55 17 58 49l-17 16-60-4z" fill="#b96e78"/><path d="M67 92c0-30 11-47 30-55m38 1c14 7 20 22 22 42" fill="none" stroke="#703c47"/>
       <path d="M84 92c1-14 9-21 23-20 15 1 24 9 26 23" fill="#c34849"/><path d="M90 86l33 3 1 10-35-3z" fill="#2c5278"/><path d="M134 93c17-10 33-15 46-12 17 5 25 13 22 19-4 7-23 3-35 2l-30 1z" fill="#284663"/>

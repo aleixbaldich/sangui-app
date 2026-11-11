@@ -112,6 +112,12 @@ body {
 .habitacio__donacio { display: grid; gap: 8px; justify-items: center; }
 .habitacio__donacio .boto { min-height: 52px; }
 .habitacio__donacio small, .passarella small { font-weight: 700; color: var(--suau); }
+.habitacio__objectius {
+  display: grid; justify-items: center; gap: 7px; width: 100%; padding: 13px;
+  background: #fff1da; border: 1.5px solid #c08871; border-radius: 16px;
+}
+.habitacio__objectius small { font-size: .76rem; color: var(--suau); }
+.habitacio__objectius p { font-size: .83rem; font-weight: 600; }
 .pestanyes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .pestanyes button {
   min-height: 37px; padding: 4px 2px; color: #fff0e4; background: #af3b49; border: 1px solid #81323b;
@@ -180,6 +186,37 @@ body {
 .producte p { font-size: .78rem; font-weight: 800; }
 .producte .boto { min-height: 33px; width: 100%; padding: 4px 6px; font-size: .92rem; }
 .llista-jocs { padding: 14px 19px 22px; display: grid; gap: 11px; }
+.jocs__solidaritat { display: grid; gap: 9px; padding: 16px 19px 0; text-align: center; }
+.jocs__solidaritat p { font-size: .87rem; color: var(--suau); font-weight: 800; }
+.comunitat__objectius {
+  display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 12px;
+  margin: 15px 18px; padding: 15px; background: #fff0d3; border: 1.5px solid #bc8b58; border-radius: 17px;
+}
+.comunitat__objectius h2 { font-size: 1.32rem; }
+.comunitat__objectius p { margin-top: 4px; font-size: .83rem; }
+.comunitat__objectius .boto { grid-column: 1 / -1; }
+.objectius { display: grid; gap: 17px; padding: 20px 18px 24px; }
+.objectius__introduccio { display: grid; gap: 10px; justify-items: center; text-align: center; }
+.objectius__introduccio h2 { font-size: 1.65rem; }
+.objectius__introduccio p { font-size: .91rem; color: var(--suau); }
+.objectius__escala { display: grid; gap: 9px; padding: 14px; background: #fff0d3; border: 1.5px solid #bc8b58; border-radius: 16px; }
+.objectius__escala > span { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 7px; font-size: .8rem; }
+.objectius__escala > span:first-child { color: #982d3c; }
+.objectius__escala b { white-space: nowrap; font-size: .92rem; }
+.objectius__escala small { color: var(--suau); font-size: .73rem; }
+.objectius__progres { display: grid; gap: 6px; }
+.objectius__progres small { font-size: .79rem; color: var(--suau); }
+.objectius__llista { display: grid; gap: 13px; }
+.objectiu { display: grid; gap: 12px; padding: 15px; border: 1.5px solid #bc7b76; border-radius: 17px; background: #fff4e6; box-shadow: 0 3px #bd766525; }
+.objectiu__titol { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 9px; }
+.objectiu__titol h2 { font-size: 1.22rem; }
+.objectiu__titol > span { padding: 5px 8px; border-radius: 13px; background: #ffe09a; color: #724516; font-weight: 900; white-space: nowrap; }
+.objectiu p { font-size: .87rem; color: var(--suau); }
+.objectiu--fet { background: #e7f0da; border-color: #8eaa7e; }
+.objectiu--fet .objectiu__titol > svg { color: #3d794d; }
+.formulari .objectiu__confirmacio { display: flex; align-items: flex-start; gap: 10px; font-size: .91rem; }
+.formulari .objectiu__confirmacio input { width: 22px; min-height: 22px; flex: 0 0 22px; margin: 1px 0 0; accent-color: #9e303c; }
+.objectius > a.boto { text-decoration: none; }
 .targeta-joc {
   border: 1.5px solid var(--vora); border-radius: 13px; display: grid; grid-template-columns: minmax(0, 1fr) auto;
   align-items: center; gap: 7px; padding: 10px; min-height: 91px;

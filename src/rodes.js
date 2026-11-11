@@ -1,3 +1,5 @@
+import { VALOR_MONEDA_CIRCUIT } from './contingut.js'
+
 export const TERRENYS = [
   { id: 'prat', nom: 'Prat', detall: 'Turons suaus', longitud: 1550, temps: 17, ones: [34, 11, 6], escales: [104, 55, 27], fase: .2, adherencia: 1, girAire: 14, colors: ['#bce9f7', '#e6f7d2', '#8bbb8c', '#67a65f', '#aa7755', '#8b5a44'] },
   { id: 'neu', nom: 'Neu', detall: 'Baixades relliscoses', longitud: 1770, temps: 17, ones: [43, 13, 6], escales: [108, 57, 25], fase: 1.7, adherencia: .75, girAire: 15, colors: ['#b1d7f3', '#e9f8ff', '#a6c3dc', '#f3fbff', '#90adc7', '#6383a4'] },
@@ -13,7 +15,7 @@ export const MILLORES_RODES = [
 ]
 
 export const PREUS_RODES = [80, 150, 260]
-export const VALOR_MONEDA = 10
+export const VALOR_MONEDA = VALOR_MONEDA_CIRCUIT
 export const TEMPS_RELLOTGE = 5
 const RECOLLIBLES = 20
 const POSICIONS_RELLOTGES = [4, 10, 16]

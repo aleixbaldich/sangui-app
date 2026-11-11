@@ -41,7 +41,7 @@ export function Cami({ partida, obrir, enrere }) {
                   <Icona nom={superada ? 'fet' : oberta ? llico.icona : 'pany'} mida={28}/>
                 </button>
                 <span className="node__nom">{llico.nom}</span>
-                <span className="node__estat">{superada ? 'Superada' : oberta ? '+50 monedes' : 'Bloquejada'}</span>
+                <span className="node__estat">{superada ? 'Superada' : oberta ? '+' + PREMI_LLICO + ' monedes' : 'Bloquejada'}</span>
               </li>
             })}
           </ol>

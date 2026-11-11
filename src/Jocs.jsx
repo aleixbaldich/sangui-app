@@ -11,6 +11,10 @@ export function Vestíbul({ monedes, enrere, navega }) {
     <Capcalera titol="Jocs i quiz" enrere={enrere}/>
     <Mostrador jocs/>
     <div className="saldo-flotant"><Saldo monedes={monedes} prefix="Saldo · "/></div>
+    <div className="jocs__solidaritat">
+      <p>Les accions solidàries donen més monedes per al teu Sangui.</p>
+      <Boto tipus="clar" icona="social" onClick={() => navega('objectius')}>Descobreix els objectius</Boto>
+    </div>
     <div className="llista-jocs">
       {JOCS.map(joc => <article className={'targeta-joc tonalitat-' + joc.color} key={joc.id}>
         <div className="targeta-joc__text">

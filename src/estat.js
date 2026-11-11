@@ -1,21 +1,23 @@
-import { LLICONS, PECES, PODI } from './contingut.js'
+import {
+  INSIGNIA_DONANT, LLICONS, MONEDES_INICIALS, OBJECTIUS_SOLIDARIS, PECES,
+  PODI, PREMI_DONACIO, PREMI_LLICO, PREMIS_JOC,
+} from './contingut.js'
 import { garatgeNou, MAX_MONEDES_RODES, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_MONEDA } from './rodes.js'
 
 export const CLAU = 'sangui.partida.v1'
 export const CODI_DEMO = 'SANGUI-DEMO'
-export const PREMI_LLICO = 50
-export const PREMIS_JOC = { cursa: 150, puzle: 200 }
+export { PREMI_LLICO, PREMIS_JOC } from './contingut.js'
 export const SANG_DEMO_ML = 450
-const ranures = ['cap', 'ulls', 'esquena', 'fons']
+const ranures = ['cap', 'ulls', 'esquena', 'fons', 'pit']
 const limita = (x) => Math.max(0, Math.min(100, x))
 const enter = (x, defecte = 0) => Number.isSafeInteger(x) && x >= 0 ? x : defecte
 
 export function partidaNova() {
   return {
-    monedes: 400, aigua: 30, energia: 60, donacio: false, vot: null, nom: '',
+    monedes: MONEDES_INICIALS, aigua: 30, energia: 60, donacio: false, donacioPremiada: false, vot: null, nom: '',
     inventari: PECES.filter(p => p.inicial).map(p => p.id), aspecte: {},
     lliçons: {}, partidesPremiades: [], jocs: { cursa: 0, puzle: 0 },
-    garatge: garatgeNou(),
+    garatge: garatgeNou(), objectiusCompletats: [],
   }
 }
 
@@ -41,7 +43,12 @@ export function recuperaPartida(magatzem) {
   try {
     const guardat = JSON.parse((magatzem ?? globalThis.localStorage).getItem(CLAU))
     if (!guardat || typeof guardat !== 'object') return base
-    const inventari = PECES.filter(p => p.inicial || (Array.isArray(guardat.inventari) && guardat.inventari.includes(p.id))).map(p => p.id)
+    const donacio = guardat.donacio === true
+    const premiPendent = donacio && guardat.donacioPremiada !== true
+    const inventari = PECES.filter(p => p.inicial || (donacio && p.id === INSIGNIA_DONANT) ||
+      (Array.isArray(guardat.inventari) && guardat.inventari.includes(p.id))).map(p => p.id)
+    const aspecte = netejaAspecte(guardat.aspecte, inventari)
+    if (premiPendent) aspecte.pit = INSIGNIA_DONANT
     const lliçons = {}
     for (const llico of LLICONS) {
       const anterior = guardat.lliçons?.[llico.id]
@@ -51,10 +58,13 @@ export function recuperaPartida(magatzem) {
     }
     return {
       ...base, inventari, lliçons,
-      monedes: enter(guardat.monedes, base.monedes), aigua: limita(enter(guardat.aigua, base.aigua)),
-      energia: limita(enter(guardat.energia, base.energia)), donacio: guardat.donacio === true,
+      monedes: enter(guardat.monedes, base.monedes) + (premiPendent ? PREMI_DONACIO : 0),
+      aigua: limita(enter(guardat.aigua, base.aigua)),
+      energia: limita(enter(guardat.energia, base.energia)), donacio, donacioPremiada: donacio,
       vot: PODI.some(p => p.id === guardat.vot) ? guardat.vot : null,
-      aspecte: netejaAspecte(guardat.aspecte, inventari),
+      aspecte,
+      objectiusCompletats: OBJECTIUS_SOLIDARIS.filter(o => Array.isArray(guardat.objectiusCompletats) &&
+        guardat.objectiusCompletats.includes(o.id)).map(o => o.id),
       nom: typeof guardat.nom === 'string' ? guardat.nom.trim().slice(0, 24) : '',
       jocs: { cursa: enter(guardat.jocs?.cursa), puzle: enter(guardat.jocs?.puzle) },
       garatge: recuperaGaratge(guardat.garatge),
@@ -124,8 +134,22 @@ export function redueix(estat, accio) {
     }
     case 'vot':
       return !estat.vot && PODI.some(p => p.id === accio.id) ? { ...estat, vot: accio.id } : estat
-    case 'donacio':
-      return !estat.donacio && accio.codi.trim().toUpperCase() === CODI_DEMO ? { ...estat, donacio: true } : estat
+    case 'objectiu': {
+      const objectiu = OBJECTIUS_SOLIDARIS.find(o => o.id === accio.id)
+      if (!objectiu || estat.objectiusCompletats.includes(objectiu.id)) return estat
+      return {
+        ...estat, monedes: estat.monedes + objectiu.premi,
+        objectiusCompletats: [...estat.objectiusCompletats, objectiu.id],
+      }
+    }
+    case 'donacio': {
+      if (estat.donacio || typeof accio.codi !== 'string' || accio.codi.trim().toUpperCase() !== CODI_DEMO) return estat
+      return {
+        ...estat, donacio: true, donacioPremiada: true, monedes: estat.monedes + PREMI_DONACIO,
+        inventari: [...new Set([...estat.inventari, INSIGNIA_DONANT])],
+        aspecte: { ...estat.aspecte, pit: INSIGNIA_DONANT },
+      }
+    }
     case 'nom':
       return { ...estat, nom: accio.nom.trim().slice(0, 24) }
     case 'reinicia':

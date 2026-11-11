@@ -1,5 +1,33 @@
 export const BANC = 'https://www.bancsang.net/ca/'
 export const format = new Intl.NumberFormat('ca')
+export const PREMI_DONACIO = 1500
+export const PREMI_LLICO = 10
+export const PREMIS_JOC = { cursa: 10, puzle: 15 }
+export const VALOR_MONEDA_CIRCUIT = 1
+export const MONEDES_INICIALS = 60
+export const INSIGNIA_DONANT = 'insignia'
+export const OBJECTIUS_SOLIDARIS = [
+  {
+    id: 'comparteix', nom: 'Fes córrer una campanya', premi: 150, icona: 'social',
+    descripcio: 'Comparteix una campanya del Banc de Sang amb el teu grup d’amics, de classe o de feina.',
+    confirmacio: 'He compartit una campanya amb altres persones.',
+  },
+  {
+    id: 'convida', nom: 'Convida algú a donar', premi: 200, icona: 'cor',
+    descripcio: 'Parla amb una persona sobre la donació i convida-la a consultar una campanya.',
+    confirmacio: 'He convidat una persona a informar-se i a donar.',
+  },
+  {
+    id: 'prepara', nom: 'Prepareu la visita', premi: 250, icona: 'rellotge',
+    descripcio: 'Ajuda algú a trobar un punt de donació i a organitzar la seva visita.',
+    confirmacio: 'He ajudat una persona a preparar la seva visita.',
+  },
+  {
+    id: 'acompanya', nom: 'Acompanya algú a donar', premi: 300, icona: 'sang',
+    descripcio: 'Acompanya una persona al punt de donació i fes-li costat durant la visita.',
+    confirmacio: 'He acompanyat una persona al punt de donació.',
+  },
+]
 export const PREPARACIO = `${BANC}donacions/sang/abans-de-donar/`
 const PREGUNTES = `${BANC}preguntes-frequents/cat/54/sang`
 const MITES = `${BANC}noticies/1636/7-falses-creences-que-impedeixen-donar-sang`
@@ -93,6 +121,7 @@ export const PECES = [
   { id: 'estrelles', nom: 'Fons estrellat', categoria: 'Fons', ranura: 'fons', raresa: 'Especial', inicial: true, color: 'groc' },
   { id: 'corona', nom: 'Corona', categoria: 'Caps', ranura: 'cap', raresa: 'Rar', preu: 250, color: 'verd' },
   { id: 'ales', nom: 'Ales d’àngel', categoria: 'Roba', ranura: 'esquena', raresa: 'Especial', preu: 300, color: 'blau' },
+  { id: INSIGNIA_DONANT, nom: 'Insígnia de donant', categoria: 'Roba', ranura: 'pit', raresa: 'Llegenda', donacio: true, color: 'groc' },
 ]
 
 export const CATEGORIES = ['Caps', 'Ulls', 'Roba', 'Fons']
@@ -104,7 +133,7 @@ export const PODI = [
 ]
 
 export const JOCS = [
-  { id: 'apren', nom: 'Camí del coneixement', descripcio: 'Avança lliçó a lliçó i posa a prova el que saps.', premi: '+50 per lliçó', icona: 'sang', color: 'rosa' },
-  { id: 'cursa', nom: 'Sangui sobre rodes', descripcio: 'Condueix entre turons i recull monedes i rellotges.', premi: '+150 a la meta', icona: 'roda', color: 'verd' },
-  { id: 'puzle', nom: 'Plasma Puzzle', descripcio: 'Gira les cartes i troba les parelles.', premi: '+200 monedes', icona: 'aigua', color: 'blau' },
+  { id: 'apren', nom: 'Camí del coneixement', descripcio: 'Avança lliçó a lliçó i posa a prova el que saps.', premi: '+' + PREMI_LLICO + ' per lliçó nova', icona: 'sang', color: 'rosa' },
+  { id: 'cursa', nom: 'Sangui sobre rodes', descripcio: 'Condueix entre turons i recull monedes i rellotges.', premi: '+' + PREMIS_JOC.cursa + ' a la meta i les monedes recollides', icona: 'roda', color: 'verd' },
+  { id: 'puzle', nom: 'Plasma Puzzle', descripcio: 'Gira les cartes i troba les parelles.', premi: '+' + PREMIS_JOC.puzle + ' monedes', icona: 'aigua', color: 'blau' },
 ]
