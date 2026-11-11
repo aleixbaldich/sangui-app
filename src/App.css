@@ -69,7 +69,7 @@ body {
     linear-gradient(transparent 70%, #ffd1c5 70%, #ffc5be 100%),
     radial-gradient(ellipse at 50% 58%, #ffb59b 2%, #fb8270 48%, #dc454c 94%);
 }
-.escenari--estrellat {
+.escenari--estrelles {
   background:
     linear-gradient(transparent 70%, #fdd2a7 70%, #f2b69a 100%),
     radial-gradient(ellipse at 50% 58%, #ffda8d 5%, #ec8c78 50%, #a13b70 100%);
@@ -88,7 +88,11 @@ body {
 .bombolles i:nth-child(3) { top: 31%; right: 21%; width: 23px; height: 23px; }
 .bombolles i:nth-child(4) { top: 57%; right: 13%; width: 10px; height: 10px; }
 .bombolles i:nth-child(5) { top: 61%; left: 27%; width: 7px; height: 7px; }
-.escenari--estrellat .bombolles i { border: 0; border-radius: 0; background: #fff2b9; clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); }
+.escenari--estrelles .bombolles i { border: 0; border-radius: 0; background: #fff2b9; clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%); }
+.escenari--bosc { background: linear-gradient(#c2e7cc, #e7edca 70%, #83b783); }
+.escenari--platja { background: linear-gradient(#b0e6ee, #e0f6ef 60%, #f2ce9c); }
+.escenari--nit { background: linear-gradient(#343354, #605378 75%, #8c78a0); }
+.escenari__decorat { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
 .bombolla-text, .etiqueta {
   display: inline-flex; align-items: center; border-radius: 20px; padding: 4px 10px; min-height: 23px;
   font-weight: 800; font-size: .75rem; line-height: 1.2;

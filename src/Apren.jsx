@@ -4,7 +4,7 @@ import { LLICONS, UNITATS } from './contingut.js'
 import { esOberta, notaMinima, PREMI_LLICO } from './estat.js'
 import { Boto, Capcalera, Resultat, Saldo } from './Interficie.jsx'
 
-const desplacaments = [0, -1, 1, 0, -1, 1]
+const desplacaments = [0, -1, 1]
 
 export function Cami({ partida, obrir, enrere }) {
   const fetes = LLICONS.filter(llico => partida.lliçons[llico.id]?.superada).length
@@ -34,7 +34,7 @@ export function Cami({ partida, obrir, enrere }) {
               const oberta = esOberta(partida.lliçons, llico.id)
               const actual = llico.id === seguent?.id
               const estat = superada ? 'fet' : actual ? 'actual' : 'tancat'
-              return <li key={llico.id} className={'node node--' + estat} style={{ '--desplacament': desplacaments[index * 3 + posicio] }}>
+              return <li key={llico.id} className={'node node--' + estat} style={{ '--desplacament': desplacaments[posicio % desplacaments.length] }}>
                 {actual && <span className="node__crida">Comença aquí</span>}
                 <button type="button" className="node__boto" disabled={!oberta} onClick={() => obrir(llico.id)}
                   aria-label={llico.nom + (superada ? ', superada. Torna a jugar' : oberta ? ', disponible' : ', bloquejada')}>

@@ -8,14 +8,14 @@ export const CLAU = 'sangui.partida.v1'
 export const CODI_DEMO = 'SANGUI-DEMO'
 export { PREMI_LLICO, PREMIS_JOC } from './contingut.js'
 export const SANG_DEMO_ML = 450
-const ranures = ['cap', 'ulls', 'esquena', 'fons', 'pit']
+const ranures = ['cap', 'ulls', 'esquena', 'fons', 'pit', 'roba']
 const limita = (x) => Math.max(0, Math.min(100, x))
 const enter = (x, defecte = 0) => Number.isSafeInteger(x) && x >= 0 ? x : defecte
 
 export function partidaNova() {
   return {
     monedes: MONEDES_INICIALS, aigua: 30, energia: 60, donacio: false, donacioPremiada: false, vot: null, nom: '',
-    inventari: PECES.filter(p => p.inicial).map(p => p.id), aspecte: {},
+    inventari: PECES.filter(p => p.inicial).map(p => p.id), aspecte: { roba: 'dessuadora' },
     lliçons: {}, partidesPremiades: [], jocs: { cursa: 0, puzle: 0 },
     garatge: garatgeNou(), objectiusCompletats: [],
   }
@@ -23,7 +23,7 @@ export function partidaNova() {
 
 export function netejaAspecte(aspecte, inventari) {
   return Object.fromEntries(ranures.flatMap(ranura => {
-    const id = aspecte?.[ranura]
+    const id = aspecte?.[ranura] ?? (ranura === 'roba' ? 'dessuadora' : undefined)
     return inventari.includes(id) && PECES.some(p => p.id === id && p.ranura === ranura)
       ? [[ranura, id]] : []
   }))

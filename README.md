@@ -16,8 +16,8 @@ Obre l’adreça local que indiqui Vite. A macOS o Linux, fes servir `npm` en aq
 ## Què es pot provar
 
 - Dona aigua a en Sangui i ajuda’l a recuperar energia.
-- Prova complements i fons a l’armari. Les compres de la botiga actualitzen el saldo i l’inventari.
-- Entra a **Jocs → Camí del coneixement**. Cada lliçó té tres preguntes i s’aprova amb dos encerts. El primer aprovat dona 10 monedes i obre el node següent.
+- La botiga té 14 objectes comprables. Inclou barrets, ulleres, dessuadores de colors, ales, una capa i fons de bosc, platja i nit. Compra’ls, equipa’ls i combina’ls a l’armari. Els canvis es veuen al personatge i a l’escenari.
+- Entra a **Jocs → Camí del coneixement**. Hi ha 6 unitats, 18 lliçons i 54 preguntes. Cada lliçó s’aprova amb dos encerts de tres. El primer aprovat dona 10 monedes i obre el node següent. Les partides amb les sis lliçons anteriors superades continuen des de la primera lliçó nova.
 - Condueix a **Sangui sobre rodes**. Mantén premuda la dreta per accelerar i l’esquerra per frenar o anar enrere. També pots fer servir les fletxes ← → o A/D. Els rellotges afegeixen cinc segons i el garatge desa els terrenys i les millores.
 - Descobreix les sis parelles de **Plasma Puzzle** i recull el premi quan acabis.
 - Vota un personatge fictici a la passarel·la i comprova el recompte.

@@ -1,3 +1,5 @@
+import { PECES } from './contingut.js'
+
 const simbols = {
   aigua: <><path d="M12 2c0 4 7 8 7 13a7 7 0 0 1-14 0c0-5 5-9 7-13Z" fill="#64c5ef"/><path d="M8 15c0 2 1 3 3 4" stroke="#e0f8ff"/></>,
   energia: <path d="m14 2-9 12h6l-1 8 9-12h-6Z" fill="#ffd363"/>,
@@ -12,7 +14,7 @@ const simbols = {
   trofeu: <><path d="M7 3h10v7a5 5 0 0 1-10 0Z" fill="#ffc75d"/><path d="M7 5H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 3v5m-5 1h10"/></>,
   gorra: <><path d="M4 15c0-6 3-10 9-10s9 4 9 10l-10 2Z" fill="#ba6975"/><path d="M12 6q-4 3-4 9m6-9q4 3 5 8m-7 3c-6-3-10-2-11 0s3 4 6 2Z" fill="#445975"/></>,
   ulleres: <><path d="M2 8h8l2 2 2-2h8l-2 8h-5l-3-4-3 4H4Z" fill="#35394a"/><path d="m5 10 3 3m8-3 3 3" stroke="#9cbacc"/></>,
-  dessuadora: <><path d="m7 4-4 3-2 7 4 2 1-3v7h12v-7l1 3 4-2-2-7-4-3q-5 5-10 0Z" fill="#5595c9"/><path d="M8 6q4 5 8 0m-6 4v4m4-4v4m-5 3h6" stroke="#dcf1ff"/></>,
+  dessuadora: <><path d="m7 4-4 3-2 7 4 2 1-3v7h12v-7l1 3 4-2-2-7-4-3q-5 5-10 0Z" fill="var(--tela, #5595c9)"/><path d="M8 6q4 5 8 0m-6 4v4m4-4v4m-5 3h6" stroke="var(--llum, #dcf1ff)"/></>,
   corona: <><path d="m3 7 5 4 4-8 4 8 5-4-2 13H5Z" fill="#ffd466"/><path d="M5 17h14m-7-4v2"/><circle cx="12" cy="3" r="1.5" fill="#ffe8a3"/></>,
   ales: <><path d="M11 20C3 19 1 12 2 5l5 5-1-5c5 4 7 9 5 15Zm2 0c8-1 10-8 9-15l-5 5 1-5c-5 4-7 9-5 15Z" fill="#c9eef8"/><path d="m5 12 4 5m10-5-4 5" stroke="#6ea6bb"/></>,
   ajustos: <><path d="m10 3 4 0 1 3 3 1 3 3-2 3v3l-3 2-2 3h-4l-2-3-3-2v-3l-2-3 3-3 3-1Z" fill="#ffebd4"/><circle cx="12" cy="12" r="3" fill="#ba4650"/></>,
@@ -25,11 +27,23 @@ const simbols = {
   rellotge: <><circle cx="12" cy="13" r="8" fill="#c5e9f6"/><path d="M12 9v4l4 2M9 2h6m-3 0v3m5 2 2-2"/></>,
   molles: <><path d="M9 3h6m-6 18h6M12 3v3m0 12v3"/><path d="m9 6 6 2-6 2 6 2-6 2 6 2-6 2" stroke="#8a5b61" strokeWidth="2.2"/></>,
   insignia: <><path d="m7 14-2 8 7-4 7 4-2-8" fill="#df5863"/><circle cx="12" cy="10" r="8" fill="#ffd363"/><path d="M12 5c0 3 3 4 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6Z" fill="#da344b"/></>,
+  barretllana: <><path d="M5 15V11a7 7 0 0 1 14 0v4" fill="#54a782"/><rect x="3" y="14" width="18" height="6" rx="2" fill="#9ed8ad"/><circle cx="12" cy="4" r="3" fill="#e4f3cd"/><path d="M7 15v4m5-4v4m5-4v4"/></>,
+  copalta: <><path d="m6 4 1 13h10l1-13Z" fill="#58466b"/><path d="M7 12h10v5H7Z" fill="#d97891"/><ellipse cx="12" cy="18" rx="10" ry="3" fill="#3a304c"/></>,
+  flors: <><path d="M3 19q9-20 18 0" stroke="#559454" strokeWidth="3"/>{[6, 12, 18].map((x, i) => <g key={x} transform={`translate(${x} ${i === 1 ? 7 : 11})`}><path d="M0-4q4-2 3 2 5 2 1 4 0 5-4 2-4 3-4-2-4-2 1-4-1-4 3-2Z" fill="#f9b4cb"/><circle r="1.5" fill="#ffdc69"/></g>)}</>,
+  ulleresrodones: <><circle cx="6.5" cy="12" r="5" fill="#d8f2f7"/><circle cx="17.5" cy="12" r="5" fill="#d8f2f7"/><path d="M11.5 11q.5-2 1 0M1 9l2 1m18 0 2-1"/></>,
+  ulleresestrella: <><path d="m6 5 2 4 4 1-3 3 1 5-4-2-4 2 1-5-3-3 4-1Zm12 0 2 4 4 1-3 3 1 5-4-2-4 2 1-5-3-3 4-1Z" fill="#c581d2"/><path d="M10 11h4m-9-1 3 3m9-3 3 3" stroke="#ffe29a"/></>,
+  capa: <><path d="M8 4h8l7 16-7-1-4 3-4-3-7 1Z" fill="#d84f61"/><path d="M8 5q4 5 8 0m-8 7-2 5m10-5 2 5" stroke="#ffb1aa"/><circle cx="12" cy="8" r="2" fill="#ffda69"/></>,
+  bosc: <><path d="M2 21h20" stroke="#7f6242"/><path d="m7 2-6 12h4l-4 5h12l-4-5h4Zm11 4-5 10h3l-3 4h10l-3-4h3Z" fill="#5ba67a"/></>,
+  platja: <><circle cx="18" cy="6" r="4" fill="#ffcf68"/><path d="M1 17q5-3 11 0t11 0v6H1Z" fill="#f3cb8d"/><path d="m6 19 1-12m0 0q-7-6-7 1m7-1q4-7 8-2m-8 2q6-1 7 5" stroke="#438d68" strokeWidth="2.5"/></>,
+  nit: <><path d="M16 2a9 9 0 1 0 6 13A9 9 0 0 1 16 2Z" fill="#ffe6a0"/><path d="m18 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#ddbcf2"/></>,
 }
 
 export function Icona({ nom, mida = 24, className }) {
-  return <svg aria-hidden="true" className={className} width={mida} height={mida} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
-    {simbols[nom === 'estrelles' ? 'estrella' : nom] ?? simbols.estrella}
+  const peca = PECES.find(p => p.id === nom)
+  const simbol = peca?.icona ?? (nom === 'estrelles' ? 'estrella' : nom)
+  return <svg aria-hidden="true" className={className} style={peca?.paleta && { '--tela': peca.paleta.tela, '--llum': peca.paleta.llum }}
+    width={mida} height={mida} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+    {simbols[simbol] ?? simbols.estrella}
   </svg>
 }
 
@@ -37,8 +51,14 @@ export function Mascota({ aspecte = {}, cansat = false, className = '' }) {
   const pell = cansat ? '#df8c89' : '#ff2630'
   const ombra = cansat ? '#b75d67' : '#d70c24'
   const contorn = '#5c101a'
+  const roba = PECES.find(p => p.id === aspecte.roba && p.ranura === 'roba') ?? PECES.find(p => p.id === 'dessuadora')
+  const { tela, ombra: ombraRoba, llum, vora } = roba.paleta
   return <svg className={'mascota ' + className} role="img" aria-label={cansat ? 'En Sangui té set' : 'En Sangui somriu'} width="220" height="240" viewBox="0 0 220 240">
     <ellipse cx="110" cy="223" rx="61" ry="12" fill="#913e45" opacity=".26"/>
+    {aspecte.esquena === 'capa' && <g stroke="#7b293e" strokeWidth="3.5" strokeLinejoin="round">
+      <path d="M63 139q47-20 94 0l42 77-32-4-21 12-36-12-36 12-21-12-32 4Z" fill="#d34b64"/>
+      <path d="M68 150 48 210m47-53-8 55m38-55 8 55m19-62 20 60" fill="none" stroke="#fa9b9e" strokeWidth="3"/>
+    </g>}
     {aspecte.esquena === 'ales' && <g fill="#c6ebf6" stroke="#527f9f" strokeWidth="3" strokeLinejoin="round">
       <path d="M66 183C35 178 9 154 6 124c-1-9 6-6 17 9C10 114 7 92 13 89c7-2 15 16 32 28-14-18-20-31-14-35 8-2 13 16 24 26 13 12 22 28 24 45Zm87 0c31-5 57-29 60-59 1-9-6-6-17 9 13-19 16-41 10-44-7-2-15 16-32 28 14-18 20-31 14-35-8-2-13 16-24 26-13 12-22 28-24 45Z"/>
       <path d="M24 133q13 15 32 20m140-20q-13 15-32 20" stroke="#8dc5e2" fill="none"/>
@@ -48,9 +68,9 @@ export function Mascota({ aspecte = {}, cansat = false, className = '' }) {
       <path d="M44 177c-8 0-12 8-12 14 1 8 12 10 18 3l7-9Zm132 0c8 0 12 8 12 14-1 8-12 10-18 3l-7-9Z"/>
     </g>
     <path d="M47 138c17-10 36 0 63 13 27-13 46-23 63-13 6 6 7 13 4 20l9 22-13 10-8-7-4 22q-8 9-51 9t-51-9l-4-22-8 7-13-10 9-22c-3-7-2-14 4-20Z"
-      fill="#4b88b8" stroke="#142c4b" strokeWidth="3.8" strokeLinejoin="round"/>
-    <path d="M53 159q10 8 8 22l-5 9-6-9Zm114 0q-10 8-8 22l5 9 6-9ZM63 193q8 8 47 8t47-8l-2 10q-12 7-45 7t-45-7Z" fill="#286294"/>
-    <path d="M44 157q17 12 41 16l25 9 25-9q24-4 41-16M40 175l13 9m127-9-13 9" fill="none" stroke="#77b7e1" strokeWidth="3.2" strokeLinecap="round"/>
+      fill={tela} stroke={vora} strokeWidth="3.8" strokeLinejoin="round"/>
+    <path d="M53 159q10 8 8 22l-5 9-6-9Zm114 0q-10 8-8 22l5 9 6-9ZM63 193q8 8 47 8t47-8l-2 10q-12 7-45 7t-45-7Z" fill={ombraRoba}/>
+    <path d="M44 157q17 12 41 16l25 9 25-9q24-4 41-16M40 175l13 9m127-9-13 9" fill="none" stroke={llum} strokeWidth="3.2" strokeLinecap="round"/>
     <path d="M93 172v13m34-13v13" fill="none" stroke="#1a3556" strokeWidth="6" strokeLinecap="round"/>
     <path d="M93 172v13m34-13v13" fill="none" stroke="#eef8ff" strokeWidth="2.8" strokeLinecap="round"/>
     <path d="M146 24C131 23 91 51 68 78 46 104 38 128 55 146c12 12 37 11 55 24 18-13 43-12 55-24 17-18 9-41-3-61-12-20-27-40-16-61Z"
@@ -82,12 +102,70 @@ export function Mascota({ aspecte = {}, cansat = false, className = '' }) {
       <path d="M84 92c1-14 9-21 23-20 15 1 24 9 26 23" fill="#c34849"/><path d="M90 86l33 3 1 10-35-3z" fill="#2c5278"/><path d="M134 93c17-10 33-15 46-12 17 5 25 13 22 19-4 7-23 3-35 2l-30 1z" fill="#284663"/>
     </g>}
     {aspecte.cap === 'corona' && <g stroke="#774022" strokeWidth="3.3" strokeLinejoin="round"><path d="M67 69 59 39l24 14 20-27 18 22 31-20-9 36c-26-7-51-5-76 5z" fill="#ffce61"/><path d="M69 66q37-12 75-2l-2 8q-33-8-71 3Z" fill="#e58d25"/><path d="m103 51 6 5-6 7-6-6z" fill="#f45b63"/><circle cx="59" cy="38" r="5" fill="#ffe78a"/><circle cx="103" cy="25" r="5" fill="#ffe78a"/><circle cx="152" cy="28" r="5" fill="#ffe78a"/></g>}
+    {aspecte.cap === 'barretllana' && <g stroke="#245747" strokeWidth="3.5" strokeLinejoin="round">
+      <path d="M53 87c0-38 22-61 57-61s57 23 57 61Z" fill="#51a47a"/>
+      <circle cx="110" cy="26" r="13" fill="#d3e7b2"/>
+      <path d="M55 76q55-13 110 0l5 21q-60-11-120 0Z" fill="#a0d8ae"/>
+      <path d="M66 80v11m17-13v11m18-13v11m18-11v11m18-9v11m17-9v11" stroke="#5b9c72" strokeWidth="2"/>
+    </g>}
+    {aspecte.cap === 'copalta' && <g stroke="#3c284f" strokeWidth="3.5" strokeLinejoin="round">
+      <path d="m70 19 8 67h64l8-67q-40-10-80 0Z" fill="#604773"/>
+      <path d="M77 63q33-6 66 0l-2 20H79Z" fill="#dc7894"/>
+      <ellipse cx="110" cy="87" rx="67" ry="12" fill="#45324f"/>
+      <path d="M83 24q8-2 15-2" fill="none" stroke="#a087b0" strokeWidth="4" strokeLinecap="round"/>
+    </g>}
+    {aspecte.cap === 'flors' && <g stroke="#447a4b" strokeWidth="2.5">
+      <path d="M55 87q42-51 105-28" strokeWidth="6" fill="none"/>
+      {[[63, 78], [91, 58], [121, 48], [151, 56]].map(([x, y]) => <g key={x} transform={`translate(${x} ${y})`}>
+        <path d="M0-10c9-8 16 1 10 7 11 4 5 16-3 11-2 12-16 9-14-1-12 1-13-12-3-14-3-10 7-14 10-3Z" fill="#ffc3d1" stroke="#b45f7c"/>
+        <circle r="4.5" fill="#ffdb6d" stroke="#b08136"/>
+      </g>)}
+    </g>}
+    {aspecte.ulls === 'ulleresrodones' && <g stroke="#3a3953" strokeWidth="3.3" fill="#d0edf4" fillOpacity=".28">
+      <circle cx="81" cy="113" r="20"/><circle cx="139" cy="113" r="20"/>
+      <path d="M101 109q9-9 18 0m-58-3-8-4m106 4 8-4" fill="none"/>
+      <path d="m71 104 6-5m53 5 6-5" stroke="#fff4e7" strokeWidth="2"/>
+    </g>}
+    {aspecte.ulls === 'ulleresestrella' && <g stroke="#513459" strokeWidth="3.2" strokeLinejoin="round">
+      <path d="m80 91 7 13 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Zm60 0 7 13 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z" fill="#9e61b4"/>
+      <path d="M101 109h18m-65-3 6 2m100 0 7-4" fill="none"/>
+      <path d="m74 106 10 10m50-10 10 10" fill="none" stroke="#efc8f5" strokeWidth="3"/>
+    </g>}
     {aspecte.ulls === 'ulleres' && <g transform="translate(0 -12)" stroke="#24222e" strokeWidth="3.4" strokeLinejoin="round"><path d="M54 114q18-7 39-4l15 5 15-5q24-4 45 2l-1 5-4 2c-1 11-4 21-17 23-16 4-27-4-31-17-2-5-10-5-12 0-4 13-12 20-28 17-13-2-16-12-17-23l-4-2z" fill="#2a3448"/><path d="m68 118 10 12m1-14 11 11m39-10 11 12m1-15 10 10" fill="none" stroke="#7991a5" strokeWidth="2.2" opacity=".76"/></g>}
   </svg>
 }
 
+const decorats = {
+  bosc: <>
+    <path d="M0 167Q60 130 130 168t130-5q60-25 100 7v70H0Z" fill="#99c79a"/>
+    <g fill="#4f8965" stroke="#3e7357" strokeWidth="2">
+      <path d="m41 62-29 55h16l-27 46h80l-27-46h16Z"/>
+      <path d="m318 42-32 63h17l-30 50h90l-30-50h17Z"/>
+    </g>
+    <path d="M37 163h8v33h-8zm276-8h10v38h-10z" fill="#8b674b"/>
+    <path d="M0 212q70-23 146-3t214 0v31H0Z" fill="#79ad79"/>
+  </>,
+  platja: <>
+    <circle cx="286" cy="44" r="21" fill="#ffdd8c"/>
+    <path d="M0 130q60-8 120 0t120 0 120 0v75H0Z" fill="#72c4cf"/>
+    <path d="M0 161q60 15 120 0t120 0 120 0" fill="none" stroke="#d7f2e1" strokeWidth="6"/>
+    <path d="M0 181q70-18 150 0t210-3v62H0Z" fill="#f2ce9c"/>
+    <path d="m47 184 8-103" fill="none" stroke="#a97b53" strokeWidth="9"/>
+    <path d="M55 82Q15 47 0 79q27-9 55 3-7-46 29-39-26 12-29 39 31-35 60-2-34-8-60 2 33 2 37 32-21-21-37-32Z" fill="#4e9b76"/>
+  </>,
+  nit: <>
+    <path d="M300 27a29 29 0 1 0 24 42 29 29 0 0 1-24-42Z" fill="#ffe4a6"/>
+    <g fill="#f8e6c0">
+      <path d="m51 34 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm243 75 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+      <circle cx="108" cy="29" r="2.5"/><circle cx="215" cy="66" r="2"/><circle cx="36" cy="122" r="2"/><circle cx="333" cy="151" r="2.5"/>
+    </g>
+    <path d="M0 183q70-31 152 0t208-8v65H0Z" fill="#68618f"/>
+  </>,
+}
+
 export function Escenari({ tipus = 'habitacio', aspecte, cansat, text }) {
-  return <div className={'escenari escenari--' + tipus + (aspecte.fons ? ' escenari--estrellat' : '')}>
+  return <div className={'escenari escenari--' + tipus + (aspecte.fons ? ' escenari--' + aspecte.fons : '')}>
+    {decorats[aspecte.fons] && <svg className="escenari__decorat" viewBox="0 0 360 240" preserveAspectRatio="none" aria-hidden="true">{decorats[aspecte.fons]}</svg>}
     <div className="bombolles" aria-hidden="true"><i/><i/><i/><i/><i/></div>
     {tipus === 'armari' && <><div className="cortina esquerra"/><div className="cortina dreta"/></>}
     {text && <span className="bombolla-text">{text}</span>}

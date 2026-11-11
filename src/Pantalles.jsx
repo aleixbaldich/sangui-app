@@ -95,7 +95,7 @@ export function Armari({ partida, desa, enrere, inicial }) {
       <Pestanyes categoria={categoria} canvia={posaCategoria}/>
       <div className="peces-armari">
         {peces.map(peca => {
-          const posada = !peca.ranura || aspecte[peca.ranura] === peca.id
+          const posada = aspecte[peca.ranura] === peca.id || (peca.id === 'dessuadora' && !aspecte.roba)
           return <button type="button" key={peca.id} className={'peca tonalitat-' + peca.color}
             aria-pressed={posada} disabled={!peca.ranura} onClick={() => tria(peca)}>
             <small>{peca.raresa}</small><Icona nom={peca.id} mida={38}/><strong>{peca.nom}</strong>
@@ -113,7 +113,7 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
   const [proposta, posaProposta] = useState(null)
   const [missatge, posaMissatge] = useState('')
   const [categoria, posaCategoria] = useState(null)
-  const peces = PECES.filter(peca => categoria ? peca.categoria === categoria : ['gorra', 'ulleres', 'corona', 'ales', 'insignia'].includes(peca.id))
+  const peces = PECES.filter(peca => !categoria || peca.categoria === categoria)
   function confirma() {
     compra(proposta.id)
     posaMissatge(proposta.nom + ' s’ha afegit al teu armari.')
