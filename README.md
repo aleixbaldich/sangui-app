@@ -16,14 +16,17 @@ Obre l’adreça local que indiqui Vite. A macOS o Linux, fes servir `npm` en aq
 ## Què es pot provar
 
 - Dona aigua a en Sangui i ajuda’l a recuperar energia.
-- La botiga té 14 objectes comprables. Inclou barrets, ulleres, dessuadores de colors, ales, una capa i fons de bosc, platja i nit. Compra’ls, equipa’ls i combina’ls a l’armari. Els canvis es veuen al personatge i a l’escenari.
-- Entra a **Jocs → Camí del coneixement**. Hi ha 6 unitats, 18 lliçons i 54 preguntes. Cada lliçó s’aprova amb dos encerts de tres. El primer aprovat dona 10 monedes i obre el node següent. Les partides amb les sis lliçons anteriors superades continuen des de la primera lliçó nova.
+- La botiga té 14 objectes comprables amb gotes de sang virtuals. També es fan servir per a les millores del garatge. Inclou barrets, ulleres, dessuadores de colors, ales, una capa i fons de bosc, platja i nit. Compra’ls, equipa’ls i combina’ls a l’armari. Els canvis es veuen al personatge i a l’escenari.
+- Entra a **Jocs → Camí del coneixement**. Hi ha 6 unitats, 18 lliçons i 54 preguntes. Cada lliçó s’aprova amb dos encerts de tres. El primer aprovat dona 10 gotes i obre el node següent. Les partides amb les sis lliçons anteriors superades continuen des de la primera lliçó nova.
 - Condueix a **Sangui sobre rodes**. Mantén premuda la dreta per accelerar i l’esquerra per frenar o anar enrere. També pots fer servir les fletxes ← → o A/D. Els rellotges afegeixen cinc segons i el garatge desa els terrenys i les millores.
 - Descobreix les sis parelles de **Plasma Puzzle** i recull el premi quan acabis.
 - Vota un personatge fictici a la passarel·la i comprova el recompte.
-- Prova el registre simulat d’una donació amb el codi `SANGUI-DEMO`. Dona 1.500 monedes i equipa una insígnia exclusiva, una sola vegada. Les partides amb una donació registrada abans de l’actualització reben el premi en carregar-se.
-- Completa **Objectius solidaris**, accessible des de l’habitació, Social i Jocs. Compartir una campanya dona 150 monedes, convidar algú en dona 200, ajudar a preparar una visita en dona 250 i acompanyar algú en dona 300. Cada premi es recull una vegada amb confirmació.
-- Les partides noves comencen amb 60 monedes. Plasma Puzzle dona 15 monedes. La cursa dona 10 monedes per arribar a la meta i una per cada moneda recollida, fins a 27 en total. Es conserva el saldo de les partides anteriors.
+- Prova el registre simulat d’una donació amb el codi `SANGUI-DEMO`. Dona 1.500 gotes i equipa una insígnia exclusiva, una sola vegada. Les partides amb una donació registrada abans de l’actualització reben el premi en carregar-se.
+- Completa **Objectius solidaris**, accessible des de l’habitació, Social i Jocs. Resoldre un dubte amb informació oficial dona 125 gotes, compartir una campanya en dona 150, convidar algú en dona 200, ajudar a preparar una visita en dona 250, acompanyar algú en dona 300 i organitzar una visita en grup en dona 400. Cada premi es recull una vegada amb confirmació.
+- Les partides noves comencen amb 60 gotes. Plasma Puzzle dona 15 gotes. La cursa dona 10 gotes per arribar a la meta i una per cada gota recollida, fins a 27 en total. El saldo antic es converteix en gotes amb una equivalència d’1 a 1. Es conserven les compres, l’aspecte i el progrés.
+- Quan superes un quiz, completes un minijoc, registres una donació de demostració o compleixes una missió, s’obre una felicitació per compartir l’assoliment. Pots tancar-la i continuar. A Social també hi ha un botó per convidar altres persones a jugar.
+- La finestra prepara el missatge per a les apps del dispositiu, WhatsApp o X. També el pots copiar. La cancel·lació de la compartició conserva el resultat. Les accions de compartir no afegeixen premis ni marquen missions com a completades.
+- En un domini públic, el missatge inclou un enllaç al camí del coneixement. En local, prepara el text sense incloure una adreça privada o de localhost.
 
 La partida es desa en aquest navegador. La passarel·la, els imports i el registre de donació són de demostració. Els objectius solidaris es registren amb la confirmació de l’usuari. L’app fa servir dades locals i no està integrada amb els sistemes del Banc de Sang. Les explicacions del qüestionari enllacen a les fonts oficials.
 

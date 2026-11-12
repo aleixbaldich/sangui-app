@@ -80,9 +80,14 @@ function Paisatge({ cursa, aspecte }) {
     {peces.map(peca => {
       if (recollides.has(peca.id) || peca.x < camera - 12 || peca.x > camera + 402) return null
       const rellotge = peca.tipus === 'rellotge'
-      return <g key={peca.id} transform={`translate(${peca.x - camera} ${vertical(peca.y)})`} stroke={rellotge ? '#336e87' : '#9c692b'} strokeWidth="1.8">
-        <circle r="9" fill={rellotge ? '#d1f3ff' : '#ffda68'}/>
-        {rellotge ? <path d="M0-5v5l4 2M-3-11h6" fill="none" strokeLinecap="round"/> : <ellipse rx="4" ry="6.3" fill="#ffeaa6"/>}
+      return <g key={peca.id} transform={`translate(${peca.x - camera} ${vertical(peca.y)})`} stroke={rellotge ? '#336e87' : '#96283e'} strokeWidth="1.8">
+        {rellotge ? <>
+          <circle r="9" fill="#d1f3ff"/>
+          <path d="M0-5v5l4 2M-3-11h6" fill="none" strokeLinecap="round"/>
+        </> : <>
+          <path d="M2-10C-2-7-8-2-8 3a8 8 0 0 0 16 0c0-5-7-8-6-13Z" fill="#ef6373"/>
+          <path d="m-4-1 3-4" stroke="#ffcac4" strokeLinecap="round"/>
+        </>}
       </g>
     })}
     <g transform={`translate(${x - camera} ${vertical(y)}) rotate(${-angle * 180 / Math.PI})`}>
@@ -96,10 +101,10 @@ function Garatge({ partida, terreny, triaTerreny, millora, comenca }) {
   return <section className="garatge">
     <div className="garatge__presentacio">
       <div><span className="sobretitol">Circuit de muntanya</span><h2>Al volant, Sangui!</h2>
-        <p>Recull monedes i rellotges. Afluixa abans dels cims per evitar bolcar.</p></div>
+        <p>Recull gotes i rellotges. Afluixa abans dels cims per evitar bolcar.</p></div>
       <svg viewBox="-37 -36 76 62" width="92" height="74" aria-hidden="true"><Cotxe aspecte={partida.aspecte} girRodes={0}/></svg>
     </div>
-    <div className="garatge__saldo"><Saldo monedes={partida.monedes} prefix="Saldo · "/></div>
+    <div className="garatge__saldo"><Saldo gotes={partida.gotes} prefix="Saldo · "/></div>
     <div className="garatge__bloc">
       <h2>Tria un terreny</h2>
       <div className="garatge__terrenys">
@@ -124,9 +129,9 @@ function Garatge({ partida, terreny, triaTerreny, millora, comenca }) {
           return <div className="millora" key={opcio.id}>
             <Icona nom={opcio.icona} mida={25}/>
             <div><strong>{opcio.nom} · {nivell}/{PREUS_RODES.length}</strong><small>{opcio.detall}</small></div>
-            <Boto tipus="clar" disabled={!preu || preu > partida.monedes}
-              aria-label={preu ? 'Millorar ' + opcio.nom + ' per ' + preu + ' monedes' : opcio.nom + ' al màxim'}
-              onClick={() => millora(opcio.id)}>{preu ? <><Icona nom="moneda" mida={15}/>{preu}</> : 'Màxim'}</Boto>
+            <Boto tipus="clar" disabled={!preu || preu > partida.gotes}
+              aria-label={preu ? 'Millorar ' + opcio.nom + ' per ' + preu + ' gotes' : opcio.nom + ' al màxim'}
+              onClick={() => millora(opcio.id)}>{preu ? <><Icona nom="gota" mida={15}/>{preu}</> : 'Màxim'}</Boto>
           </div>
         })}
       </div>
@@ -214,7 +219,7 @@ export function SobreRodes({ partida, accio, enrere }) {
       if (iniciBolcada === undefined) {
         mapa.clear()
         posaDireccio(0)
-        accio({ tipus: 'resultatRodes', id: estat.id, terreny: estat.terreny.id, meta: estat.resultat === 'meta', monedes: estat.monedes })
+        accio({ tipus: 'resultatRodes', id: estat.id, terreny: estat.terreny.id, meta: estat.resultat === 'meta', gotes: estat.gotes })
       }
       if (estat.resultat === 'bolcada') {
         iniciBolcada ??= ara
@@ -258,10 +263,11 @@ export function SobreRodes({ partida, accio, enrere }) {
     const text = meta
       ? 'Has arribat a la meta de ' + terreny.nom.toLowerCase() + '. ' + (seguent ? 'Ja pots córrer a ' + seguent.nom.toLowerCase() + '.' : 'Has superat tots els terrenys!')
       : fotograma.resultat === 'bolcada' ? 'El cotxe ha bolcat. Afluixa abans dels cims. Si el morro puja massa a l’aire, toca el fre.' : 'S’ha acabat el temps. Agafa els rellotges del circuit per allargar la cursa.'
-    const premi = fotograma.monedes + (meta ? PREMIS_JOC.cursa : 0)
+    const premi = fotograma.gotes + (meta ? PREMIS_JOC.cursa : 0)
     contingut = <Resultat titol={meta ? 'Has arribat a la meta!' : 'Fi de la cursa'} text={text} premi={premi}
-      aspecte={partida.aspecte} encert={meta}>
-      {premi > 0 && <p className="nota nota--be" role="status">Monedes afegides al saldo.</p>}
+      aspecte={partida.aspecte} encert={meta}
+      assoliment={meta ? 'He arribat a la meta del circuit de ' + terreny.nom.toLowerCase() + ' a Sangui sobre rodes!' : undefined}>
+      {premi > 0 && <p className="nota nota--be" role="status">Gotes afegides al saldo.</p>}
       {meta && seguent
         ? <Boto onClick={() => inicia(seguent.id)}>Següent terreny · {seguent.nom}</Boto>
         : <Boto onClick={() => inicia()}>Torna a provar</Boto>}
@@ -274,7 +280,7 @@ export function SobreRodes({ partida, accio, enrere }) {
     contingut = <section className="rodes-cursa" onPointerDown={event => toca(event, 0)} {...controlsTactils}>
       <div className="rodes-hud">
         <span className={temps < 6 ? 'rodes-hud__urgent' : ''}><Icona nom="rellotge" mida={19}/><strong aria-label={'Temps restant: ' + temps + ' segons'}>{temps} s</strong></span>
-        <span><Icona nom="moneda" mida={20}/><strong>{fotograma.monedes}</strong></span>
+        <span><Icona nom="gota" mida={20}/><strong>{fotograma.gotes}</strong></span>
         <span>{terreny.nom} · {distancia}%</span>
       </div>
       <progress aria-label="Distància fins a la meta" value={distancia} max={100}/>

@@ -1,8 +1,8 @@
 import {
-  INSIGNIA_DONANT, LLICONS, MONEDES_INICIALS, OBJECTIUS_SOLIDARIS, PECES,
+  INSIGNIA_DONANT, LLICONS, GOTES_INICIALS, OBJECTIUS_SOLIDARIS, PECES,
   PODI, PREMI_DONACIO, PREMI_LLICO, PREMIS_JOC,
 } from './contingut.js'
-import { garatgeNou, MAX_MONEDES_RODES, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_MONEDA } from './rodes.js'
+import { garatgeNou, MAX_GOTES_RODES, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_GOTA } from './rodes.js'
 
 export const CLAU = 'sangui.partida.v1'
 export const CODI_DEMO = 'SANGUI-DEMO'
@@ -14,7 +14,7 @@ const enter = (x, defecte = 0) => Number.isSafeInteger(x) && x >= 0 ? x : defect
 
 export function partidaNova() {
   return {
-    monedes: MONEDES_INICIALS, aigua: 30, energia: 60, donacio: false, donacioPremiada: false, vot: null, nom: '',
+    gotes: GOTES_INICIALS, aigua: 30, energia: 60, donacio: false, donacioPremiada: false, vot: null, nom: '',
     inventari: PECES.filter(p => p.inicial).map(p => p.id), aspecte: { roba: 'dessuadora' },
     lliçons: {}, partidesPremiades: [], jocs: { cursa: 0, puzle: 0 },
     garatge: garatgeNou(), objectiusCompletats: [],
@@ -58,7 +58,7 @@ export function recuperaPartida(magatzem) {
     }
     return {
       ...base, inventari, lliçons,
-      monedes: enter(guardat.monedes, base.monedes) + (premiPendent ? PREMI_DONACIO : 0),
+      gotes: enter(guardat.gotes, enter(guardat.monedes, base.gotes)) + (premiPendent ? PREMI_DONACIO : 0),
       aigua: limita(enter(guardat.aigua, base.aigua)),
       energia: limita(enter(guardat.energia, base.energia)), donacio, donacioPremiada: donacio,
       vot: PODI.some(p => p.id === guardat.vot) ? guardat.vot : null,
@@ -84,8 +84,8 @@ export function redueix(estat, accio) {
       return { ...estat, energia: limita(estat.energia + 30) }
     case 'compra': {
       const peca = PECES.find(p => p.id === accio.id)
-      if (!peca?.preu || estat.inventari.includes(peca.id) || estat.monedes < peca.preu) return estat
-      return { ...estat, monedes: estat.monedes - peca.preu, inventari: [...estat.inventari, peca.id] }
+      if (!peca?.preu || estat.inventari.includes(peca.id) || estat.gotes < peca.preu) return estat
+      return { ...estat, gotes: estat.gotes - peca.preu, inventari: [...estat.inventari, peca.id] }
     }
     case 'aspecte':
       return { ...estat, aspecte: netejaAspecte(accio.aspecte, estat.inventari) }
@@ -97,7 +97,7 @@ export function redueix(estat, accio) {
       const millor = Math.max(anterior?.millor ?? 0, puntuacio)
       const superada = millor >= notaMinima(llico)
       return {
-        ...estat, monedes: estat.monedes + (superada && !anterior?.superada ? PREMI_LLICO : 0),
+        ...estat, gotes: estat.gotes + (superada && !anterior?.superada ? PREMI_LLICO : 0),
         lliçons: { ...estat.lliçons, [llico.id]: { millor, superada } },
       }
     }
@@ -105,7 +105,7 @@ export function redueix(estat, accio) {
       const premi = PREMIS_JOC[accio.joc]
       if (!premi || !accio.id || estat.partidesPremiades.includes(accio.id)) return estat
       return {
-        ...estat, monedes: estat.monedes + premi,
+        ...estat, gotes: estat.gotes + premi,
         jocs: { ...estat.jocs, [accio.joc]: estat.jocs[accio.joc] + 1 },
         partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
       }
@@ -114,9 +114,9 @@ export function redueix(estat, accio) {
       const { superats } = estat.garatge
       if (!accio.id || estat.partidesPremiades.includes(accio.id) || !terrenyObert(superats, accio.terreny)) return estat
       const meta = accio.meta === true
-      const recollides = Math.floor(Math.min(enter(accio.monedes), MAX_MONEDES_RODES) / VALOR_MONEDA) * VALOR_MONEDA
+      const recollides = Math.floor(Math.min(enter(accio.gotes), MAX_GOTES_RODES) / VALOR_GOTA) * VALOR_GOTA
       return {
-        ...estat, monedes: estat.monedes + recollides + (meta ? PREMIS_JOC.cursa : 0),
+        ...estat, gotes: estat.gotes + recollides + (meta ? PREMIS_JOC.cursa : 0),
         jocs: { ...estat.jocs, cursa: estat.jocs.cursa + Number(meta) },
         garatge: meta && !superats.includes(accio.terreny) ? { ...estat.garatge, superats: [...superats, accio.terreny] } : estat.garatge,
         partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
@@ -126,9 +126,9 @@ export function redueix(estat, accio) {
       const { millores } = estat.garatge
       const nivell = millores[accio.id]
       const preu = PREUS_RODES[nivell]
-      if (!preu || preu > estat.monedes) return estat
+      if (!preu || preu > estat.gotes) return estat
       return {
-        ...estat, monedes: estat.monedes - preu,
+        ...estat, gotes: estat.gotes - preu,
         garatge: { ...estat.garatge, millores: { ...millores, [accio.id]: nivell + 1 } },
       }
     }
@@ -138,14 +138,14 @@ export function redueix(estat, accio) {
       const objectiu = OBJECTIUS_SOLIDARIS.find(o => o.id === accio.id)
       if (!objectiu || estat.objectiusCompletats.includes(objectiu.id)) return estat
       return {
-        ...estat, monedes: estat.monedes + objectiu.premi,
+        ...estat, gotes: estat.gotes + objectiu.premi,
         objectiusCompletats: [...estat.objectiusCompletats, objectiu.id],
       }
     }
     case 'donacio': {
       if (estat.donacio || typeof accio.codi !== 'string' || accio.codi.trim().toUpperCase() !== CODI_DEMO) return estat
       return {
-        ...estat, donacio: true, donacioPremiada: true, monedes: estat.monedes + PREMI_DONACIO,
+        ...estat, donacio: true, donacioPremiada: true, gotes: estat.gotes + PREMI_DONACIO,
         inventari: [...new Set([...estat.inventari, INSIGNIA_DONANT])],
         aspecte: { ...estat.aspecte, pit: INSIGNIA_DONANT },
       }

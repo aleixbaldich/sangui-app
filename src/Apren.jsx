@@ -15,7 +15,7 @@ export function Cami({ partida, obrir, enrere }) {
     <div className="cami">
       <div className="cami__balanc">
         <span><Icona nom="trofeu" mida={21}/><strong>{fetes}/{LLICONS.length}</strong> lliçons</span>
-        <Saldo monedes={partida.monedes}/>
+        <Saldo gotes={partida.gotes}/>
       </div>
       <div className="cami__introduccio">
         <div><span className="sobretitol">Aprèn amb en Sangui</span><p>Supera cada lliçó amb dos encerts de tres i desbloqueja la següent.</p></div>
@@ -41,7 +41,7 @@ export function Cami({ partida, obrir, enrere }) {
                   <Icona nom={superada ? 'fet' : oberta ? llico.icona : 'pany'} mida={28}/>
                 </button>
                 <span className="node__nom">{llico.nom}</span>
-                <span className="node__estat">{superada ? 'Superada' : oberta ? '+' + PREMI_LLICO + ' monedes' : 'Bloquejada'}</span>
+                <span className="node__estat">{superada ? 'Superada' : oberta ? '+' + PREMI_LLICO + ' gotes' : 'Bloquejada'}</span>
               </li>
             })}
           </ol>
@@ -89,7 +89,8 @@ export function Llico({ llico, registre, aspecte, desaResultat, obrir, enrere })
         text={resultat.encerts + ' de ' + total + ' encerts. ' + (resultat.passa
           ? seguent ? 'Ja tens disponible la següent lliçó.' : 'Has arribat al final del camí.'
           : 'Necessites ' + notaMinima(llico) + ' encerts per avançar.')}
-        premi={resultat.premi} aspecte={aspecte} encert={resultat.passa}>
+        premi={resultat.premi} aspecte={aspecte} encert={resultat.passa}
+        assoliment={resultat.passa ? 'He superat el quiz «' + llico.nom + '» amb ' + resultat.encerts + ' de ' + total + ' encerts.' : undefined}>
         {resultat.passa && seguent
           ? <Boto onClick={() => obrir(seguent.id)}>Següent lliçó</Boto>
           : <Boto onClick={resultat.passa ? enrere : repeteix}>{resultat.passa ? 'Torna al camí' : 'Repeteix la lliçó'}</Boto>}

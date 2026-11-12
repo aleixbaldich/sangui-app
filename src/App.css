@@ -269,6 +269,25 @@ body {
 }
 .dialeg[open] { display: grid; justify-items: center; gap: 12px; }
 .dialeg::backdrop { background: #41182991; }
+.botiga__gotes { display: flex; align-items: flex-start; gap: 8px; font-size: .84rem; color: var(--suau); }
+.compartir { max-height: calc(100svh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+.compartir[open] { gap: 11px; }
+.compartir h2 { padding-inline: 24px; color: #992b3e; }
+.compartir__tanca { position: absolute; top: 5px; right: 5px; color: #8c3a47; }
+.compartir__celebracio { display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 14px; border-radius: 17px; background: #ffd8c9; }
+.compartir__celebracio .mascota { width: 84px; height: auto; }
+.compartir__celebracio span { color: #903344; font: 600 1.2rem/1.15 var(--titol); text-align: left; }
+.compartir > p { font-size: .86rem; color: var(--suau); }
+.compartir__missatge { display: grid; gap: 5px; width: 100%; text-align: left; }
+.compartir__missatge label { font-size: .78rem; font-weight: 900; color: var(--suau); }
+.compartir__missatge textarea { width: 100%; min-width: 0; min-height: 105px; padding: 10px; resize: vertical; font: inherit; font-size: .83rem; line-height: 1.4; color: var(--tinta); background: #fff9ee; border: 1.5px solid #bf8c7e; border-radius: 12px; }
+.compartir > .boto { width: 100%; font-size: .96rem; }
+.compartir__xarxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; width: 100%; }
+.compartir__xarxes a { display: grid; align-items: center; min-height: 44px; border: 1px solid; border-radius: 12px; text-decoration: none; font-weight: 900; font-size: .86rem; }
+.compartir__xarxes .compartir__whatsapp { color: #185a39; background: #dbefcf; border-color: #78a685; }
+.compartir__xarxes .compartir__x { color: #fff6e9; background: #403340; border-color: #403340; }
+.compartir > .compartir__estat { width: 100%; padding: 8px; border-radius: 10px; background: #f6e2b8; font-size: .77rem; font-weight: 800; }
+.compartir .enllac { min-height: 40px; }
 .dialeg h2 { font-size: 1.5rem; }
 .fila-vot { width: 100%; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 6px; border-bottom: 1px solid #e3b5aa; padding: 2px 0 6px; text-align: left; }
 .fila-vot .mascota { width: 44px; height: auto; }

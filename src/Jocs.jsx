@@ -6,13 +6,13 @@ import { PREMIS_JOC } from './estat.js'
 
 const novaId = () => globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random()
 
-export function Vestíbul({ monedes, enrere, navega }) {
+export function Vestíbul({ gotes, enrere, navega }) {
   return <>
     <Capcalera titol="Jocs i quiz" enrere={enrere}/>
     <Mostrador jocs/>
-    <div className="saldo-flotant"><Saldo monedes={monedes} prefix="Saldo · "/></div>
+    <div className="saldo-flotant"><Saldo gotes={gotes} prefix="Saldo · "/></div>
     <div className="jocs__solidaritat">
-      <p>Les accions solidàries donen més monedes per al teu Sangui.</p>
+      <p>Les accions solidàries donen més gotes per al teu Sangui.</p>
       <Boto tipus="clar" icona="social" onClick={() => navega('objectius')}>Descobreix els objectius</Boto>
     </div>
     <div className="llista-jocs">
@@ -38,9 +38,10 @@ function FinalJoc({ joc, guanyat, text, aspecte, partidaId, premia, repeteix, en
     posaCobrat(true)
   }
   return <Resultat titol={guanyat ? 'Repte superat!' : 'Un altre intent?'} text={text}
-    premi={guanyat ? premi : 0} aspecte={aspecte} encert={guanyat}>
+    premi={guanyat ? premi : 0} aspecte={aspecte} encert={guanyat}
+    assoliment={guanyat ? 'He trobat totes les parelles del Plasma Puzzle de Sangui!' : undefined}>
     {guanyat && !cobrat
-      ? <Boto onClick={cobra} icona="moneda">Recull {premi} monedes</Boto>
+      ? <Boto onClick={cobra} icona="gota">Recull {premi} gotes</Boto>
       : <Boto onClick={repeteix}>Torna a jugar</Boto>}
     {cobrat && <p className="nota nota--be" role="status">Premi afegit al teu saldo.</p>}
     {(!guanyat || cobrat) && <Boto tipus="clar" onClick={enrere}>Torna a Jocs</Boto>}
@@ -50,7 +51,7 @@ function FinalJoc({ joc, guanyat, text, aspecte, partidaId, premia, repeteix, en
 const parelles = [
   { nom: 'Gota blava', icona: 'aigua', color: 'blau' }, { nom: 'Bossa de sang', icona: 'sang', color: 'rosa' },
   { nom: 'Estrella groga', icona: 'estrella', color: 'groc' }, { nom: 'Cor rosa', icona: 'cor', color: 'lila' },
-  { nom: 'Llamp', icona: 'energia', color: 'verd' }, { nom: 'Moneda', icona: 'moneda', color: 'taronja' },
+  { nom: 'Llamp', icona: 'energia', color: 'verd' }, { nom: 'Gota de sang', icona: 'gota', color: 'taronja' },
 ]
 
 function barreja() {

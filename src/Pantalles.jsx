@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Escenari, Icona, Mascota, Mostrador } from './Art.jsx'
 import {
   BANC, CATEGORIES, format, OBJECTIUS_SOLIDARIS, PECES, PODI,
@@ -6,23 +6,13 @@ import {
 } from './contingut.js'
 import { CODI_DEMO, SANG_DEMO_ML } from './estat.js'
 import { Boto, Capcalera, Saldo } from './Interficie.jsx'
-import { MAX_MONEDES_RODES } from './rodes.js'
+import { MAX_GOTES_RODES } from './rodes.js'
+import { Dialeg } from './Dialeg.jsx'
+import { Compartir } from './Compartir.jsx'
 
 const premisSolidaris = OBJECTIUS_SOLIDARIS.map(objectiu => objectiu.premi)
 const rangSolidari = Math.min(...premisSolidaris) + '–' + Math.max(...premisSolidaris)
-const maximJocs = Math.max(PREMIS_JOC.puzle, PREMIS_JOC.cursa + MAX_MONEDES_RODES)
-
-function Dialeg({ titol, tanca, children }) {
-  const ref = useRef(null)
-  useEffect(() => {
-    const dialeg = ref.current
-    dialeg.showModal()
-    return () => dialeg.close()
-  }, [])
-  return <dialog ref={ref} className="dialeg" aria-label={titol} onCancel={event => { event.preventDefault(); tanca() }}>
-    <h2>{titol}</h2>{children}
-  </dialog>
-}
+const maximJocs = Math.max(PREMIS_JOC.puzle, PREMIS_JOC.cursa + MAX_GOTES_RODES)
 
 function Indicador({ icona, text, nivell, nom }) {
   return <span className={'indicador indicador--' + icona} aria-label={nom + ': ' + text}>
@@ -38,7 +28,7 @@ export function Habitacio({ partida, accio, navega }) {
       <div className="indicadors">
         <Indicador icona="aigua" text={partida.aigua + '%'} nivell={partida.aigua} nom="Hidratació"/>
         <Indicador icona="energia" text={partida.energia + '%'} nivell={partida.energia} nom="Energia"/>
-        <Indicador icona="sang" text={(partida.donacio ? SANG_DEMO_ML : 0) + ' ml'} nom="Donació simulada"/>
+        <Indicador icona="gota" text={format.format(partida.gotes)} nom="Gotes de sang virtuals disponibles"/>
       </div>
       <div className="habitacio__titol">
         <h1>Habitació d’en Sangui</h1>
@@ -58,13 +48,13 @@ export function Habitacio({ partida, accio, navega }) {
         <Boto icona={partida.donacio ? 'insignia' : 'qr'} onClick={() => navega('donacio')}>
           {partida.donacio ? 'La teva donació' : 'Registrar donació'}
         </Boto>
-        <small>{partida.donacio ? 'Insígnia de donant desbloquejada' : '+' + format.format(PREMI_DONACIO) + ' monedes i insígnia exclusiva'} · Simulació</small>
+        <small>{partida.donacio ? 'Insígnia de donant desbloquejada' : '+' + format.format(PREMI_DONACIO) + ' gotes i insígnia exclusiva'} · Simulació</small>
       </div>
       <div className="habitacio__objectius">
         <strong>Fes créixer la cadena solidària</strong>
         <p>També pots ajudar convidant o acompanyant algú a donar.</p>
         <Boto tipus="clar" icona="social" onClick={() => navega('objectius')}>Objectius solidaris</Boto>
-        <small>{partida.objectiusCompletats.length}/{OBJECTIUS_SOLIDARIS.length} completats · +{rangSolidari} monedes</small>
+        <small>{partida.objectiusCompletats.length}/{OBJECTIUS_SOLIDARIS.length} completats · +{rangSolidari} gotes</small>
       </div>
     </div>
   </>
@@ -122,17 +112,18 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
   return <>
     <Capcalera titol="Botiga de Sangui" enrere={enrere}/>
     <Mostrador/>
-    <div className="saldo-flotant"><Saldo monedes={partida.monedes} prefix="Saldo · "/></div>
+    <div className="saldo-flotant"><Saldo gotes={partida.gotes} prefix="Saldo · "/></div>
     <div className="botiga__contingut">
+      <p className="botiga__gotes"><Icona nom="gota" mida={21}/>Fes servir la sang virtual per comprar accessoris. Cada preu s’indica en gotes.</p>
       <Pestanyes categoria={categoria} canvia={nom => posaCategoria(categoria === nom ? null : nom)}/>
       {missatge && <p className="nota nota--be" role="status">{missatge}</p>}
       <div className="productes">
         {peces.map(peca => {
           const comprada = partida.inventari.includes(peca.id)
-          const suficient = partida.monedes >= (peca.preu ?? 0)
+          const suficient = partida.gotes >= (peca.preu ?? 0)
           return <article className={'producte tonalitat-' + peca.color} key={peca.id}>
             <h2>{peca.nom}</h2><Icona nom={peca.id} mida={45}/>
-            <p>{comprada ? 'A l’armari' : peca.donacio ? 'Exclusiva de donació' : format.format(peca.preu) + ' monedes'}</p>
+            <p>{comprada ? 'A l’armari' : peca.donacio ? 'Exclusiva de donació' : format.format(peca.preu) + ' gotes'}</p>
             {comprada
               ? <Boto tipus={peca.inicial ? 'clar' : 'or'} onClick={() => peca.inicial ? prova(peca.id) : equipa(peca)}>{peca.inicial ? 'Provar' : 'Equipar'}</Boto>
               : peca.donacio ? <Boto onClick={registraDonacio}>Registrar donació</Boto>
@@ -143,7 +134,7 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
     </div>
     {proposta && <Dialeg titol={'Comprar ' + proposta.nom} tanca={() => posaProposta(null)}>
       <Icona nom={proposta.id} mida={63}/>
-      <p>Et costarà <strong>{proposta.preu} monedes</strong> i te’n quedaran {partida.monedes - proposta.preu}.</p>
+      <p>Et costarà <strong>{proposta.preu} gotes</strong> i te’n quedaran {partida.gotes - proposta.preu}.</p>
       <Boto onClick={confirma}>Confirmar compra</Boto>
       <Boto tipus="clar" onClick={() => posaProposta(null)}>Cancel·lar</Boto>
     </Dialeg>}
@@ -152,6 +143,7 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
 
 export function Comunitat({ partida, vota, objectius, enrere }) {
   const [triant, posaTriant] = useState(false)
+  const [comparteix, posaComparteix] = useState(false)
   const candidats = PODI.map(c => ({ ...c, total: c.vots + Number(partida.vot === c.id) })).sort((a, b) => b.total - a.total)
   const elegit = candidats.find(c => c.id === partida.vot)
   return <>
@@ -160,6 +152,7 @@ export function Comunitat({ partida, vota, objectius, enrere }) {
       <Icona nom="cor" mida={34}/>
       <div><h2>La cadena solidària</h2><p>Convida, prepara una visita o acompanya algú a donar.</p></div>
       <Boto onClick={objectius}>Veure objectius · {partida.objectiusCompletats.length}/{OBJECTIUS_SOLIDARIS.length}</Boto>
+      <Boto tipus="clar" icona="compartir" onClick={() => posaComparteix(true)}>Convida algú a jugar</Boto>
     </section>
     <section className="podi">
       <div className="confeti" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
@@ -193,16 +186,24 @@ export function Comunitat({ partida, vota, objectius, enrere }) {
       </div>)}
       <Boto tipus="clar" onClick={() => posaTriant(false)}>Tancar</Boto>
     </Dialeg>}
+    {comparteix && <Compartir titol="Fem créixer la cadena!"
+      missatge="Estic jugant a Sangui per descobrir la donació de sang i completar reptes solidaris."
+      aspecte={partida.aspecte} tanca={() => posaComparteix(false)}/>}
   </>
 }
 
 export function Donacio({ partida, registra, enrere }) {
   const [codi, posaCodi] = useState('')
   const [error, posaError] = useState(false)
+  const [comparteix, posaComparteix] = useState(false)
   function comprova(event) {
     event.preventDefault()
-    if (codi.trim().toUpperCase() === CODI_DEMO) registra(codi)
-    else posaError(true)
+    if (codi.trim().toUpperCase() !== CODI_DEMO) {
+      posaError(true)
+      return
+    }
+    registra(codi)
+    posaComparteix(true)
   }
   return <>
     <Capcalera titol="Registrar donació" enrere={enrere}/>
@@ -211,12 +212,13 @@ export function Donacio({ partida, registra, enrere }) {
         <span className="etiqueta">Simulació</span>
         <Icona nom={partida.donacio ? 'insignia' : 'sang'} mida={78}/>
         <h2>{partida.donacio ? 'Donació registrada!' : 'La donació té el premi més gran'}</h2>
-        <Saldo monedes={PREMI_DONACIO} prefix="+"/>
+        <Saldo gotes={PREMI_DONACIO} prefix="+"/>
         <p>{partida.donacio
-          ? 'Has rebut les monedes i la insígnia exclusiva. Ja les pots fer servir a la botiga i al garatge.'
-          : 'Registra una donació simulada i rep monedes per comprar accessoris i millorar el cotxe.'}</p>
+          ? 'Has rebut les gotes i la insígnia exclusiva. Ja les pots fer servir a la botiga i al garatge.'
+          : 'Registra una donació simulada i rep gotes per comprar accessoris i millorar el cotxe.'}</p>
         <span className="etiqueta"><Icona nom="insignia" mida={20}/> Insígnia de donant {partida.donacio ? 'desbloquejada' : 'exclusiva'}</span>
         <small>{SANG_DEMO_ML} ml de prova · Premi únic de demostració</small>
+        <small>Les gotes són sang virtual per fer servir dins del joc.</small>
       </div>
       {partida.donacio ? <Boto onClick={enrere}>Tornar a l’habitació</Boto> :
         <form onSubmit={comprova} className="formulari">
@@ -227,7 +229,11 @@ export function Donacio({ partida, registra, enrere }) {
           <Boto type="submit" disabled={!codi.trim()}>Simular donació i recollir el premi</Boto>
         </form>}
       <a href={BANC + 'donacions/sang/'} target="_blank" rel="noreferrer">Informació oficial sobre donar sang</a>
+      {partida.donacio && <Boto tipus="clar" icona="compartir" onClick={() => posaComparteix(true)}>Comparteix la teva aportació</Boto>}
     </section>
+    {comparteix && <Compartir titol="Gràcies per sumar-t’hi!"
+      missatge="He completat la donació de demostració a Sangui i he desbloquejat la insígnia de donant."
+      aspecte={partida.aspecte} tanca={() => posaComparteix(false)}/>}
   </>
 }
 
@@ -235,13 +241,15 @@ export function Objectius({ partida, completa, donacio, enrere }) {
   const [proposta, posaProposta] = useState(null)
   const [confirmat, posaConfirmat] = useState(false)
   const [missatge, posaMissatge] = useState('')
+  const [assoliment, posaAssoliment] = useState(null)
   const fets = partida.objectiusCompletats
 
   function recull(event) {
     event.preventDefault()
     if (!confirmat || !proposta || fets.includes(proposta.id)) return
     completa(proposta.id)
-    posaMissatge('Objectiu completat! +' + proposta.premi + ' monedes al teu saldo.')
+    posaMissatge('Objectiu completat! +' + proposta.premi + ' gotes al teu saldo.')
+    posaAssoliment(proposta)
     posaProposta(null)
     posaConfirmat(false)
   }
@@ -253,13 +261,13 @@ export function Objectius({ partida, completa, donacio, enrere }) {
         <Icona nom="social" mida={44}/>
         <h2>També pots ajudar a donar</h2>
         <p>Fes costat a altres persones. Aquests objectius es poden completar encara que tu no donis sang.</p>
-        <Saldo monedes={partida.monedes} prefix="Saldo · "/>
+        <Saldo gotes={partida.gotes} prefix="Saldo · "/>
       </div>
       <div className="objectius__escala" aria-label="Recompenses de Sangui">
         <span><Icona nom="sang" mida={22}/><strong>Donar sang</strong><b>+{format.format(PREMI_DONACIO)}</b></span>
         <span><Icona nom="social" mida={22}/><strong>Ajudar altres persones</strong><b>+{rangSolidari}</b></span>
         <span><Icona nom="jocs" mida={22}/><strong>Jugar i aprendre</strong><b>+{PREMI_LLICO}–{maximJocs}</b></span>
-        <small>Monedes per acció. La cursa inclou les monedes recollides.</small>
+        <small>Gotes de sang virtuals per acció. La cursa inclou les gotes recollides.</small>
       </div>
       <div className="objectius__progres">
         <strong>{fets.length}/{OBJECTIUS_SOLIDARIS.length} objectius completats</strong>
@@ -296,10 +304,13 @@ export function Objectius({ partida, completa, donacio, enrere }) {
           <input type="checkbox" checked={confirmat} onChange={event => posaConfirmat(event.target.checked)}/>
           {proposta.confirmacio}
         </label>
-        <Boto type="submit" disabled={!confirmat}>Confirmar i recollir {proposta.premi} monedes</Boto>
+        <Boto type="submit" disabled={!confirmat}>Confirmar i recollir {proposta.premi} gotes</Boto>
         <Boto tipus="clar" onClick={() => posaProposta(null)}>Cancel·lar</Boto>
       </form>
     </Dialeg>}
+    {assoliment && <Compartir titol="Has fet créixer la cadena!"
+      missatge={'He completat la missió «' + assoliment.nom + '» a Sangui.'}
+      aspecte={partida.aspecte} tanca={() => posaAssoliment(null)}/>}
   </>
 }
 

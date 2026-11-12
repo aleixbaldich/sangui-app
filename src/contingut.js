@@ -3,10 +3,15 @@ export const format = new Intl.NumberFormat('ca')
 export const PREMI_DONACIO = 1500
 export const PREMI_LLICO = 10
 export const PREMIS_JOC = { cursa: 10, puzle: 15 }
-export const VALOR_MONEDA_CIRCUIT = 1
-export const MONEDES_INICIALS = 60
+export const VALOR_GOTA_CIRCUIT = 1
+export const GOTES_INICIALS = 60
 export const INSIGNIA_DONANT = 'insignia'
 export const OBJECTIUS_SOLIDARIS = [
+  {
+    id: 'resoldubtes', nom: 'Ajuda a resoldre un dubte', premi: 125, icona: 'cor',
+    descripcio: 'Busca amb una altra persona la resposta a un dubte sobre la donació al web oficial del Banc de Sang.',
+    confirmacio: 'He ajudat algú a trobar informació oficial per resoldre un dubte.',
+  },
   {
     id: 'comparteix', nom: 'Fes córrer una campanya', premi: 150, icona: 'social',
     descripcio: 'Comparteix una campanya del Banc de Sang amb el teu grup d’amics, de classe o de feina.',
@@ -26,6 +31,11 @@ export const OBJECTIUS_SOLIDARIS = [
     id: 'acompanya', nom: 'Acompanya algú a donar', premi: 300, icona: 'sang',
     descripcio: 'Acompanya una persona al punt de donació i fes-li costat durant la visita.',
     confirmacio: 'He acompanyat una persona al punt de donació.',
+  },
+  {
+    id: 'mobilitza', nom: 'Mobilitza el teu grup', premi: 400, icona: 'social',
+    descripcio: 'Organitza amb el teu grup d’amics o de classe una visita a una campanya de donació.',
+    confirmacio: 'He ajudat el meu grup a organitzar una visita a una campanya.',
   },
 ]
 export const PREPARACIO = `${BANC}donacions/sang/abans-de-donar/`
@@ -254,7 +264,7 @@ export const LLICONS = [
     preguntes: [
       { text: 'Com pots cercar un punt proper al web del Banc de Sang?', opcions: ['Indicant població, comarca o codi postal', 'Indicant el nivell del teu Sangui', 'Triant un grup sanguini a l’atzar'], correcta: 0,
         explicacio: 'El cercador permet buscar punts segons la ubicació.', font: ON_DONAR },
-      { text: 'Què convé comprovar abans de reenviar un cartell antic?', opcions: ['Quantes monedes donava el joc', 'Si la campanya i les dades continuen vigents', 'Si té molts colors'], correcta: 1,
+      { text: 'Què convé comprovar abans de reenviar un cartell antic?', opcions: ['Quantes gotes donava el joc', 'Si la campanya i les dades continuen vigents', 'Si té molts colors'], correcta: 1,
         explicacio: 'Consulta la informació actual del punt al cercador oficial.', font: ON_DONAR },
       { text: 'A qui pots fer arribar una campanya de donació?', opcions: ['Només a persones que ja hagin donat', 'Només als teus contactes amb grup O', 'A amistats, familiars i companys'], correcta: 2,
         explicacio: 'El Banc de Sang anima a difondre la donació a l’entorn proper.', font: DIFUSIO },
@@ -310,6 +320,6 @@ export const PODI = [
 
 export const JOCS = [
   { id: 'apren', nom: 'Camí del coneixement', descripcio: 'Avança lliçó a lliçó i posa a prova el que saps.', premi: '+' + PREMI_LLICO + ' per lliçó nova', icona: 'sang', color: 'rosa' },
-  { id: 'cursa', nom: 'Sangui sobre rodes', descripcio: 'Condueix entre turons i recull monedes i rellotges.', premi: '+' + PREMIS_JOC.cursa + ' a la meta i les monedes recollides', icona: 'roda', color: 'verd' },
-  { id: 'puzle', nom: 'Plasma Puzzle', descripcio: 'Gira les cartes i troba les parelles.', premi: '+' + PREMIS_JOC.puzle + ' monedes', icona: 'aigua', color: 'blau' },
+  { id: 'cursa', nom: 'Sangui sobre rodes', descripcio: 'Condueix entre turons i recull gotes i rellotges.', premi: '+' + PREMIS_JOC.cursa + ' a la meta i les gotes recollides', icona: 'roda', color: 'verd' },
+  { id: 'puzle', nom: 'Plasma Puzzle', descripcio: 'Gira les cartes i troba les parelles.', premi: '+' + PREMIS_JOC.puzle + ' gotes', icona: 'aigua', color: 'blau' },
 ]

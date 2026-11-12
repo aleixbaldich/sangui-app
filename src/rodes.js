@@ -1,4 +1,4 @@
-import { VALOR_MONEDA_CIRCUIT } from './contingut.js'
+import { VALOR_GOTA_CIRCUIT } from './contingut.js'
 
 export const TERRENYS = [
   { id: 'prat', nom: 'Prat', detall: 'Turons suaus', longitud: 1550, temps: 17, ones: [34, 11, 6], escales: [104, 55, 27], fase: .2, adherencia: 1, girAire: 14, colors: ['#bce9f7', '#e6f7d2', '#8bbb8c', '#67a65f', '#aa7755', '#8b5a44'] },
@@ -15,11 +15,11 @@ export const MILLORES_RODES = [
 ]
 
 export const PREUS_RODES = [80, 150, 260]
-export const VALOR_MONEDA = VALOR_MONEDA_CIRCUIT
+export const VALOR_GOTA = VALOR_GOTA_CIRCUIT
 export const TEMPS_RELLOTGE = 5
 const RECOLLIBLES = 20
 const POSICIONS_RELLOTGES = [4, 10, 16]
-export const MAX_MONEDES_RODES = (RECOLLIBLES - POSICIONS_RELLOTGES.length) * VALOR_MONEDA
+export const MAX_GOTES_RODES = (RECOLLIBLES - POSICIONS_RELLOTGES.length) * VALOR_GOTA
 const GRAVETAT = 315
 const RODA = 24
 const ALÇADA_COTXE = 17
@@ -74,12 +74,12 @@ export function iniciaCursa(terreny, millores, id) {
   const peces = []
   for (let i = 0; i < RECOLLIBLES; i++) {
     const posicio = 145 + (terreny.longitud - 285) * i / (RECOLLIBLES - 1)
-    const tipus = POSICIONS_RELLOTGES.includes(i) ? 'rellotge' : 'moneda'
+    const tipus = POSICIONS_RELLOTGES.includes(i) ? 'rellotge' : 'gota'
     peces.push({ id: i, tipus, x: posicio, y: alturaTerreny(terreny, posicio) + (tipus === 'rellotge' ? 27 : 21) })
   }
   return {
     id, terreny, millores, peces, x, y: alturaSuport(terreny, x, 0), angle: 0,
-    vx: 0, vy: 0, gir: 0, aTerra: true, temps: terreny.temps, monedes: 0, rellotges: 0,
+    vx: 0, vy: 0, gir: 0, aTerra: true, temps: terreny.temps, gotes: 0, rellotges: 0,
     recollides: new Set(), resultat: null,
   }
 }
@@ -152,7 +152,7 @@ export function avancaCursa(cursa, control, pas) {
     if (peca.tipus === 'rellotge') {
       cursa.temps += TEMPS_RELLOTGE
       cursa.rellotges += 1
-    } else cursa.monedes += VALOR_MONEDA
+    } else cursa.gotes += VALOR_GOTA
   }
   if (cursa.x >= terreny.longitud) cursa.resultat = 'meta'
   else if (cursa.temps <= 0) cursa.resultat = 'temps'

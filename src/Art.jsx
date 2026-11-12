@@ -4,7 +4,9 @@ const simbols = {
   aigua: <><path d="M12 2c0 4 7 8 7 13a7 7 0 0 1-14 0c0-5 5-9 7-13Z" fill="#64c5ef"/><path d="M8 15c0 2 1 3 3 4" stroke="#e0f8ff"/></>,
   energia: <path d="m14 2-9 12h6l-1 8 9-12h-6Z" fill="#ffd363"/>,
   sang: <><path d="M9 2h6v4H9z" fill="#ffded3"/><rect x="5" y="6" width="14" height="15" rx="3" fill="#fff1e4"/><path d="M6 13q5 2 12 0v5q0 2-2 2H8q-2 0-2-2Z" fill="#e75157" stroke="none"/><path d="M12 21v2"/></>,
-  moneda: <><circle cx="12" cy="12" r="9" fill="#ffce59"/><circle cx="12" cy="12" r="6.6" stroke="#c38834"/><path d="M13 7h-2a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-3m2-9v11"/></>,
+  gota: <><path d="M14 2C9 4 4 10 4 15a8 8 0 0 0 16 0c0-5-7-8-6-13Z" fill="#ed5b69"/><path d="M7 13q1-4 4-6" stroke="#ffd7d1" strokeWidth="2.2"/></>,
+  compartir: <><circle cx="18" cy="5" r="3" fill="#ffc888"/><circle cx="6" cy="12" r="3" fill="#ffb5b5"/><circle cx="18" cy="19" r="3" fill="#b9dcaf"/><path d="m9 10 6-3m-6 7 6 3"/></>,
+  copia: <><rect x="8" y="7" width="12" height="15" rx="2" fill="#ffefd7"/><path d="M15 7V3H4v15h4" fill="none"/></>,
   armari: <><path d="m4 4 9-2 7 3v17H4z" fill="#ba784d"/><path d="M4 5h12v16H4z" fill="#e9a86b"/><path d="M10 5v16M7 12h1m4 0h1m3-7 4-1"/></>,
   botiga: <><path d="M4 10h16v11H4z" fill="#f7c392"/><path d="M7 13h5v5H7zm8 0h3v8h-3z" fill="#9dd7ee"/><path d="m2 9 3-6h14l3 6v3q-3 2-5 0-2 2-5 0-3 2-5 0-2 2-5 0z" fill="#ec5c5d"/><path d="m8 4-1 7m5-7v7m4-7 1 7" stroke="#fff5e3"/></>,
   jocs: <><path d="M12 3h9v7h-5l-3 2V9h-1Z" fill="#ec5c65"/><path d="M7 10h10c3 0 4 2 5 7s-3 6-5 3l-1-2H8l-1 2c-2 3-6 2-5-3s2-7 5-7Z" fill="#8799b0"/><path d="M7 13v5m-2-2.5h4m7-1h.1m2 2h.1M16 5h2m-1 2h.1" stroke="#ffedac"/></>,
@@ -177,7 +179,7 @@ export function Escenari({ tipus = 'habitacio', aspecte, cansat, text }) {
 export function Mostrador({ jocs = false }) {
   return <div className={'mostrador ' + (jocs ? 'mostrador--jocs' : '')}>
     {jocs ? <><div className="cortina esquerra"/><div className="cortina dreta"/></> : <div className="tendal"/>}
-    <div className="prestatge" aria-hidden="true"><Icona nom="armari"/><Icona nom="moneda"/></div>
+    <div className="prestatge" aria-hidden="true"><Icona nom="armari"/><Icona nom="gota"/></div>
     <span className="cartell">{jocs ? 'A jugar!' : 'Benvingut!'}</span>
     <Mascota aspecte={jocs ? { cap: 'gorra' } : {}}/>
     <div className="taulell" aria-hidden="true"/>

@@ -79,7 +79,7 @@ export default function App() {
         registraDonacio={a('donacio')}/>
       break
     case 'jocs':
-      contingut = <Vestíbul monedes={partida.monedes} enrere={aCasa} navega={navega}/>
+      contingut = <Vestíbul gotes={partida.gotes} enrere={aCasa} navega={navega}/>
       break
     case 'apren':
     case 'llico':
