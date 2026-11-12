@@ -3,6 +3,7 @@ import {
   PODI, PREMI_DONACIO, PREMI_LLICO, PREMIS_JOC,
 } from './contingut.js'
 import { garatgeNou, MAX_GOTES_RODES, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_GOTA } from './rodes.js'
+import { actualitzaCura, COST_JOC, curaNova, potJugar, recuperaCura } from './cura.js'
 
 export const CLAU = 'sangui.partida.v1'
 export const CODI_DEMO = 'SANGUI-DEMO'
@@ -11,13 +12,14 @@ export const SANG_DEMO_ML = 450
 const ranures = ['cap', 'ulls', 'esquena', 'fons', 'pit', 'roba']
 const limita = (x) => Math.max(0, Math.min(100, x))
 const enter = (x, defecte = 0) => Number.isSafeInteger(x) && x >= 0 ? x : defecte
+const nivell = (x, defecte) => Number.isFinite(x) ? limita(x) : defecte
 
 export function partidaNova() {
   return {
     gotes: GOTES_INICIALS, aigua: 30, energia: 60, donacio: false, donacioPremiada: false, vot: null, nom: '',
     inventari: PECES.filter(p => p.inicial).map(p => p.id), aspecte: { roba: 'dessuadora' },
     lliçons: {}, partidesPremiades: [], jocs: { cursa: 0, puzle: 0 },
-    garatge: garatgeNou(), objectiusCompletats: [],
+    garatge: garatgeNou(), objectiusCompletats: [], cura: curaNova(), partidesIniciades: [],
   }
 }
 
@@ -56,11 +58,11 @@ export function recuperaPartida(magatzem) {
       const millor = Math.min(enter(anterior.millor), llico.preguntes.length)
       lliçons[llico.id] = { millor, superada: millor >= notaMinima(llico) }
     }
-    return {
+    return actualitzaCura({
       ...base, inventari, lliçons,
       gotes: enter(guardat.gotes, enter(guardat.monedes, base.gotes)) + (premiPendent ? PREMI_DONACIO : 0),
-      aigua: limita(enter(guardat.aigua, base.aigua)),
-      energia: limita(enter(guardat.energia, base.energia)), donacio, donacioPremiada: donacio,
+      aigua: nivell(guardat.aigua, base.aigua),
+      energia: nivell(guardat.energia, base.energia), donacio, donacioPremiada: donacio,
       vot: PODI.some(p => p.id === guardat.vot) ? guardat.vot : null,
       aspecte,
       objectiusCompletats: OBJECTIUS_SOLIDARIS.filter(o => Array.isArray(guardat.objectiusCompletats) &&
@@ -70,7 +72,10 @@ export function recuperaPartida(magatzem) {
       garatge: recuperaGaratge(guardat.garatge),
       partidesPremiades: Array.isArray(guardat.partidesPremiades)
         ? guardat.partidesPremiades.filter(x => typeof x === 'string').slice(-40) : [],
-    }
+      cura: recuperaCura(guardat.cura),
+      partidesIniciades: Array.isArray(guardat.partidesIniciades)
+        ? guardat.partidesIniciades.filter(x => typeof x === 'string').slice(-40) : [],
+    })
   } catch {
     return base
   }
@@ -78,10 +83,29 @@ export function recuperaPartida(magatzem) {
 
 export function redueix(estat, accio) {
   switch (accio.tipus) {
-    case 'aigua':
-      return estat.aigua < 100 ? { ...estat, aigua: limita(estat.aigua + 50), energia: limita(estat.energia + 20) } : estat
-    case 'descans':
-      return { ...estat, energia: limita(estat.energia + 30) }
+    case 'rellotge':
+      return actualitzaCura(estat, accio.ara)
+    case 'aigua': {
+      const actual = actualitzaCura(estat, accio.ara)
+      return !actual.cura.dormint && actual.aigua < 100
+        ? { ...actual, aigua: limita(actual.aigua + 50), cura: { ...actual.cura, ultimaAlegria: actual.cura.actualitzat } }
+        : actual
+    }
+    case 'descans': {
+      const actual = actualitzaCura(estat, accio.ara)
+      return { ...actual, cura: { ...actual.cura, dormint: !actual.cura.dormint } }
+    }
+    case 'sons':
+      return { ...estat, cura: { ...estat.cura, sons: accio.activats === true } }
+    case 'iniciaJoc': {
+      const actual = actualitzaCura(estat, accio.ara)
+      if (typeof accio.id !== 'string' || !accio.id || actual.partidesIniciades.includes(accio.id) || !potJugar(actual, accio.joc)) return actual
+      return {
+        ...actual, energia: limita(actual.energia - COST_JOC[accio.joc]),
+        cura: { ...actual.cura, ultimaDiversio: actual.cura.actualitzat, ultimaAlegria: actual.cura.actualitzat },
+        partidesIniciades: [...actual.partidesIniciades.slice(-39), accio.id],
+      }
+    }
     case 'compra': {
       const peca = PECES.find(p => p.id === accio.id)
       if (!peca?.preu || estat.inventari.includes(peca.id) || estat.gotes < peca.preu) return estat
@@ -99,6 +123,8 @@ export function redueix(estat, accio) {
       return {
         ...estat, gotes: estat.gotes + (superada && !anterior?.superada ? PREMI_LLICO : 0),
         lliçons: { ...estat.lliçons, [llico.id]: { millor, superada } },
+        cura: { ...estat.cura, ultimaDiversio: accio.ara ?? Date.now(),
+          ultimaAlegria: puntuacio >= notaMinima(llico) ? (accio.ara ?? Date.now()) : estat.cura.ultimaAlegria },
       }
     }
     case 'premiJoc': {
@@ -106,6 +132,7 @@ export function redueix(estat, accio) {
       if (!premi || !accio.id || estat.partidesPremiades.includes(accio.id)) return estat
       return {
         ...estat, gotes: estat.gotes + premi,
+        cura: { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() },
         jocs: { ...estat.jocs, [accio.joc]: estat.jocs[accio.joc] + 1 },
         partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
       }
@@ -117,6 +144,7 @@ export function redueix(estat, accio) {
       const recollides = Math.floor(Math.min(enter(accio.gotes), MAX_GOTES_RODES) / VALOR_GOTA) * VALOR_GOTA
       return {
         ...estat, gotes: estat.gotes + recollides + (meta ? PREMIS_JOC.cursa : 0),
+        cura: meta ? { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() } : estat.cura,
         jocs: { ...estat.jocs, cursa: estat.jocs.cursa + Number(meta) },
         garatge: meta && !superats.includes(accio.terreny) ? { ...estat.garatge, superats: [...superats, accio.terreny] } : estat.garatge,
         partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],

@@ -1,16 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Icona, Mostrador } from './Art.jsx'
 import { JOCS } from './contingut.js'
-import { Boto, Capcalera, Resultat, Saldo } from './Interficie.jsx'
+import { AvisJoc, Boto, Capcalera, Resultat, Saldo } from './Interficie.jsx'
 import { PREMIS_JOC } from './estat.js'
+import { COST_JOC, potJugar } from './cura.js'
 
 const novaId = () => globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random()
 
-export function Vestíbul({ gotes, enrere, navega }) {
+export function Vestíbul({ partida, enrere, navega }) {
   return <>
     <Capcalera titol="Jocs i quiz" enrere={enrere}/>
     <Mostrador jocs/>
-    <div className="saldo-flotant"><Saldo gotes={gotes} prefix="Saldo · "/></div>
+    <div className="saldo-flotant"><Saldo gotes={partida.gotes} prefix="Saldo · "/></div>
+    <div className="jocs__descans">
+      <p><Icona nom="energia" mida={19}/><strong>{Math.floor(partida.energia)} d’energia</strong>{partida.cura.dormint && ' · Dormint'}</p>
+      <p>El camí del coneixement i els objectius solidaris estan disponibles encara que en Sangui descansi.</p>
+      {(partida.cura.dormint || partida.energia < 10) && <Boto tipus="clar" onClick={() => navega('habitacio')}>Anar a l’habitació</Boto>}
+    </div>
     <div className="jocs__solidaritat">
       <p>Les accions solidàries donen més gotes per al teu Sangui.</p>
       <Boto tipus="clar" icona="social" onClick={() => navega('objectius')}>Descobreix els objectius</Boto>
@@ -20,6 +26,7 @@ export function Vestíbul({ gotes, enrere, navega }) {
         <div className="targeta-joc__text">
           <h2><Icona nom={joc.icona} mida={26}/>{joc.nom}</h2>
           <p>{joc.descripcio}</p>
+          <small className="cost-joc">{COST_JOC[joc.id] ? COST_JOC[joc.id] + ' d’energia per partida' : 'Sense cost d’energia'}</small>
         </div>
         <div className="targeta-joc__accio">
           <span>{joc.premi}</span>
@@ -30,7 +37,7 @@ export function Vestíbul({ gotes, enrere, navega }) {
   </>
 }
 
-function FinalJoc({ joc, guanyat, text, aspecte, partidaId, premia, repeteix, enrere }) {
+function FinalJoc({ joc, guanyat, text, partida, partidaId, premia, repeteix, enrere, descansa }) {
   const [cobrat, posaCobrat] = useState(false)
   const premi = PREMIS_JOC[joc]
   function cobra() {
@@ -38,13 +45,14 @@ function FinalJoc({ joc, guanyat, text, aspecte, partidaId, premia, repeteix, en
     posaCobrat(true)
   }
   return <Resultat titol={guanyat ? 'Repte superat!' : 'Un altre intent?'} text={text}
-    premi={guanyat ? premi : 0} aspecte={aspecte} encert={guanyat}
+    premi={guanyat ? premi : 0} aspecte={partida.aspecte} encert={guanyat}
     assoliment={guanyat ? 'He trobat totes les parelles del Plasma Puzzle de Sangui!' : undefined}>
     {guanyat && !cobrat
       ? <Boto onClick={cobra} icona="gota">Recull {premi} gotes</Boto>
-      : <Boto onClick={repeteix}>Torna a jugar</Boto>}
+      : <Boto disabled={!potJugar(partida, joc)} onClick={repeteix}>Torna a jugar</Boto>}
     {cobrat && <p className="nota nota--be" role="status">Premi afegit al teu saldo.</p>}
     {(!guanyat || cobrat) && <Boto tipus="clar" onClick={enrere}>Torna a Jocs</Boto>}
+    {(!guanyat || cobrat) && <AvisJoc partida={partida} joc={joc} descansa={descansa}/>}
   </Resultat>
 }
 
@@ -63,12 +71,12 @@ function barreja() {
   return cartes
 }
 
-export function Puzle({ aspecte, premia, enrere }) {
+export function Puzle({ partida, iniciaJoc, descansa, premia, enrere }) {
   const [cartes, posaCartes] = useState(barreja)
   const [obertes, posaObertes] = useState([])
   const [trobades, posaTrobades] = useState([])
   const [moviments, posaMoviments] = useState(0)
-  const [partidaId, posaId] = useState(novaId)
+  const [partidaId, posaId] = useState(null)
   const complet = trobades.length === cartes.length
 
   useEffect(() => {
@@ -92,16 +100,25 @@ export function Puzle({ aspecte, premia, enrere }) {
   }
 
   function reinicia() {
+    const id = novaId()
+    if (!iniciaJoc('puzle', id)) return
     posaCartes(barreja())
     posaObertes([])
     posaTrobades([])
     posaMoviments(0)
-    posaId(novaId())
+    posaId(id)
   }
 
   return <>
     <Capcalera titol="Plasma Puzzle" enrere={enrere}/>
-    {complet ? <FinalJoc joc="puzle" guanyat aspecte={aspecte} partidaId={partidaId}
+    {!partidaId ? <section className="puzle-inici">
+      <Icona nom="jocs" mida={62}/>
+      <span className="sobretitol">Memòria i concentració</span>
+      <h2>Troba les sis parelles</h2>
+      <p>Gira les cartes de dues en dues. Quan les trobis totes, podràs recollir {PREMIS_JOC.puzle} gotes.</p>
+      <AvisJoc partida={partida} joc="puzle" descansa={descansa}/>
+      <Boto disabled={!potJugar(partida, 'puzle')} onClick={reinicia}>Comença el puzle</Boto>
+    </section> : complet ? <FinalJoc joc="puzle" guanyat partida={partida} partidaId={partidaId} descansa={descansa}
       text={'Has trobat les sis parelles en ' + moviments + ' moviments.'} premia={premia} repeteix={reinicia} enrere={enrere}/> :
       <section className="joc-puzle">
         <p className="sobretitol">Gira dues cartes iguals</p>
@@ -119,7 +136,8 @@ export function Puzle({ aspecte, premia, enrere }) {
             </button>
           })}
         </div>
-        <Boto tipus="clar" onClick={reinicia}>Barreja de nou</Boto>
+        <Boto tipus="clar" disabled={!potJugar(partida, 'puzle')} onClick={reinicia}>Nova partida · {COST_JOC.puzle} d’energia</Boto>
+        <p className="ajuda">Aquesta partida ja està pagada. Pots acabar-la encara que no et quedi energia.</p>
       </section>}
   </>
 }

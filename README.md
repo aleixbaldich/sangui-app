@@ -15,7 +15,12 @@ Obre l’adreça local que indiqui Vite. A macOS o Linux, fes servir `npm` en aq
 
 ## Què es pot provar
 
-- Dona aigua a en Sangui i ajuda’l a recuperar energia.
+- Dona aigua a en Sangui i posa'l a dormir amb la làmpada de la cantonada superior dreta de l'habitació. Apaga-la perquè dormi i encén-la per despertar-lo. L'aigua recupera hidratació, però no energia. La hidratació baixa un punt cada cinc minuts.
+- Dormir recupera 5 punts d'energia per minut (20 minuts del 0 al 100), també amb l'app tancada. Pots despertar-lo en qualsevol moment i conservar l'energia recuperada. Continua dormint fins que el despertis, encara que arribi al 100%.
+- Cada intent de Sangui sobre rodes i Plasma Puzzle costa 10 punts d'energia. El cost es descompta en començar, inclosos els reintents, i no durant la partida. Pots acabar un intent ja començat encara que el marcador hagi arribat a zero. Cal estar despert per començar els minijocs.
+- Els quiz, el camí del coneixement, els objectius solidaris i la informació de donació continuen accessibles mentre dorm o té poca energia.
+- En Sangui canvia d'expressió quan té set, son, està avorrit, content o dormint. S'avorreix després de quatre hores sense jugar o fer quiz; una mica d'aigua, jugar o superar un quiz l'alegren durant quinze minuts, si està descansat i hidratat.
+- Els sons suaus de dormir i despertar estan desactivats inicialment. Activa'ls amb el botó de l'habitació o a Ajustos. La preferència es desa; obrir l'app no reprodueix cap so automàticament.
 - La botiga té 14 objectes comprables amb gotes de sang virtuals. També es fan servir per a les millores del garatge. Inclou barrets, ulleres, dessuadores de colors, ales, una capa i fons de bosc, platja i nit. Compra’ls, equipa’ls i combina’ls a l’armari. Els canvis es veuen al personatge i a l’escenari.
 - Entra a **Jocs → Camí del coneixement**. Hi ha 6 unitats, 18 lliçons i 54 preguntes. Cada lliçó s’aprova amb dos encerts de tres. El primer aprovat dona 10 gotes i obre el node següent. Les partides amb les sis lliçons anteriors superades continuen des de la primera lliçó nova.
 - Condueix a **Sangui sobre rodes**. Mantén premuda la dreta per accelerar i l’esquerra per frenar o anar enrere. També pots fer servir les fletxes ← → o A/D. Els rellotges afegeixen cinc segons i el garatge desa els terrenys i les millores.

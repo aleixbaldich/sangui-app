@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Escenari, Icona, Mascota, Mostrador } from './Art.jsx'
+import { Escenari, Icona, Lampada, Mascota, Mostrador } from './Art.jsx'
 import {
   BANC, CATEGORIES, format, OBJECTIUS_SOLIDARIS, PECES, PODI,
   PREMI_DONACIO, PREMI_LLICO, PREMIS_JOC,
@@ -9,6 +9,7 @@ import { Boto, Capcalera, Saldo } from './Interficie.jsx'
 import { MAX_GOTES_RODES } from './rodes.js'
 import { Dialeg } from './Dialeg.jsx'
 import { Compartir } from './Compartir.jsx'
+import { ENERGIA_PER_MINUT, estatMascota } from './cura.js'
 
 const premisSolidaris = OBJECTIUS_SOLIDARIS.map(objectiu => objectiu.premi)
 const rangSolidari = Math.min(...premisSolidaris) + '–' + Math.max(...premisSolidaris)
@@ -21,28 +22,48 @@ function Indicador({ icona, text, nivell, nom }) {
   </span>
 }
 
-export function Habitacio({ partida, accio, navega }) {
-  const set = partida.aigua < 65
+export function Habitacio({ partida, cuida, canviaSons, navega }) {
+  const estat = estatMascota(partida)
+  const { dormint, sons } = partida.cura
+  const missatges = {
+    actiu: ['Estat actiu', 'En Sangui està a punt per jugar!'],
+    content: ['Que bé que m’ho passo!', 'En Sangui està content. Gràcies per cuidar-lo!'],
+    assedegat: ['Tinc una mica de set…', 'Una mica d’aigua li anirà bé a en Sangui.'],
+    cansat: ['Tinc son…', 'Apaga la làmpada perquè en Sangui descansi.'],
+    avorrit: ['Juguem una estona?', 'En Sangui té ganes de jugar o de fer un quiz amb tu.'],
+    dormint: ['Zzz… Recuperant energia', partida.energia >= 100 ? 'Ja ha recuperat tota l’energia. El despertes?' : 'En Sangui està descansant tranquil·lament.'],
+  }
+  const [bombolla, missatge] = missatges[estat]
   return <>
     <header className="habitacio__cap">
       <div className="indicadors">
-        <Indicador icona="aigua" text={partida.aigua + '%'} nivell={partida.aigua} nom="Hidratació"/>
-        <Indicador icona="energia" text={partida.energia + '%'} nivell={partida.energia} nom="Energia"/>
+        <Indicador icona="aigua" text={Math.floor(partida.aigua) + '%'} nivell={partida.aigua} nom="Hidratació"/>
+        <Indicador icona="energia" text={Math.floor(partida.energia) + '%'} nivell={partida.energia} nom="Energia"/>
         <Indicador icona="gota" text={format.format(partida.gotes)} nom="Gotes de sang virtuals disponibles"/>
       </div>
       <div className="habitacio__titol">
+        <button type="button" className="boto-icona" onClick={canviaSons} aria-pressed={sons}
+          aria-label={sons ? 'Silenciar els sons' : 'Activar els sons'} title={sons ? 'Sons activats' : 'Sons desactivats'}><Icona nom={sons ? 'so' : 'silenci'}/></button>
         <h1>Habitació d’en Sangui</h1>
         <button type="button" className="boto-icona" onClick={() => navega('ajustos')} aria-label="Ajustos"><Icona nom="ajustos"/></button>
       </div>
     </header>
-    <Escenari aspecte={partida.aspecte} cansat={set} text={set ? 'Tinc una mica de set…' : 'Estat actiu'}/>
+    <Escenari aspecte={partida.aspecte} estat={estat} text={bombolla}>
+      <Lampada encesa={!dormint} canvia={() => cuida('descans')}/>
+    </Escenari>
     <div className="habitacio__accions">
-      <p aria-live="polite">{set ? 'Cuida en Sangui perquè recuperi energia.' : 'En Sangui està a punt per jugar!'}</p>
+      <p aria-live="polite">{missatge}</p>
       <div className="cura">
-        <Boto tipus="blau" icona="aigua" disabled={partida.aigua === 100} onClick={() => accio({ tipus: 'aigua' })}>
+        <Boto tipus="blau" icona="aigua" disabled={dormint || partida.aigua === 100} onClick={() => cuida('aigua')}>
           {partida.aigua === 100 ? 'Hidratat' : 'Donar aigua'}
         </Boto>
-        <Boto tipus="clar" icona="energia" disabled={partida.energia === 100} onClick={() => accio({ tipus: 'descans' })}>Descansar</Boto>
+      </div>
+      <div className={'descans-info' + (dormint ? ' descans-info--dormint' : '')}>
+        <strong><Icona nom={dormint ? 'nit' : 'rellotge'} mida={20}/>{dormint ? 'Dormint · ' + Math.floor(partida.energia) + '% d’energia' : 'Apaga el llum per descansar'}</strong>
+        <p>{dormint && partida.energia < 100 ? Math.ceil((100 - partida.energia) / ENERGIA_PER_MINUT) + ' min aproximadament per recuperar tota l’energia. ' : ''}
+          Dormir recupera {ENERGIA_PER_MINUT} d’energia per minut, també amb l’app tancada.
+          {' '}{dormint ? 'Encén la làmpada per despertar-lo quan vulguis.' : 'Toca la làmpada de dalt per posar-lo a dormir.'}</p>
+        {dormint && <Boto tipus="clar" onClick={() => navega('apren')}>Fer un quiz mentre dorm</Boto>}
       </div>
       <div className="habitacio__donacio">
         <Boto icona={partida.donacio ? 'insignia' : 'qr'} onClick={() => navega('donacio')}>
@@ -314,7 +335,7 @@ export function Objectius({ partida, completa, donacio, enrere }) {
   </>
 }
 
-export function Ajustos({ partida, desaNom, reinicia, enrere }) {
+export function Ajustos({ partida, desaNom, reinicia, enrere, canviaSons }) {
   const [nom, posaNom] = useState(partida.nom)
   const [confirma, posaConfirma] = useState(false)
   const [desat, posaDesat] = useState(false)
@@ -323,6 +344,11 @@ export function Ajustos({ partida, desaNom, reinicia, enrere }) {
     <section className="ajustos">
       <h2>La teva partida</h2>
       <p>El progrés i les preferències es desen en aquest navegador.</p>
+      <label className="ajustos__sons">
+        <Icona nom={partida.cura.sons ? 'so' : 'silenci'} mida={27}/>
+        <span><strong>Sons d’en Sangui</strong><small>Una melodia suau quan s’adorm o es desperta.</small></span>
+        <input type="checkbox" checked={partida.cura.sons} onChange={canviaSons}/>
+      </label>
       <form className="formulari" onSubmit={event => { event.preventDefault(); desaNom(nom); posaDesat(true) }}>
         <label htmlFor="nom">Àlies (opcional)</label>
         <input id="nom" maxLength={24} value={nom} placeholder="El teu àlies" onChange={event => { posaNom(event.target.value); posaDesat(false) }}/>

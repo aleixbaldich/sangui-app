@@ -1,6 +1,8 @@
 import { PECES } from './contingut.js'
 
 const simbols = {
+  so: <><path d="M3 9h4l5-5v16l-5-5H3Z" fill="#ffe5bd"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></>,
+  silenci: <><path d="M3 9h4l5-5v16l-5-5H3Z" fill="#ffe5bd"/><path d="m16 9 5 6m0-6-5 6"/></>,
   aigua: <><path d="M12 2c0 4 7 8 7 13a7 7 0 0 1-14 0c0-5 5-9 7-13Z" fill="#64c5ef"/><path d="M8 15c0 2 1 3 3 4" stroke="#e0f8ff"/></>,
   energia: <path d="m14 2-9 12h6l-1 8 9-12h-6Z" fill="#ffd363"/>,
   sang: <><path d="M9 2h6v4H9z" fill="#ffded3"/><rect x="5" y="6" width="14" height="15" rx="3" fill="#fff1e4"/><path d="M6 13q5 2 12 0v5q0 2-2 2H8q-2 0-2-2Z" fill="#e75157" stroke="none"/><path d="M12 21v2"/></>,
@@ -49,13 +51,18 @@ export function Icona({ nom, mida = 24, className }) {
   </svg>
 }
 
-export function Mascota({ aspecte = {}, cansat = false, className = '' }) {
-  const pell = cansat ? '#df8c89' : '#ff2630'
-  const ombra = cansat ? '#b75d67' : '#d70c24'
+export function Mascota({ aspecte = {}, cansat = false, estat, className = '' }) {
+  const anim = estat ?? (cansat ? 'assedegat' : 'actiu')
+  const set = anim === 'assedegat'
+  const dormint = anim === 'dormint'
+  const migClucs = set || anim === 'cansat' || anim === 'avorrit'
+  const etiquetes = { actiu: 'somriu', content: 'està content', assedegat: 'té set', cansat: 'té son', avorrit: 'està avorrit', dormint: 'està dormint' }
+  const pell = set ? '#df8c89' : '#ff2630'
+  const ombra = set ? '#b75d67' : '#d70c24'
   const contorn = '#5c101a'
   const roba = PECES.find(p => p.id === aspecte.roba && p.ranura === 'roba') ?? PECES.find(p => p.id === 'dessuadora')
   const { tela, ombra: ombraRoba, llum, vora } = roba.paleta
-  return <svg className={'mascota ' + className} role="img" aria-label={cansat ? 'En Sangui té set' : 'En Sangui somriu'} width="220" height="240" viewBox="0 0 220 240">
+  return <svg className={'mascota mascota--' + anim + ' ' + className} role="img" aria-label={'En Sangui ' + etiquetes[anim]} width="220" height="240" viewBox="0 0 220 240">
     <ellipse cx="110" cy="223" rx="61" ry="12" fill="#913e45" opacity=".26"/>
     {aspecte.esquena === 'capa' && <g stroke="#7b293e" strokeWidth="3.5" strokeLinejoin="round">
       <path d="M63 139q47-20 94 0l42 77-32-4-21 12-36-12-36 12-21-12-32 4Z" fill="#d34b64"/>
@@ -82,18 +89,29 @@ export function Mascota({ aspecte = {}, cansat = false, className = '' }) {
     <ellipse cx="90" cy="66" rx="5" ry="11" transform="rotate(43 90 66)" fill="#ffc0bc"/>
     <circle cx="77" cy="80" r="2.7" fill="#ffc0bc"/>
     <ellipse cx="72" cy="133" rx="7" ry="3.2" fill="#ff8589"/><ellipse cx="148" cy="133" rx="7" ry="3.2" fill="#ff8589"/>
-    <path d={cansat ? 'M75 95q7-7 13-5m45 0q6-2 13 5' : 'M75 92q6-5 13-4m45 0q7-1 13 4'} fill="none" stroke={contorn} strokeWidth="4" strokeLinecap="round"/>
+    <path d={migClucs || dormint ? 'M75 95q7-7 13-5m45 0q6-2 13 5' : 'M75 92q6-5 13-4m45 0q7-1 13 4'} fill="none" stroke={contorn} strokeWidth="4" strokeLinecap="round"/>
     {[81, 139].map(x => <g key={x} transform={`translate(${x} 113)`}>
-      <ellipse rx="15" ry={cansat ? 9 : 15.8} fill="#fff7f2" stroke={contorn} strokeWidth="2.7"/>
-      <ellipse cy="1.6" rx={cansat ? 7 : 10.4} ry={cansat ? 6.8 : 11.9} fill="#64131f"/>
-      {!cansat && <path d="M-8 5Q0 10 8 5a9 9 0 0 1-16 0Z" fill="#d43442"/>}
-      <circle cx="-3" cy={cansat ? 0 : -4} r={cansat ? 2.4 : 3.9} fill="#fff"/>
-      {!cansat && <circle cx="5" cy="7" r="1.6" fill="#fff3eb"/>}
+      {dormint ? <path d="M-13-1q13 12 26 0" fill="none" stroke={contorn} strokeWidth="3.5" strokeLinecap="round"/> : <>
+        <ellipse rx="15" ry={migClucs ? 9 : 15.8} fill="#fff7f2" stroke={contorn} strokeWidth="2.7"/>
+        <ellipse cy="1.6" rx={migClucs ? 7 : 10.4} ry={migClucs ? 6.8 : 11.9} fill="#64131f"/>
+        {!migClucs && <path d="M-8 5Q0 10 8 5a9 9 0 0 1-16 0Z" fill="#d43442"/>}
+        <circle cx="-3" cy={migClucs ? 0 : -4} r={migClucs ? 2.4 : 3.9} fill="#fff"/>
+        {!migClucs && <circle cx="5" cy="7" r="1.6" fill="#fff3eb"/>}
+      </>}
     </g>)}
-    {cansat ? <path d="M101 143q9-9 18 0" fill="none" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/> : <>
+    {dormint || anim === 'cansat' ? <ellipse cx="110" cy="139" rx={dormint ? 5 : 8} ry={dormint ? 6 : 9} fill={contorn}/>
+      : anim === 'avorrit' ? <path d="M102 140h16" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/>
+      : set ? <path d="M101 143q9-9 18 0" fill="none" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/> : <>
       <path d="M98 130q1-4 6-2 6 2 12 0 5-2 6 2 1 11-12 13-13-2-12-13Z" fill={contorn}/>
       <path d="M104 138q4-5 13-3-2 5-7 5-3 0-6-2Z" fill="#ff727a"/>
     </>}
+    {set && <path d="M164 105c0 5 7 9 7 14a6 6 0 0 1-12 0c0-5 4-9 5-14Z" fill="#9ddaf2" stroke="#4a8ca8" strokeWidth="1.8"/>}
+    {dormint && <g className="mascota__zzz" fill="#fff1c4" stroke="#716087" strokeWidth=".6" fontFamily="sans-serif" fontWeight="900" aria-hidden="true">
+      <text x="165" y="78" fontSize="17">z</text><text x="184" y="57" fontSize="22">z</text><text x="199" y="30" fontSize="26">Z</text>
+    </g>}
+    {anim === 'content' && <g fill="#ffe6a0" stroke="#b67e32" strokeWidth="1.5" aria-hidden="true">
+      <path d="m33 80 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm151 42 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>
+    </g>}
     {aspecte.pit === 'insignia' && <g stroke="#865224" strokeWidth="1.5" strokeLinejoin="round">
       <path d="m108 197-2 9 6-3 6 3-2-9" fill="#e64f5a"/>
       <circle cx="112" cy="194" r="8" fill="#ffda69"/>
@@ -165,14 +183,33 @@ const decorats = {
   </>,
 }
 
-export function Escenari({ tipus = 'habitacio', aspecte, cansat, text }) {
-  return <div className={'escenari escenari--' + tipus + (aspecte.fons ? ' escenari--' + aspecte.fons : '')}>
+export function Lampada({ encesa, canvia }) {
+  const accio = encesa ? 'Apagar el llum i posar en Sangui a dormir' : 'Encendre el llum i despertar en Sangui'
+  return <button type="button" className={'lampada' + (encesa ? ' lampada--encesa' : '')}
+    onClick={canvia} aria-label={accio} aria-pressed={encesa} title={accio}>
+    <svg width="66" height="74" viewBox="0 0 66 74" fill="none" aria-hidden="true">
+      <path className="lampada__llum" d="M16 39 1 73h64L50 39Z" fill="#ffe6a0" opacity=".32"/>
+      <path d="M33 0v16" stroke="#683c49" strokeWidth="3"/>
+      <path d="M29 12h8v9h-8Z" fill="#a86959" stroke="#683c49" strokeWidth="2"/>
+      <ellipse cx="33" cy="40" rx="9" ry="7" fill={encesa ? '#fff5bf' : '#afa3b2'} stroke="#735166" strokeWidth="2"/>
+      <path d="M21 18h24l12 23q-24 7-48 0Z" fill={encesa ? '#ffd174' : '#95829e'} stroke="#683c49" strokeWidth="2.5" strokeLinejoin="round"/>
+      <path d="m24 22-6 15" stroke={encesa ? '#fff0bc' : '#c6b7cb'} strokeWidth="3" strokeLinecap="round"/>
+      <path d="M52 43v15" stroke="#683c49" strokeWidth="2"/>
+      <circle cx="52" cy="61" r="3.5" fill={encesa ? '#ffd174' : '#c5b4ce'} stroke="#683c49" strokeWidth="2"/>
+    </svg>
+    <span aria-hidden="true">{encesa ? 'Apagar' : 'Encendre'}</span>
+  </button>
+}
+
+export function Escenari({ tipus = 'habitacio', aspecte, cansat, estat, text, children }) {
+  return <div className={'escenari escenari--' + tipus + (aspecte.fons ? ' escenari--' + aspecte.fons : '') + (estat === 'dormint' ? ' escenari--dormint' : '')}>
     {decorats[aspecte.fons] && <svg className="escenari__decorat" viewBox="0 0 360 240" preserveAspectRatio="none" aria-hidden="true">{decorats[aspecte.fons]}</svg>}
     <div className="bombolles" aria-hidden="true"><i/><i/><i/><i/><i/></div>
     {tipus === 'armari' && <><div className="cortina esquerra"/><div className="cortina dreta"/></>}
     {text && <span className="bombolla-text">{text}</span>}
     <div className="pedestal"/>
-    <Mascota aspecte={aspecte} cansat={cansat}/>
+    <Mascota aspecte={aspecte} cansat={cansat} estat={estat}/>
+    {children}
   </div>
 }
 

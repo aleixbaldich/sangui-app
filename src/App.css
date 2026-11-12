@@ -113,6 +113,55 @@ body {
 .habitacio__accions p { font-weight: 800; font-size: .92rem; color: var(--suau); }
 .cura { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .cura .boto { min-height: 42px; padding-inline: 12px; font-size: .99rem; }
+.descans-info {
+  width: 100%; display: grid; justify-items: center; gap: 8px; padding: 12px 14px;
+  background: #fff0d7; border: 1px solid #d49a7c; border-radius: 16px;
+}
+.descans-info > strong { display: flex; align-items: center; gap: 7px; font-size: .9rem; }
+.habitacio__accions .descans-info p { font-size: .78rem; font-weight: 600; line-height: 1.45; }
+.descans-info--dormint { background: #efe5f7; border-color: #aa8eae; }
+.escenari--dormint::after { content: ''; position: absolute; inset: 0; background: #27234045; pointer-events: none; }
+.escenari--dormint .bombolla-text { background: #fff2cf; border-color: #8d6e88; }
+.escenari--habitacio .bombolla-text { max-width: calc(100% - 104px); }
+.lampada {
+  position: absolute; top: 4px; right: 10px; z-index: 3; width: 70px; min-height: 93px;
+  display: grid; justify-items: center; align-content: start; padding: 0 2px 5px;
+  border: 0; border-radius: 16px; background: transparent; color: #5d3444;
+  -webkit-tap-highlight-color: transparent;
+}
+.lampada > svg { display: block; transition: filter 150ms; }
+.lampada__llum { visibility: hidden; }
+.lampada--encesa .lampada__llum { visibility: visible; }
+.lampada--encesa > svg { filter: drop-shadow(0 0 7px #fff0a778); }
+.lampada > span { padding: 3px 7px; border: 1px solid #a37574; border-radius: 12px; background: #fff0dc; font-size: .65rem; font-weight: 800; line-height: 1.2; }
+.lampada:hover { background: #fff1d52b; }
+.lampada:active > svg { transform: translateY(2px); }
+.lampada:focus-visible { outline: 3px solid #fff3a3; outline-offset: -2px; }
+.escenari .mascota--dormint { animation: respirar 3s ease-in-out infinite; transform-origin: 50% 95%; }
+.mascota__zzz { animation: sospirar 3s ease-in-out infinite; }
+@keyframes respirar { 50% { transform: scale(1.018, 1.025); } }
+@keyframes sospirar { 50% { opacity: .55; transform: translateY(-3px); } }
+.jocs__descans { margin: 14px 17px 0; padding: 13px; display: grid; gap: 9px; background: #fff0d7; border: 1px solid #c08a75; border-radius: 15px; }
+.jocs__descans p { font-size: .81rem; line-height: 1.45; }
+.jocs__descans p:first-child { display: flex; align-items: center; gap: 6px; }
+.cost-joc { display: block; margin-top: 7px; color: #74424b; font-weight: 800; font-size: .71rem; }
+.avis-energia { display: grid; gap: 8px; padding: 11px 12px; border: 1px solid #c39370; border-radius: 14px; background: #fff0d7; text-align: center; }
+.avis-energia > p { font-size: .81rem; line-height: 1.4; }
+.avis-energia > p:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; }
+.avis-energia--descans { background: #eee4f6; border-color: #a68dad; }
+.avis-energia .boto { font-size: .91rem; }
+.puzle-inici { flex: 1; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 30px 23px; text-align: center; }
+.puzle-inici h2 { font: 600 1.9rem/1.15 var(--titol); }
+.puzle-inici > p { line-height: 1.6; color: var(--suau); }
+.puzle-inici .avis-energia { width: 100%; }
+.ajustos__sons { display: flex; align-items: center; gap: 11px; padding: 15px; border: 1px solid #c38b79; background: #fff0dc; border-radius: 15px; }
+.ajustos__sons > svg { flex-shrink: 0; }
+.ajustos__sons > span { display: grid; gap: 5px; flex: 1; }
+.ajustos__sons small { color: var(--suau); line-height: 1.4; }
+.ajustos__sons input { flex-shrink: 0; width: 22px; height: 22px; accent-color: #ad3549; }
+@media (prefers-reduced-motion: reduce) {
+  .escenari .mascota--dormint, .mascota__zzz { animation: none; }
+}
 .habitacio__donacio { display: grid; gap: 8px; justify-items: center; }
 .habitacio__donacio .boto { min-height: 52px; }
 .habitacio__donacio small, .passarella small { font-weight: 700; color: var(--suau); }

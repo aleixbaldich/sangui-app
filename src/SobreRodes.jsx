@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Icona, Mascota } from './Art.jsx'
-import { Boto, Capcalera, Resultat, Saldo } from './Interficie.jsx'
+import { AvisJoc, Boto, Capcalera, Resultat, Saldo } from './Interficie.jsx'
+import { potJugar } from './cura.js'
 import {
   alturaTerreny, avancaCursa, iniciaCursa, MILLORES_RODES, PREUS_RODES,
   TEMPS_RELLOTGE, TERRENYS, terrenyObert,
@@ -96,7 +97,7 @@ function Paisatge({ cursa, aspecte }) {
   </svg>
 }
 
-function Garatge({ partida, terreny, triaTerreny, millora, comenca }) {
+function Garatge({ partida, terreny, triaTerreny, millora, comenca, descansa }) {
   const { superats, millores } = partida.garatge
   return <section className="garatge">
     <div className="garatge__presentacio">
@@ -119,7 +120,8 @@ function Garatge({ partida, terreny, triaTerreny, millora, comenca }) {
         })}
       </div>
     </div>
-    <Boto onClick={comenca} icona="energia">Comença la cursa</Boto>
+    <AvisJoc partida={partida} joc="cursa" descansa={descansa}/>
+    <Boto onClick={comenca} disabled={!potJugar(partida, 'cursa')} icona="energia">Comença la cursa</Boto>
     <div className="garatge__bloc">
       <h2>Millora el cotxe</h2>
       <div className="garatge__millores">
@@ -139,7 +141,7 @@ function Garatge({ partida, terreny, triaTerreny, millora, comenca }) {
   </section>
 }
 
-export function SobreRodes({ partida, accio, enrere }) {
+export function SobreRodes({ partida, accio, iniciaJoc, descansa, enrere }) {
   const [fase, posaFase] = useState('garatge')
   const [tria, posaTria] = useState(TERRENYS[0].id)
   const [fotograma, dibuixa] = useState(null)
@@ -151,10 +153,12 @@ export function SobreRodes({ partida, accio, enrere }) {
   function inicia(id = tria) {
     const circuit = TERRENYS.find(t => t.id === id)
     if (!circuit || !terrenyObert(partida.garatge.superats, id)) return
+    const intent = globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random()
+    if (!iniciaJoc('cursa', intent)) return
     pressions.current.clear()
     posaDireccio(0)
     posaTria(id)
-    cursa.current = iniciaCursa(circuit, partida.garatge.millores, globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random())
+    cursa.current = iniciaCursa(circuit, partida.garatge.millores, intent)
     dibuixa({ ...cursa.current })
     posaFase('cursa')
   }
@@ -256,7 +260,7 @@ export function SobreRodes({ partida, accio, enrere }) {
   let contingut
   if (fase === 'garatge') {
     contingut = <Garatge partida={partida} terreny={terreny} triaTerreny={posaTria}
-      millora={id => accio({ tipus: 'milloraRodes', id })} comenca={() => inicia()}/>
+      millora={id => accio({ tipus: 'milloraRodes', id })} comenca={() => inicia()} descansa={descansa}/>
   } else if (fase === 'resultat') {
     const meta = fotograma.resultat === 'meta'
     const seguent = TERRENYS[TERRENYS.indexOf(terreny) + 1]
@@ -268,9 +272,10 @@ export function SobreRodes({ partida, accio, enrere }) {
       aspecte={partida.aspecte} encert={meta}
       assoliment={meta ? 'He arribat a la meta del circuit de ' + terreny.nom.toLowerCase() + ' a Sangui sobre rodes!' : undefined}>
       {premi > 0 && <p className="nota nota--be" role="status">Gotes afegides al saldo.</p>}
+      <AvisJoc partida={partida} joc="cursa" descansa={descansa}/>
       {meta && seguent
-        ? <Boto onClick={() => inicia(seguent.id)}>Següent terreny · {seguent.nom}</Boto>
-        : <Boto onClick={() => inicia()}>Torna a provar</Boto>}
+        ? <Boto disabled={!potJugar(partida, 'cursa')} onClick={() => inicia(seguent.id)}>Següent terreny · {seguent.nom}</Boto>
+        : <Boto disabled={!potJugar(partida, 'cursa')} onClick={() => inicia()}>Torna a provar</Boto>}
       <Boto tipus="clar" onClick={() => posaFase('garatge')}>Torna al garatge</Boto>
     </Resultat>
   } else {

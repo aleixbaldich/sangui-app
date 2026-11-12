@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { Icona } from './Art.jsx'
 import { Cami, Llico } from './Apren.jsx'
 import { LLICONS } from './contingut.js'
@@ -6,6 +6,7 @@ import { CLAU, esOberta, recuperaPartida, redueix } from './estat.js'
 import { Puzle, Vestíbul } from './Jocs.jsx'
 import { SobreRodes } from './SobreRodes.jsx'
 import { Ajustos, Armari, Botiga, Comunitat, Donacio, Habitacio, Objectius } from './Pantalles.jsx'
+import { aturaSons, sona } from './so.js'
 import './App.css'
 
 const pestanyes = [['armari', 'Armari'], ['botiga', 'Botiga'], ['jocs', 'Jocs'], ['social', 'Social']]
@@ -19,12 +20,29 @@ function vistaActual() {
 
 export default function App() {
   const [partida, accio] = useReducer(redueix, undefined, () => recuperaPartida())
+  const actual = useRef(partida)
   const [vista, posaVista] = useState(vistaActual)
   const [pagina, detall] = vista.split('/')
   const a = (dest) => () => navega(dest)
   const aCasa = a('habitacio')
   const aJocs = a('jocs')
   const alCami = a('apren')
+
+  useEffect(() => { actual.current = partida }, [partida])
+
+  useEffect(() => {
+    const sincronitza = () => accio({ tipus: 'rellotge', ara: Date.now() })
+    const visible = () => { if (!document.hidden) sincronitza() }
+    const rellotge = window.setInterval(sincronitza, 15_000)
+    window.addEventListener('focus', sincronitza)
+    document.addEventListener('visibilitychange', visible)
+    return () => {
+      window.clearInterval(rellotge)
+      window.removeEventListener('focus', sincronitza)
+      document.removeEventListener('visibilitychange', visible)
+      aturaSons()
+    }
+  }, [])
 
   useEffect(() => {
     function canvi() {
@@ -65,6 +83,28 @@ export default function App() {
     accio({ tipus: 'premiJoc', joc, id })
   }
 
+  function iniciaJoc(joc, id) {
+    const ordre = { tipus: 'iniciaJoc', joc, id, ara: Date.now() }
+    if (actual.current.partidesIniciades.includes(id)) return false
+    const seguent = redueix(actual.current, ordre)
+    if (!seguent.partidesIniciades.includes(id)) return false
+    actual.current = seguent
+    accio(ordre)
+    return true
+  }
+
+  function cuida(tipus) {
+    if (tipus === 'descans' && partida.cura.sons) sona(partida.cura.dormint ? 'despertar' : 'dormir')
+    accio({ tipus, ara: Date.now() })
+  }
+
+  function canviaSons() {
+    const activats = !partida.cura.sons
+    accio({ tipus: 'sons', activats })
+    if (activats) sona('despertar')
+    else aturaSons()
+  }
+
   const llico = LLICONS.find(l => l.id === detall && esOberta(partida.lliçons, l.id))
   const activa = ['apren', 'llico', 'cursa', 'puzle'].includes(pagina) ? 'jocs' : pagina === 'objectius' ? 'social' : pagina
   const immersiva = ['cursa', 'puzle'].includes(pagina) || (pagina === 'llico' && Boolean(llico))
@@ -79,7 +119,7 @@ export default function App() {
         registraDonacio={a('donacio')}/>
       break
     case 'jocs':
-      contingut = <Vestíbul gotes={partida.gotes} enrere={aCasa} navega={navega}/>
+      contingut = <Vestíbul partida={partida} enrere={aCasa} navega={navega}/>
       break
     case 'apren':
     case 'llico':
@@ -90,10 +130,10 @@ export default function App() {
         : <Cami partida={partida} obrir={obreLlico} enrere={aJocs}/>
       break
     case 'cursa':
-      contingut = <SobreRodes partida={partida} accio={accio} enrere={aJocs}/>
+      contingut = <SobreRodes partida={partida} accio={accio} iniciaJoc={iniciaJoc} descansa={aCasa} enrere={aJocs}/>
       break
     case 'puzle':
-      contingut = <Puzle aspecte={partida.aspecte} premia={premia} enrere={aJocs}/>
+      contingut = <Puzle partida={partida} iniciaJoc={iniciaJoc} descansa={aCasa} premia={premia} enrere={aJocs}/>
       break
     case 'social':
       contingut = <Comunitat partida={partida} enrere={aCasa} objectius={a('objectius')} vota={id => accio({ tipus: 'vot', id })}/>
@@ -106,11 +146,11 @@ export default function App() {
       contingut = <Donacio partida={partida} enrere={aCasa} registra={codi => accio({ tipus: 'donacio', codi })}/>
       break
     case 'ajustos':
-      contingut = <Ajustos partida={partida} enrere={aCasa} desaNom={nom => accio({ tipus: 'nom', nom })}
-        reinicia={() => { accio({ tipus: 'reinicia' }); navega('habitacio') }}/>
+      contingut = <Ajustos partida={partida} enrere={aCasa} canviaSons={canviaSons} desaNom={nom => accio({ tipus: 'nom', nom })}
+        reinicia={() => { aturaSons(); accio({ tipus: 'reinicia' }); navega('habitacio') }}/>
       break
     default:
-      contingut = <Habitacio partida={partida} accio={accio} navega={navega}/>
+      contingut = <Habitacio partida={partida} cuida={cuida} canviaSons={canviaSons} navega={navega}/>
   }
 
   return <div className={'app app--' + pagina + (immersiva ? ' app--immersiva' : '')}>
