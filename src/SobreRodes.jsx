@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Icona, Mascota } from './Art.jsx'
 import { AvisJoc, Boto, Capcalera, Resultat, Saldo } from './Interficie.jsx'
 import { potJugar } from './cura.js'
+import { XP_JOC } from './nivells.js'
 import {
   alturaTerreny, avancaCursa, iniciaCursa, MILLORES_RODES, PREUS_RODES,
   TEMPS_RELLOTGE, TERRENYS, terrenyObert,
@@ -269,7 +270,7 @@ export function SobreRodes({ partida, accio, iniciaJoc, descansa, enrere }) {
       : fotograma.resultat === 'bolcada' ? 'El cotxe ha bolcat. Afluixa abans dels cims. Si el morro puja massa a l’aire, toca el fre.' : 'S’ha acabat el temps. Agafa els rellotges del circuit per allargar la cursa.'
     const premi = fotograma.gotes + (meta ? PREMIS_JOC.cursa : 0)
     contingut = <Resultat titol={meta ? 'Has arribat a la meta!' : 'Fi de la cursa'} text={text} premi={premi}
-      aspecte={partida.aspecte} encert={meta}
+      aspecte={partida.aspecte} encert={meta} experiencia={meta ? XP_JOC.cursa : 0}
       assoliment={meta ? 'He arribat a la meta del circuit de ' + terreny.nom.toLowerCase() + ' a Sangui sobre rodes!' : undefined}>
       {premi > 0 && <p className="nota nota--be" role="status">Gotes afegides al saldo.</p>}
       <AvisJoc partida={partida} joc="cursa" descansa={descansa}/>

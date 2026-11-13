@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icona, Mascota } from './Art.jsx'
 import { Boto, Saldo } from './Interficie.jsx'
-import { PROVISIONS } from './cura.js'
+import { DURADA_CONSUM, PROVISIONS } from './cura.js'
 
 export function Rebost({ partida, compra, dona, jocs, saldo = true }) {
   const [missatge, posaMissatge] = useState('')
@@ -30,7 +30,7 @@ export function Rebost({ partida, compra, dona, jocs, saldo = true }) {
   </div>
 }
 
-export function NinoInteractiu({ aspecte, estat, acaricia, parlant }) {
+export function NinoInteractiu({ aspecte, estat, acaricia, parlant, consum }) {
   const [gest, posaGest] = useState(0)
   const moviment = useRef(null)
   const animacio = useRef(null)
@@ -40,15 +40,16 @@ export function NinoInteractiu({ aspecte, estat, acaricia, parlant }) {
   useEffect(() => () => clearTimeout(animacio.current), [])
 
   function reacciona() {
-    if (dormint) return
+    if (dormint || consum) return
     posaGest(++comptador.current)
     acaricia()
     clearTimeout(animacio.current)
     animacio.current = setTimeout(() => posaGest(0), 950)
   }
 
-  return <button type="button" className={'nino-interactiu' + (parlant ? ' nino-interactiu--parlant' : '')}
-    disabled={dormint} aria-label={dormint ? 'En Sangui està dormint' : 'Acariciar en Sangui'}
+  return <button type="button" className={'nino-interactiu' + (parlant ? ' nino-interactiu--parlant' : '') + (consum ? ' nino-interactiu--consumint' : '')}
+    style={{ '--durada-consum': DURADA_CONSUM + 'ms' }}
+    disabled={dormint || Boolean(consum)} aria-label={dormint ? 'En Sangui està dormint' : consum ? 'En Sangui està ' + (consum.id === 'aigua' ? 'bevent' : 'menjant') : 'Acariciar en Sangui'}
     onPointerDown={event => {
       if (event.button !== 0 || !event.isPrimary) return
       moviment.current = { id: event.pointerId, x: event.clientX, y: event.clientY, acariciat: false }
@@ -68,7 +69,7 @@ export function NinoInteractiu({ aspecte, estat, acaricia, parlant }) {
       moviment.current = null
     }}>
     <span key={gest} className={'nino-interactiu__cos' + (gest && !dormint ? ' nino-interactiu__cos--content' : '')}>
-      <Mascota aspecte={aspecte} estat={estat}/>
+      <Mascota aspecte={aspecte} estat={estat} consum={consum}/>
       {gest > 0 && !dormint && <span className="caricies" aria-hidden="true">{[0, 1, 2].map(i => <Icona key={i} nom="cor" mida={21 + i * 3} className={'caricies__cor caricies__cor--' + i}/>)}</span>}
     </span>
   </button>

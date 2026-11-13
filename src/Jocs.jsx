@@ -4,6 +4,7 @@ import { JOCS } from './contingut.js'
 import { AvisJoc, Boto, Capcalera, Resultat, Saldo } from './Interficie.jsx'
 import { PREMIS_JOC } from './estat.js'
 import { COST_JOC, potJugar } from './cura.js'
+import { XP_JOC } from './nivells.js'
 
 const novaId = () => globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random()
 
@@ -40,7 +41,7 @@ function FinalJoc({ joc, guanyat, text, partida, partidaId, premia, repeteix, en
     posaCobrat(true)
   }
   return <Resultat titol={guanyat ? 'Repte superat!' : 'Un altre intent?'} text={text}
-    premi={guanyat ? premi : 0} aspecte={partida.aspecte} encert={guanyat}
+    premi={guanyat ? premi : 0} experiencia={guanyat ? XP_JOC[joc] : 0} aspecte={partida.aspecte} encert={guanyat}
     assoliment={guanyat ? 'He trobat totes les parelles del Plasma Puzzle de Sangui!' : undefined}>
     {guanyat && !cobrat
       ? <Boto onClick={cobra} icona="gota">Recull {premi} gotes</Boto>

@@ -4,6 +4,7 @@ import {
 } from './contingut.js'
 import { garatgeNou, MAX_GOTES_RODES, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_GOTA } from './rodes.js'
 import { actualitzaCura, COST_JOC, curaNova, potJugar, PROVISIONS, rebostNou, recuperaCura } from './cura.js'
+import { afegeixExperiencia, estatNivell, nivellPecaObert, recuperaProgres, XP_DONACIO, XP_JOC, XP_LLICO, XP_OBJECTIU } from './nivells.js'
 
 export const CLAU = 'sangui.partida.v1'
 export const CODI_DEMO = 'SANGUI-DEMO'
@@ -19,7 +20,7 @@ export function partidaNova() {
     gotes: GOTES_INICIALS, aigua: 30, menjar: 70, energia: 60, rebost: rebostNou(), donacio: false, donacioPremiada: false, vot: null, nom: '',
     inventari: PECES.filter(p => p.inicial).map(p => p.id), aspecte: { roba: 'dessuadora' },
     lliçons: {}, partidesPremiades: [], jocs: { cursa: 0, puzle: 0 },
-    garatge: garatgeNou(), objectiusCompletats: [], cura: curaNova(), partidesIniciades: [],
+    garatge: garatgeNou(), objectiusCompletats: [], cura: curaNova(), partidesIniciades: [], experiencia: 0, nivellVist: 1,
   }
 }
 
@@ -58,7 +59,7 @@ export function recuperaPartida(magatzem) {
       const millor = Math.min(enter(anterior.millor), llico.preguntes.length)
       lliçons[llico.id] = { millor, superada: millor >= notaMinima(llico) }
     }
-    return actualitzaCura({
+    const partida = {
       ...base, inventari, lliçons,
       gotes: enter(guardat.gotes, enter(guardat.monedes, base.gotes)) + (premiPendent ? PREMI_DONACIO : 0),
       aigua: nivell(guardat.aigua, base.aigua),
@@ -77,7 +78,8 @@ export function recuperaPartida(magatzem) {
       cura: recuperaCura(guardat.cura),
       partidesIniciades: Array.isArray(guardat.partidesIniciades)
         ? guardat.partidesIniciades.filter(x => typeof x === 'string').slice(-40) : [],
-    })
+    }
+    return actualitzaCura({ ...partida, ...recuperaProgres(guardat, partida) })
   } catch {
     return base
   }
@@ -129,7 +131,7 @@ export function redueix(estat, accio) {
     }
     case 'compra': {
       const peca = PECES.find(p => p.id === accio.id)
-      if (!peca?.preu || estat.inventari.includes(peca.id) || estat.gotes < peca.preu) return estat
+      if (!peca?.preu || estat.inventari.includes(peca.id) || estat.gotes < peca.preu || !nivellPecaObert(estat, peca)) return estat
       return { ...estat, gotes: estat.gotes - peca.preu, inventari: [...estat.inventari, peca.id] }
     }
     case 'aspecte':
@@ -141,35 +143,36 @@ export function redueix(estat, accio) {
       const anterior = estat.lliçons[llico.id]
       const millor = Math.max(anterior?.millor ?? 0, puntuacio)
       const superada = millor >= notaMinima(llico)
-      return {
+      const novaSuperada = superada && !anterior?.superada
+      return afegeixExperiencia({
         ...estat, gotes: estat.gotes + (superada && !anterior?.superada ? PREMI_LLICO : 0),
         lliçons: { ...estat.lliçons, [llico.id]: { millor, superada } },
         cura: { ...estat.cura, ultimaDiversio: accio.ara ?? Date.now(),
           ultimaAlegria: puntuacio >= notaMinima(llico) ? (accio.ara ?? Date.now()) : estat.cura.ultimaAlegria },
-      }
+      }, novaSuperada ? XP_LLICO : 0)
     }
     case 'premiJoc': {
       const premi = PREMIS_JOC[accio.joc]
       if (!premi || !accio.id || estat.partidesPremiades.includes(accio.id)) return estat
-      return {
+      return afegeixExperiencia({
         ...estat, gotes: estat.gotes + premi,
         cura: { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() },
         jocs: { ...estat.jocs, [accio.joc]: estat.jocs[accio.joc] + 1 },
         partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
-      }
+      }, XP_JOC[accio.joc])
     }
     case 'resultatRodes': {
       const { superats } = estat.garatge
       if (!accio.id || estat.partidesPremiades.includes(accio.id) || !terrenyObert(superats, accio.terreny)) return estat
       const meta = accio.meta === true
       const recollides = Math.floor(Math.min(enter(accio.gotes), MAX_GOTES_RODES) / VALOR_GOTA) * VALOR_GOTA
-      return {
+      return afegeixExperiencia({
         ...estat, gotes: estat.gotes + recollides + (meta ? PREMIS_JOC.cursa : 0),
         cura: meta ? { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() } : estat.cura,
         jocs: { ...estat.jocs, cursa: estat.jocs.cursa + Number(meta) },
         garatge: meta && !superats.includes(accio.terreny) ? { ...estat.garatge, superats: [...superats, accio.terreny] } : estat.garatge,
         partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
-      }
+      }, meta ? XP_JOC.cursa : 0)
     }
     case 'milloraRodes': {
       const { millores } = estat.garatge
@@ -186,21 +189,23 @@ export function redueix(estat, accio) {
     case 'objectiu': {
       const objectiu = OBJECTIUS_SOLIDARIS.find(o => o.id === accio.id)
       if (!objectiu || estat.objectiusCompletats.includes(objectiu.id)) return estat
-      return {
+      return afegeixExperiencia({
         ...estat, gotes: estat.gotes + objectiu.premi,
         objectiusCompletats: [...estat.objectiusCompletats, objectiu.id],
-      }
+      }, XP_OBJECTIU)
     }
     case 'donacio': {
       if (estat.donacio || typeof accio.codi !== 'string' || accio.codi.trim().toUpperCase() !== CODI_DEMO) return estat
-      return {
+      return afegeixExperiencia({
         ...estat, donacio: true, donacioPremiada: true, gotes: estat.gotes + PREMI_DONACIO,
         inventari: [...new Set([...estat.inventari, INSIGNIA_DONANT])],
         aspecte: { ...estat.aspecte, pit: INSIGNIA_DONANT },
-      }
+      }, XP_DONACIO)
     }
     case 'nom':
       return { ...estat, nom: accio.nom.trim().slice(0, 24) }
+    case 'nivellVist':
+      return { ...estat, nivellVist: estatNivell(estat.experiencia).nivell }
     case 'reinicia':
       return partidaNova()
     default:

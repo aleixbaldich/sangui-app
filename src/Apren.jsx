@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { XP_LLICO } from './nivells.js'
 import { Icona, Mascota } from './Art.jsx'
 import { LLICONS, UNITATS } from './contingut.js'
 import { esOberta, notaMinima, PREMI_LLICO } from './estat.js'
@@ -89,7 +90,7 @@ export function Llico({ llico, registre, aspecte, desaResultat, obrir, enrere })
         text={resultat.encerts + ' de ' + total + ' encerts. ' + (resultat.passa
           ? seguent ? 'Ja tens disponible la següent lliçó.' : 'Has arribat al final del camí.'
           : 'Necessites ' + notaMinima(llico) + ' encerts per avançar.')}
-        premi={resultat.premi} aspecte={aspecte} encert={resultat.passa}
+        premi={resultat.premi} experiencia={resultat.premi > 0 ? XP_LLICO : 0} aspecte={aspecte} encert={resultat.passa}
         assoliment={resultat.passa ? 'He superat el quiz «' + llico.nom + '» amb ' + resultat.encerts + ' de ' + total + ' encerts.' : undefined}>
         {resultat.passa && seguent
           ? <Boto onClick={() => obrir(seguent.id)}>Següent lliçó</Boto>

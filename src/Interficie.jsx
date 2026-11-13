@@ -36,7 +36,7 @@ export function AvisJoc({ partida, joc, descansa }) {
   </div>
 }
 
-export function Resultat({ titol, text, premi, aspecte, encert = true, assoliment, children }) {
+export function Resultat({ titol, text, premi, experiencia = 0, aspecte, encert = true, assoliment, children }) {
   const [comparteix, posaComparteix] = useState(Boolean(encert && assoliment))
   return <section className="resultat">
     <div className={'resultat__targeta ' + (encert ? 'resultat__targeta--be' : '')}>
@@ -45,6 +45,7 @@ export function Resultat({ titol, text, premi, aspecte, encert = true, assolimen
       <h2>{titol}</h2>
       <p>{text}</p>
       {premi > 0 && <Saldo prefix="+" gotes={premi}/>}
+      {experiencia > 0 && <span className="premi-xp"><Icona nom="estrella" mida={17}/>+{experiencia} XP</span>}
     </div>
     <div className="resultat__accions">
       {encert && assoliment && <Boto tipus="clar" icona="compartir" onClick={() => posaComparteix(true)}>Comparteix l’assoliment</Boto>}

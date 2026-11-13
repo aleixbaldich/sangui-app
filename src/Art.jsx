@@ -56,7 +56,20 @@ export function Icona({ nom, mida = 24, className }) {
   </svg>
 }
 
-export function Mascota({ aspecte = {}, cansat = false, estat, className = '' }) {
+function Consumir({ producte }) {
+  const aigua = producte.id === 'aigua'
+  return <g className="mascota__consum" transform="translate(110 135)" aria-hidden="true">
+    <g className={aigua ? 'mascota__ampolla' : 'mascota__aliment'}>
+      <g transform="translate(-16 -5)"><Icona nom={producte.icona} mida={32}/></g>
+    </g>
+    {aigua ? <g className="mascota__glops" fill="#9bdcf7"><circle cx="7" cy="9" r="2.7"/><circle cx="12" cy="16" r="2"/></g>
+      : <g className="mascota__molles" fill={producte.id === 'poma' ? '#ffba96' : '#e7b467'}>
+        <circle cx="-8" cy="12" r="2.5"/><circle cx="8" cy="17" r="2"/><circle cx="2" cy="25" r="2.5"/>
+      </g>}
+  </g>
+}
+
+export function Mascota({ aspecte = {}, cansat = false, estat, className = '', consum }) {
   const anim = estat ?? (cansat ? 'assedegat' : 'actiu')
   const set = anim === 'assedegat'
   const dormint = anim === 'dormint'
@@ -67,7 +80,9 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '' })
   const contorn = '#5c101a'
   const roba = PECES.find(p => p.id === aspecte.roba && p.ranura === 'roba') ?? PECES.find(p => p.id === 'dessuadora')
   const { tela, ombra: ombraRoba, llum, vora } = roba.paleta
-  return <svg className={'mascota mascota--' + anim + ' ' + className} role="img" aria-label={'En Sangui ' + etiquetes[anim]} width="220" height="240" viewBox="0 0 220 240">
+  const bevent = consum?.id === 'aigua'
+  return <svg className={'mascota mascota--' + anim + (consum ? bevent ? ' mascota--bevent' : ' mascota--menjant' : '') + ' ' + className}
+    role="img" aria-label={consum ? bevent ? 'En Sangui beu aigua' : 'En Sangui menja ' + consum.nom.toLowerCase() : 'En Sangui ' + etiquetes[anim]} width="220" height="240" viewBox="0 0 220 240">
     <ellipse cx="110" cy="223" rx="61" ry="12" fill="#913e45" opacity=".26"/>
     {aspecte.esquena === 'capa' && <g stroke="#7b293e" strokeWidth="3.5" strokeLinejoin="round">
       <path d="M63 139q47-20 94 0l42 77-32-4-21 12-36-12-36 12-21-12-32 4Z" fill="#d34b64"/>
@@ -79,7 +94,8 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '' })
     </g>}
     <g fill={ombra} stroke={contorn} strokeWidth="3.5" strokeLinejoin="round">
       <path d="M69 201h31c-1 13-6 27-14 27-9 0-14-9-17-27Zm51 0h31c-3 18-8 27-17 27-8 0-13-14-14-27Z"/>
-      <path d="M44 177c-8 0-12 8-12 14 1 8 12 10 18 3l7-9Zm132 0c8 0 12 8 12 14-1 8-12 10-18 3l-7-9Z"/>
+      <path d="M44 177c-8 0-12 8-12 14 1 8 12 10 18 3l7-9Z"/>
+      <path className="mascota__ma-dreta" d="M176 177c8 0 12 8 12 14-1 8-12 10-18 3l-7-9Z"/>
     </g>
     <path d="M47 138c17-10 36 0 63 13 27-13 46-23 63-13 6 6 7 13 4 20l9 22-13 10-8-7-4 22q-8 9-51 9t-51-9l-4-22-8 7-13-10 9-22c-3-7-2-14 4-20Z"
       fill={tela} stroke={vora} strokeWidth="3.8" strokeLinejoin="round"/>
@@ -104,7 +120,8 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '' })
         {!migClucs && <circle cx="5" cy="7" r="1.6" fill="#fff3eb"/>}
       </>}
     </g>)}
-    <g className="mascota__boca">{dormint || anim === 'cansat' ? <ellipse cx="110" cy="139" rx={dormint ? 5 : 8} ry={dormint ? 6 : 9} fill={contorn}/>
+    <g className="mascota__boca">{consum ? <ellipse cx="110" cy="138" rx={bevent ? 5 : 9} ry={bevent ? 5 : 6} fill={contorn}/>
+      : dormint || anim === 'cansat' ? <ellipse cx="110" cy="139" rx={dormint ? 5 : 8} ry={dormint ? 6 : 9} fill={contorn}/>
       : anim === 'avorrit' ? <path d="M102 140h16" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/>
       : set || anim === 'afamat' ? <path d="M101 143q9-9 18 0" fill="none" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/> : <>
       <path d="M98 130q1-4 6-2 6 2 12 0 5-2 6 2 1 11-12 13-13-2-12-13Z" fill={contorn}/>
@@ -157,6 +174,7 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '' })
       <path d="m74 106 10 10m50-10 10 10" fill="none" stroke="#efc8f5" strokeWidth="3"/>
     </g>}
     {aspecte.ulls === 'ulleres' && <g transform="translate(0 -12)" stroke="#24222e" strokeWidth="3.4" strokeLinejoin="round"><path d="M54 114q18-7 39-4l15 5 15-5q24-4 45 2l-1 5-4 2c-1 11-4 21-17 23-16 4-27-4-31-17-2-5-10-5-12 0-4 13-12 20-28 17-13-2-16-12-17-23l-4-2z" fill="#2a3448"/><path d="m68 118 10 12m1-14 11 11m39-10 11 12m1-15 10 10" fill="none" stroke="#7991a5" strokeWidth="2.2" opacity=".76"/></g>}
+    {consum && <Consumir key={consum.torn} producte={consum}/>}
   </svg>
 }
 
@@ -188,10 +206,10 @@ const decorats = {
   </>,
 }
 
-export function Lampada({ encesa, canvia }) {
+export function Lampada({ encesa, canvia, bloquejada = false }) {
   const accio = encesa ? 'Apagar el llum i posar en Sangui a dormir' : 'Encendre el llum i despertar en Sangui'
   return <button type="button" className={'lampada' + (encesa ? ' lampada--encesa' : '')}
-    onClick={canvia} aria-label={accio} aria-pressed={encesa} title={accio}>
+    onClick={canvia} disabled={bloquejada} aria-label={accio} aria-pressed={encesa} title={accio}>
     <svg width="66" height="74" viewBox="0 0 66 74" fill="none" aria-hidden="true">
       <path className="lampada__llum" d="M16 39 1 73h64L50 39Z" fill="#ffe6a0" opacity=".32"/>
       <path d="M33 0v16" stroke="#683c49" strokeWidth="3"/>

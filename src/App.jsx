@@ -7,6 +7,7 @@ import { Puzle, Vestíbul } from './Jocs.jsx'
 import { SobreRodes } from './SobreRodes.jsx'
 import { Ajustos, Armari, Botiga, Comunitat, Donacio, Habitacio, Objectius } from './Pantalles.jsx'
 import { aturaSons, sona } from './so.js'
+import { CelebracioNivell } from './Nivells.jsx'
 import './App.css'
 
 const pestanyes = [['armari', 'Armari'], ['botiga', 'Botiga'], ['jocs', 'Jocs'], ['objectius', 'Objectius'], ['social', 'Social']]
@@ -161,5 +162,6 @@ export default function App() {
         <Icona nom={id} mida={32}/><span>{text}</span>
       </a>)}
     </nav>}
+    <CelebracioNivell partida={partida} accepta={() => accio({ tipus: 'nivellVist' })}/>
   </div>
 }

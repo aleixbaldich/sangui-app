@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Escenari, Icona, Lampada, Mascota, Mostrador } from './Art.jsx'
 import {
   BANC, CATEGORIES, format, OBJECTIUS_SOLIDARIS, PECES, PODI,
@@ -8,9 +8,11 @@ import { CODI_DEMO, SANG_DEMO_ML } from './estat.js'
 import { Boto, Capcalera, Saldo } from './Interficie.jsx'
 import { Dialeg } from './Dialeg.jsx'
 import { Compartir } from './Compartir.jsx'
-import { ENERGIA_PER_MINUT, estatMascota, PROVISIONS } from './cura.js'
+import { DURADA_CONSUM, ENERGIA_PER_MINUT, estatMascota, PROVISIONS } from './cura.js'
 import { NinoInteractiu, Rebost } from './Cures.jsx'
 import { useVeu } from './useVeu.js'
+import { BarraNivell } from './Nivells.jsx'
+import { nivellPecaObert, XP_DONACIO, XP_OBJECTIU } from './nivells.js'
 
 function Indicador({ icona, text, nivell, nom }) {
   return <span className={'indicador indicador--' + icona} aria-label={nom + ': ' + text}>
@@ -21,6 +23,10 @@ function Indicador({ icona, text, nivell, nom }) {
 
 export function Habitacio({ partida, cuida, canviaSons, navega }) {
   const [rebost, obreRebost] = useState(false)
+  const [consum, posaConsum] = useState(null)
+  const consumint = useRef(false)
+  const temporitzador = useRef(null)
+  useEffect(() => () => clearTimeout(temporitzador.current), [])
   const estat = estatMascota(partida)
   const { dormint, sons } = partida.cura
   const veu = useVeu(dormint)
@@ -29,9 +35,21 @@ export function Habitacio({ partida, cuida, canviaSons, navega }) {
     cansat: 'Tinc son…', afamat: 'Tinc gana…', avorrit: 'Juguem?', dormint: 'Zzz…' }
   const textVeu = { esperant: 'Permís de micròfon…', gravant: 'T’escolto…', processant: 'Un moment…', reproduint: 'Ara em toca a mi!' }
 
+  function alimenta(id) {
+    const producte = PROVISIONS.find(p => p.id === id)
+    if (!producte || consumint.current || dormint || partida.rebost[id] < 1 || partida[producte.nivell] >= 99.5) return
+    consumint.current = true
+    veu.atura()
+    obreRebost(false)
+    cuida('donaCura', id)
+    posaConsum({ ...producte, torn: Date.now() })
+    temporitzador.current = setTimeout(() => { consumint.current = false; posaConsum(null) }, DURADA_CONSUM)
+  }
+
   function dona(nivell) {
+    if (consumint.current) return
     const producte = PROVISIONS.find(p => p.nivell === nivell && partida.rebost[p.id] > 0)
-    if (producte && partida[nivell] < 99.5) cuida('donaCura', producte.id)
+    if (producte && partida[nivell] < 99.5) alimenta(producte.id)
     else { veu.atura(); obreRebost(true) }
   }
 
@@ -49,23 +67,24 @@ export function Habitacio({ partida, cuida, canviaSons, navega }) {
         <h1>Habitació d’en Sangui</h1>
         <button type="button" className="boto-icona" onClick={() => navega('ajustos')} aria-label="Ajustos"><Icona nom="ajustos"/></button>
       </div>
+      <BarraNivell experiencia={partida.experiencia}/>
     </header>
-    <Escenari aspecte={partida.aspecte} estat={estat} text={textVeu[veu.fase] ?? missatges[estat]}
-      nino={<NinoInteractiu aspecte={partida.aspecte} estat={estat} parlant={veu.fase === 'reproduint'} acaricia={() => cuida('caricia')}/>}>
-      <Lampada encesa={!dormint} canvia={() => cuida('descans')}/>
+    <Escenari aspecte={partida.aspecte} estat={estat} text={consum ? consum.id === 'aigua' ? 'Glop, glop!' : 'Bon profit!' : textVeu[veu.fase] ?? missatges[estat]}
+      nino={<NinoInteractiu aspecte={partida.aspecte} estat={estat} consum={consum} parlant={veu.fase === 'reproduint'} acaricia={() => cuida('caricia')}/>}>
+      <Lampada encesa={!dormint} bloquejada={Boolean(consum)} canvia={() => cuida('descans')}/>
     </Escenari>
     <div className="habitacio__accions habitacio__accions--visual">
       <div className="cures-rapides">
-        <button type="button" className="cura-rapida cura-rapida--aigua" disabled={dormint} onClick={() => dona('aigua')}
+        <button type="button" className="cura-rapida cura-rapida--aigua" disabled={dormint || Boolean(consum)} onClick={() => dona('aigua')}
           aria-label={partida.rebost.aigua ? 'Donar aigua a en Sangui' : 'Comprar aigua'}>
           <Icona nom="ampolla" mida={36}/><strong>Aigua</strong><small>{partida.rebost.aigua ? '×' + partida.rebost.aigua : 'Comprar'}</small>
         </button>
-        <button type="button" className="cura-rapida cura-rapida--menjar" disabled={dormint} onClick={() => dona('menjar')}
+        <button type="button" className="cura-rapida cura-rapida--menjar" disabled={dormint || Boolean(consum)} onClick={() => dona('menjar')}
           aria-label={menjar ? 'Donar menjar a en Sangui' : 'Comprar menjar'}>
           <Icona nom="menjar" mida={36}/><strong>Menjar</strong><small>{menjar ? '×' + menjar : 'Comprar'}</small>
         </button>
         <button type="button" className={'cura-rapida cura-rapida--veu' + (veu.fase !== 'inactiu' ? ' cura-rapida--activa' : '')}
-          disabled={dormint} onClick={veu.toca} aria-pressed={veu.fase !== 'inactiu'}
+          disabled={dormint || Boolean(consum)} onClick={veu.toca} aria-pressed={veu.fase !== 'inactiu'}
           aria-label={veu.fase === 'inactiu' ? 'Parlar amb en Sangui' : veu.fase === 'gravant' ? 'Acabar i repetir la frase' : 'Aturar la veu'}>
           <Icona nom={veu.fase === 'reproduint' ? 'so' : 'microfon'} mida={36}/>
           <strong>{veu.fase === 'inactiu' ? 'Parlar' : veu.fase === 'gravant' ? 'Repetir' : 'Aturar'}</strong>
@@ -83,7 +102,7 @@ export function Habitacio({ partida, cuida, canviaSons, navega }) {
       </Boto>
     </div>
     {rebost && <Dialeg titol="Aigua i menjar" tanca={() => obreRebost(false)} className="dialeg-rebost">
-      <Rebost partida={partida} compra={id => cuida('compraCura', id)} dona={id => cuida('donaCura', id)}
+      <Rebost partida={partida} compra={id => cuida('compraCura', id)} dona={alimenta}
         jocs={() => { obreRebost(false); navega('jocs') }}/>
       <Boto tipus="clar" onClick={() => obreRebost(false)}>Tornar a en Sangui</Boto>
     </Dialeg>}
@@ -156,12 +175,14 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
         {peces.map(peca => {
           const comprada = partida.inventari.includes(peca.id)
           const suficient = partida.gotes >= (peca.preu ?? 0)
-          return <article className={'producte tonalitat-' + peca.color} key={peca.id}>
+          const obert = nivellPecaObert(partida, peca)
+          return <article className={'producte tonalitat-' + peca.color + (!obert && !comprada ? ' producte--bloquejat' : '')} key={peca.id}>
             <h2>{peca.nom}</h2><Icona nom={peca.id} mida={45}/>
             <p>{comprada ? 'A l’armari' : peca.donacio ? 'Exclusiva de donació' : format.format(peca.preu) + ' gotes'}</p>
             {comprada
               ? <Boto tipus={peca.inicial ? 'clar' : 'or'} onClick={() => peca.inicial ? prova(peca.id) : equipa(peca)}>{peca.inicial ? 'Provar' : 'Equipar'}</Boto>
               : peca.donacio ? <Boto onClick={registraDonacio}>Registrar donació</Boto>
+                : !obert ? <Boto tipus="clar" icona="pany" disabled aria-label={peca.nom + ': disponible al nivell ' + peca.nivell}>Nivell {peca.nivell}</Boto>
                 : <Boto onClick={() => posaProposta(peca)} disabled={!suficient} aria-label={suficient ? 'Comprar ' + peca.nom : 'Saldo insuficient per a ' + peca.nom}>{suficient ? 'Comprar' : 'Saldo insuficient'}</Boto>}
           </article>
         })}
@@ -244,6 +265,7 @@ export function Donacio({ partida, registra, enrere }) {
         <Icona nom={partida.donacio ? 'insignia' : 'sang'} mida={78}/>
         <h2>{partida.donacio ? 'Donació registrada!' : 'La donació té el premi més gran'}</h2>
         <Saldo gotes={PREMI_DONACIO} prefix="+"/>
+        <span className="premi-xp"><Icona nom="estrella" mida={17}/>+{XP_DONACIO} XP</span>
         <p>{partida.donacio
           ? 'Has rebut les gotes i la insígnia exclusiva. Ja les pots fer servir a la botiga i al garatge.'
           : 'Registra una donació simulada i rep gotes per comprar accessoris i millorar el cotxe.'}</p>
@@ -279,7 +301,7 @@ export function Objectius({ partida, completa, donacio, enrere }) {
     event.preventDefault()
     if (!confirmat || !proposta || fets.includes(proposta.id)) return
     completa(proposta.id)
-    posaMissatge('Objectiu completat! +' + proposta.premi + ' gotes al teu saldo.')
+    posaMissatge('+' + proposta.premi + ' gotes · +' + XP_OBJECTIU + ' XP')
     posaAssoliment(proposta)
     posaProposta(null)
     posaConfirmat(false)
