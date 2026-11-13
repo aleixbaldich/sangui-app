@@ -14,12 +14,7 @@ export function Vestíbul({ partida, enrere, navega }) {
     <div className="saldo-flotant"><Saldo gotes={partida.gotes} prefix="Saldo · "/></div>
     <div className="jocs__descans">
       <p><Icona nom="energia" mida={19}/><strong>{Math.floor(partida.energia)} d’energia</strong>{partida.cura.dormint && ' · Dormint'}</p>
-      <p>El camí del coneixement i els objectius solidaris estan disponibles encara que en Sangui descansi.</p>
       {(partida.cura.dormint || partida.energia < 10) && <Boto tipus="clar" onClick={() => navega('habitacio')}>Anar a l’habitació</Boto>}
-    </div>
-    <div className="jocs__solidaritat">
-      <p>Les accions solidàries donen més gotes per al teu Sangui.</p>
-      <Boto tipus="clar" icona="social" onClick={() => navega('objectius')}>Descobreix els objectius</Boto>
     </div>
     <div className="llista-jocs">
       {JOCS.map(joc => <article className={'targeta-joc tonalitat-' + joc.color} key={joc.id}>

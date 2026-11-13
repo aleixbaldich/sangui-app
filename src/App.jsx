@@ -9,7 +9,7 @@ import { Ajustos, Armari, Botiga, Comunitat, Donacio, Habitacio, Objectius } fro
 import { aturaSons, sona } from './so.js'
 import './App.css'
 
-const pestanyes = [['armari', 'Armari'], ['botiga', 'Botiga'], ['jocs', 'Jocs'], ['social', 'Social']]
+const pestanyes = [['armari', 'Armari'], ['botiga', 'Botiga'], ['jocs', 'Jocs'], ['objectius', 'Objectius'], ['social', 'Social']]
 const vistes = ['habitacio', 'armari', 'botiga', 'jocs', 'social', 'objectius', 'apren', 'cursa', 'puzle', 'donacio', 'ajustos']
 
 function vistaActual() {
@@ -93,9 +93,9 @@ export default function App() {
     return true
   }
 
-  function cuida(tipus) {
+  function cuida(tipus, id) {
     if (tipus === 'descans' && partida.cura.sons) sona(partida.cura.dormint ? 'despertar' : 'dormir')
-    accio({ tipus, ara: Date.now() })
+    accio({ tipus, id, ara: Date.now() })
   }
 
   function canviaSons() {
@@ -106,7 +106,7 @@ export default function App() {
   }
 
   const llico = LLICONS.find(l => l.id === detall && esOberta(partida.lliçons, l.id))
-  const activa = ['apren', 'llico', 'cursa', 'puzle'].includes(pagina) ? 'jocs' : pagina === 'objectius' ? 'social' : pagina
+  const activa = ['apren', 'llico', 'cursa', 'puzle'].includes(pagina) ? 'jocs' : pagina
   const immersiva = ['cursa', 'puzle'].includes(pagina) || (pagina === 'llico' && Boolean(llico))
   let contingut
   switch (pagina) {
@@ -116,7 +116,7 @@ export default function App() {
     case 'botiga':
       contingut = <Botiga partida={partida} enrere={aCasa} compra={id => accio({ tipus: 'compra', id })}
         prova={id => navega('armari/' + id)} equipa={peca => desaAspecte({ ...partida.aspecte, [peca.ranura]: peca.id })}
-        registraDonacio={a('donacio')}/>
+        registraDonacio={a('donacio')} compraCura={id => cuida('compraCura', id)} jocs={aJocs}/>
       break
     case 'jocs':
       contingut = <Vestíbul partida={partida} enrere={aCasa} navega={navega}/>
@@ -136,7 +136,7 @@ export default function App() {
       contingut = <Puzle partida={partida} iniciaJoc={iniciaJoc} descansa={aCasa} premia={premia} enrere={aJocs}/>
       break
     case 'social':
-      contingut = <Comunitat partida={partida} enrere={aCasa} objectius={a('objectius')} vota={id => accio({ tipus: 'vot', id })}/>
+      contingut = <Comunitat partida={partida} enrere={aCasa} vota={id => accio({ tipus: 'vot', id })}/>
       break
     case 'objectius':
       contingut = <Objectius partida={partida} enrere={a('social')} donacio={a('donacio')}

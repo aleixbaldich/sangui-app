@@ -1,5 +1,11 @@
 export const ENERGIA_PER_MINUT = 5
 export const COST_JOC = { cursa: 10, puzle: 10 }
+export const PROVISIONS = [
+  { id: 'aigua', nom: 'Aigua', preu: 3, nivell: 'aigua', quantitat: 50, icona: 'ampolla', color: 'blau' },
+  { id: 'poma', nom: 'Poma', preu: 5, nivell: 'menjar', quantitat: 40, icona: 'menjar', color: 'verd' },
+  { id: 'entrepa', nom: 'Entrepà', preu: 8, nivell: 'menjar', quantitat: 70, icona: 'entrepa', color: 'groc' },
+]
+export const rebostNou = () => Object.fromEntries(PROVISIONS.map(p => [p.id, 0]))
 const MINUT = 60_000
 const AVORRIMENT = 4 * 60 * MINUT
 const ALEGRIA = 15 * MINUT
@@ -27,6 +33,7 @@ export function actualitzaCura(partida, ara = Date.now()) {
   return {
     ...partida,
     aigua: limita(partida.aigua - minuts / 5),
+    menjar: limita(partida.menjar - minuts / 10),
     energia: limita(partida.energia + (partida.cura.dormint ? minuts * ENERGIA_PER_MINUT : 0)),
     cura: { ...partida.cura, actualitzat: ara },
   }
@@ -40,6 +47,7 @@ export function estatMascota(partida, ara = Date.now()) {
   if (partida.cura.dormint) return 'dormint'
   if (partida.aigua < 35) return 'assedegat'
   if (partida.energia < 25) return 'cansat'
+  if (partida.menjar < 30) return 'afamat'
   if (partida.cura.ultimaAlegria > 0 && ara - partida.cura.ultimaAlegria < ALEGRIA) return 'content'
   if (ara - partida.cura.ultimaDiversio >= AVORRIMENT) return 'avorrit'
   return 'actiu'

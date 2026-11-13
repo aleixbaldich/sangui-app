@@ -1,6 +1,11 @@
 import { PECES } from './contingut.js'
 
 const simbols = {
+  menjar: <><path d="M12 7c-7-5-13 2-9 10 3 7 6 5 9 4 3 1 6 3 9-4 4-8-2-15-9-10Z" fill="#f47d75"/><path d="M12 8V3m0 2q3-5 7-3-1 5-7 3" fill="#8cc180"/><path d="M6 12v3" stroke="#ffe1bc" strokeWidth="2.5"/></>,
+  ampolla: <><path d="M9 2h6v4H9z" fill="#90c4dd"/><path d="M9 6 6 10v10q0 2 2 2h8q2 0 2-2V10l-3-4Z" fill="#bce7f3"/><path d="M7 14h10v5H7Z" fill="#72bee2"/><path d="M10 10v3" stroke="#fff8eb" strokeWidth="2"/></>,
+  entrepa: <><path d="M3 10 19 4q3 0 3 3v4L6 17l-4-4Z" fill="#f2c17d"/><path d="m2 13 4 4 16-6v4L6 21l-4-4Z" fill="#f0a45f"/><path d="m3 13 4 2 14-5v3L6 18l-3-2Z" fill="#91c17a"/><path d="m7 8 3 3m3-5 3 3" stroke="#fff1bf" strokeWidth="2"/></>,
+  microfon: <><rect x="8" y="2" width="8" height="13" rx="4" fill="#ec9bc1"/><path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3m-4 0h8"/><path d="M11 5v5" stroke="#ffe8ed" strokeWidth="2"/></>,
+  objectius: <><circle cx="11" cy="13" r="9" fill="#f6c9a0"/><circle cx="11" cy="13" r="5" fill="#f18b87"/><circle cx="11" cy="13" r="1.5" fill="#fff1c2"/><path d="m11 13 9-9m-4 0h4v4" strokeWidth="2"/></>,
   so: <><path d="M3 9h4l5-5v16l-5-5H3Z" fill="#ffe5bd"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/></>,
   silenci: <><path d="M3 9h4l5-5v16l-5-5H3Z" fill="#ffe5bd"/><path d="m16 9 5 6m0-6-5 6"/></>,
   aigua: <><path d="M12 2c0 4 7 8 7 13a7 7 0 0 1-14 0c0-5 5-9 7-13Z" fill="#64c5ef"/><path d="M8 15c0 2 1 3 3 4" stroke="#e0f8ff"/></>,
@@ -56,7 +61,7 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '' })
   const set = anim === 'assedegat'
   const dormint = anim === 'dormint'
   const migClucs = set || anim === 'cansat' || anim === 'avorrit'
-  const etiquetes = { actiu: 'somriu', content: 'està content', assedegat: 'té set', cansat: 'té son', avorrit: 'està avorrit', dormint: 'està dormint' }
+  const etiquetes = { actiu: 'somriu', content: 'està content', assedegat: 'té set', cansat: 'té son', afamat: 'té gana', avorrit: 'està avorrit', dormint: 'està dormint' }
   const pell = set ? '#df8c89' : '#ff2630'
   const ombra = set ? '#b75d67' : '#d70c24'
   const contorn = '#5c101a'
@@ -99,12 +104,12 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '' })
         {!migClucs && <circle cx="5" cy="7" r="1.6" fill="#fff3eb"/>}
       </>}
     </g>)}
-    {dormint || anim === 'cansat' ? <ellipse cx="110" cy="139" rx={dormint ? 5 : 8} ry={dormint ? 6 : 9} fill={contorn}/>
+    <g className="mascota__boca">{dormint || anim === 'cansat' ? <ellipse cx="110" cy="139" rx={dormint ? 5 : 8} ry={dormint ? 6 : 9} fill={contorn}/>
       : anim === 'avorrit' ? <path d="M102 140h16" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/>
-      : set ? <path d="M101 143q9-9 18 0" fill="none" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/> : <>
+      : set || anim === 'afamat' ? <path d="M101 143q9-9 18 0" fill="none" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/> : <>
       <path d="M98 130q1-4 6-2 6 2 12 0 5-2 6 2 1 11-12 13-13-2-12-13Z" fill={contorn}/>
       <path d="M104 138q4-5 13-3-2 5-7 5-3 0-6-2Z" fill="#ff727a"/>
-    </>}
+    </>}</g>
     {set && <path d="M164 105c0 5 7 9 7 14a6 6 0 0 1-12 0c0-5 4-9 5-14Z" fill="#9ddaf2" stroke="#4a8ca8" strokeWidth="1.8"/>}
     {dormint && <g className="mascota__zzz" fill="#fff1c4" stroke="#716087" strokeWidth=".6" fontFamily="sans-serif" fontWeight="900" aria-hidden="true">
       <text x="165" y="78" fontSize="17">z</text><text x="184" y="57" fontSize="22">z</text><text x="199" y="30" fontSize="26">Z</text>
@@ -201,14 +206,14 @@ export function Lampada({ encesa, canvia }) {
   </button>
 }
 
-export function Escenari({ tipus = 'habitacio', aspecte, cansat, estat, text, children }) {
+export function Escenari({ tipus = 'habitacio', aspecte, cansat, estat, text, children, nino }) {
   return <div className={'escenari escenari--' + tipus + (aspecte.fons ? ' escenari--' + aspecte.fons : '') + (estat === 'dormint' ? ' escenari--dormint' : '')}>
     {decorats[aspecte.fons] && <svg className="escenari__decorat" viewBox="0 0 360 240" preserveAspectRatio="none" aria-hidden="true">{decorats[aspecte.fons]}</svg>}
     <div className="bombolles" aria-hidden="true"><i/><i/><i/><i/><i/></div>
     {tipus === 'armari' && <><div className="cortina esquerra"/><div className="cortina dreta"/></>}
     {text && <span className="bombolla-text">{text}</span>}
     <div className="pedestal"/>
-    <Mascota aspecte={aspecte} cansat={cansat} estat={estat}/>
+    {nino ?? <Mascota aspecte={aspecte} cansat={cansat} estat={estat}/>}
     {children}
   </div>
 }

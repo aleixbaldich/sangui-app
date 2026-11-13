@@ -2,18 +2,15 @@ import { useState } from 'react'
 import { Escenari, Icona, Lampada, Mascota, Mostrador } from './Art.jsx'
 import {
   BANC, CATEGORIES, format, OBJECTIUS_SOLIDARIS, PECES, PODI,
-  PREMI_DONACIO, PREMI_LLICO, PREMIS_JOC,
+  PREMI_DONACIO,
 } from './contingut.js'
 import { CODI_DEMO, SANG_DEMO_ML } from './estat.js'
 import { Boto, Capcalera, Saldo } from './Interficie.jsx'
-import { MAX_GOTES_RODES } from './rodes.js'
 import { Dialeg } from './Dialeg.jsx'
 import { Compartir } from './Compartir.jsx'
-import { ENERGIA_PER_MINUT, estatMascota } from './cura.js'
-
-const premisSolidaris = OBJECTIUS_SOLIDARIS.map(objectiu => objectiu.premi)
-const rangSolidari = Math.min(...premisSolidaris) + '–' + Math.max(...premisSolidaris)
-const maximJocs = Math.max(PREMIS_JOC.puzle, PREMIS_JOC.cursa + MAX_GOTES_RODES)
+import { ENERGIA_PER_MINUT, estatMascota, PROVISIONS } from './cura.js'
+import { NinoInteractiu, Rebost } from './Cures.jsx'
+import { useVeu } from './useVeu.js'
 
 function Indicador({ icona, text, nivell, nom }) {
   return <span className={'indicador indicador--' + icona} aria-label={nom + ': ' + text}>
@@ -23,21 +20,26 @@ function Indicador({ icona, text, nivell, nom }) {
 }
 
 export function Habitacio({ partida, cuida, canviaSons, navega }) {
+  const [rebost, obreRebost] = useState(false)
   const estat = estatMascota(partida)
   const { dormint, sons } = partida.cura
-  const missatges = {
-    actiu: ['Estat actiu', 'En Sangui està a punt per jugar!'],
-    content: ['Que bé que m’ho passo!', 'En Sangui està content. Gràcies per cuidar-lo!'],
-    assedegat: ['Tinc una mica de set…', 'Una mica d’aigua li anirà bé a en Sangui.'],
-    cansat: ['Tinc son…', 'Apaga la làmpada perquè en Sangui descansi.'],
-    avorrit: ['Juguem una estona?', 'En Sangui té ganes de jugar o de fer un quiz amb tu.'],
-    dormint: ['Zzz… Recuperant energia', partida.energia >= 100 ? 'Ja ha recuperat tota l’energia. El despertes?' : 'En Sangui està descansant tranquil·lament.'],
+  const veu = useVeu(dormint)
+  const menjar = PROVISIONS.filter(p => p.nivell === 'menjar').reduce((total, p) => total + partida.rebost[p.id], 0)
+  const missatges = { actiu: 'Acaricia’m!', content: 'Que bé!', assedegat: 'Tinc set…',
+    cansat: 'Tinc son…', afamat: 'Tinc gana…', avorrit: 'Juguem?', dormint: 'Zzz…' }
+  const textVeu = { esperant: 'Permís de micròfon…', gravant: 'T’escolto…', processant: 'Un moment…', reproduint: 'Ara em toca a mi!' }
+
+  function dona(nivell) {
+    const producte = PROVISIONS.find(p => p.nivell === nivell && partida.rebost[p.id] > 0)
+    if (producte && partida[nivell] < 99.5) cuida('donaCura', producte.id)
+    else { veu.atura(); obreRebost(true) }
   }
-  const [bombolla, missatge] = missatges[estat]
+
   return <>
     <header className="habitacio__cap">
       <div className="indicadors">
-        <Indicador icona="aigua" text={Math.floor(partida.aigua) + '%'} nivell={partida.aigua} nom="Hidratació"/>
+        <Indicador icona="aigua" text={Math.round(partida.aigua) + '%'} nivell={partida.aigua} nom="Hidratació"/>
+        <Indicador icona="menjar" text={Math.round(partida.menjar) + '%'} nivell={partida.menjar} nom="Alimentació"/>
         <Indicador icona="energia" text={Math.floor(partida.energia) + '%'} nivell={partida.energia} nom="Energia"/>
         <Indicador icona="gota" text={format.format(partida.gotes)} nom="Gotes de sang virtuals disponibles"/>
       </div>
@@ -48,36 +50,43 @@ export function Habitacio({ partida, cuida, canviaSons, navega }) {
         <button type="button" className="boto-icona" onClick={() => navega('ajustos')} aria-label="Ajustos"><Icona nom="ajustos"/></button>
       </div>
     </header>
-    <Escenari aspecte={partida.aspecte} estat={estat} text={bombolla}>
+    <Escenari aspecte={partida.aspecte} estat={estat} text={textVeu[veu.fase] ?? missatges[estat]}
+      nino={<NinoInteractiu aspecte={partida.aspecte} estat={estat} parlant={veu.fase === 'reproduint'} acaricia={() => cuida('caricia')}/>}>
       <Lampada encesa={!dormint} canvia={() => cuida('descans')}/>
     </Escenari>
-    <div className="habitacio__accions">
-      <p aria-live="polite">{missatge}</p>
-      <div className="cura">
-        <Boto tipus="blau" icona="aigua" disabled={dormint || partida.aigua === 100} onClick={() => cuida('aigua')}>
-          {partida.aigua === 100 ? 'Hidratat' : 'Donar aigua'}
-        </Boto>
+    <div className="habitacio__accions habitacio__accions--visual">
+      <div className="cures-rapides">
+        <button type="button" className="cura-rapida cura-rapida--aigua" disabled={dormint} onClick={() => dona('aigua')}
+          aria-label={partida.rebost.aigua ? 'Donar aigua a en Sangui' : 'Comprar aigua'}>
+          <Icona nom="ampolla" mida={36}/><strong>Aigua</strong><small>{partida.rebost.aigua ? '×' + partida.rebost.aigua : 'Comprar'}</small>
+        </button>
+        <button type="button" className="cura-rapida cura-rapida--menjar" disabled={dormint} onClick={() => dona('menjar')}
+          aria-label={menjar ? 'Donar menjar a en Sangui' : 'Comprar menjar'}>
+          <Icona nom="menjar" mida={36}/><strong>Menjar</strong><small>{menjar ? '×' + menjar : 'Comprar'}</small>
+        </button>
+        <button type="button" className={'cura-rapida cura-rapida--veu' + (veu.fase !== 'inactiu' ? ' cura-rapida--activa' : '')}
+          disabled={dormint} onClick={veu.toca} aria-pressed={veu.fase !== 'inactiu'}
+          aria-label={veu.fase === 'inactiu' ? 'Parlar amb en Sangui' : veu.fase === 'gravant' ? 'Acabar i repetir la frase' : 'Aturar la veu'}>
+          <Icona nom={veu.fase === 'reproduint' ? 'so' : 'microfon'} mida={36}/>
+          <strong>{veu.fase === 'inactiu' ? 'Parlar' : veu.fase === 'gravant' ? 'Repetir' : 'Aturar'}</strong>
+          <small>{veu.fase === 'gravant' ? 'T’escolto…' : veu.fase === 'reproduint' ? 'Parlant…' : '8 s màx.'}</small>
+        </button>
       </div>
-      <div className={'descans-info' + (dormint ? ' descans-info--dormint' : '')}>
-        <strong><Icona nom={dormint ? 'nit' : 'rellotge'} mida={20}/>{dormint ? 'Dormint · ' + Math.floor(partida.energia) + '% d’energia' : 'Apaga el llum per descansar'}</strong>
-        <p>{dormint && partida.energia < 100 ? Math.ceil((100 - partida.energia) / ENERGIA_PER_MINUT) + ' min aproximadament per recuperar tota l’energia. ' : ''}
-          Dormir recupera {ENERGIA_PER_MINUT} d’energia per minut, també amb l’app tancada.
-          {' '}{dormint ? 'Encén la làmpada per despertar-lo quan vulguis.' : 'Toca la làmpada de dalt per posar-lo a dormir.'}</p>
-        {dormint && <Boto tipus="clar" onClick={() => navega('apren')}>Fer un quiz mentre dorm</Boto>}
-      </div>
-      <div className="habitacio__donacio">
-        <Boto icona={partida.donacio ? 'insignia' : 'qr'} onClick={() => navega('donacio')}>
-          {partida.donacio ? 'La teva donació' : 'Registrar donació'}
-        </Boto>
-        <small>{partida.donacio ? 'Insígnia de donant desbloquejada' : '+' + format.format(PREMI_DONACIO) + ' gotes i insígnia exclusiva'} · Simulació</small>
-      </div>
-      <div className="habitacio__objectius">
-        <strong>Fes créixer la cadena solidària</strong>
-        <p>També pots ajudar convidant o acompanyant algú a donar.</p>
-        <Boto tipus="clar" icona="social" onClick={() => navega('objectius')}>Objectius solidaris</Boto>
-        <small>{partida.objectiusCompletats.length}/{OBJECTIUS_SOLIDARIS.length} completats · +{rangSolidari} gotes</small>
-      </div>
+      {veu.error && <p className="nota veu-error" role="alert">{veu.error}</p>}
+      {(dormint || partida.energia < 25) && <div className="descans-xip" role="status">
+        <Icona nom="nit" mida={21}/>
+        <strong>{dormint ? partida.energia >= 100 ? 'Descansat!' : Math.ceil((100 - partida.energia) / ENERGIA_PER_MINUT) + ' min · ' + Math.floor(partida.energia) + '%' : 'Tinc son… Apaga la làmpada'}</strong>
+        {dormint && <button type="button" onClick={() => navega('apren')}>Quiz <Icona nom="enrere" mida={15}/></button>}
+      </div>}
+      <Boto className="habitacio__donacio-compacta" icona={partida.donacio ? 'insignia' : 'qr'} onClick={() => navega('donacio')}>
+        {partida.donacio ? 'La teva donació' : 'Registrar donació'}<span className="demo-xip">Demo</span>
+      </Boto>
     </div>
+    {rebost && <Dialeg titol="Aigua i menjar" tanca={() => obreRebost(false)} className="dialeg-rebost">
+      <Rebost partida={partida} compra={id => cuida('compraCura', id)} dona={id => cuida('donaCura', id)}
+        jocs={() => { obreRebost(false); navega('jocs') }}/>
+      <Boto tipus="clar" onClick={() => obreRebost(false)}>Tornar a en Sangui</Boto>
+    </Dialeg>}
   </>
 }
 
@@ -120,7 +129,8 @@ export function Armari({ partida, desa, enrere, inicial }) {
   </>
 }
 
-export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere }) {
+export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere, compraCura, jocs }) {
+  const [seccio, posaSeccio] = useState('cures')
   const [proposta, posaProposta] = useState(null)
   const [missatge, posaMissatge] = useState('')
   const [categoria, posaCategoria] = useState(null)
@@ -135,7 +145,11 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
     <Mostrador/>
     <div className="saldo-flotant"><Saldo gotes={partida.gotes} prefix="Saldo · "/></div>
     <div className="botiga__contingut">
-      <p className="botiga__gotes"><Icona nom="gota" mida={21}/>Fes servir la sang virtual per comprar accessoris. Cada preu s’indica en gotes.</p>
+      <div className="botiga__seccions" aria-label="Seccions de la botiga">
+        <button type="button" aria-pressed={seccio === 'cures'} onClick={() => posaSeccio('cures')}><Icona nom="menjar"/>Cures</button>
+        <button type="button" aria-pressed={seccio === 'estil'} onClick={() => posaSeccio('estil')}><Icona nom="dessuadora"/>Estil</button>
+      </div>
+      {seccio === 'cures' ? <Rebost partida={partida} compra={compraCura} jocs={jocs} saldo={false}/> : <>
       <Pestanyes categoria={categoria} canvia={nom => posaCategoria(categoria === nom ? null : nom)}/>
       {missatge && <p className="nota nota--be" role="status">{missatge}</p>}
       <div className="productes">
@@ -152,6 +166,7 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
           </article>
         })}
       </div>
+      </>}
     </div>
     {proposta && <Dialeg titol={'Comprar ' + proposta.nom} tanca={() => posaProposta(null)}>
       <Icona nom={proposta.id} mida={63}/>
@@ -162,19 +177,14 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
   </>
 }
 
-export function Comunitat({ partida, vota, objectius, enrere }) {
+export function Comunitat({ partida, vota, enrere }) {
   const [triant, posaTriant] = useState(false)
   const [comparteix, posaComparteix] = useState(false)
   const candidats = PODI.map(c => ({ ...c, total: c.vots + Number(partida.vot === c.id) })).sort((a, b) => b.total - a.total)
   const elegit = candidats.find(c => c.id === partida.vot)
   return <>
     <Capcalera titol="Comunitat" enrere={enrere}/>
-    <section className="comunitat__objectius">
-      <Icona nom="cor" mida={34}/>
-      <div><h2>La cadena solidària</h2><p>Convida, prepara una visita o acompanya algú a donar.</p></div>
-      <Boto onClick={objectius}>Veure objectius · {partida.objectiusCompletats.length}/{OBJECTIUS_SOLIDARIS.length}</Boto>
-      <Boto tipus="clar" icona="compartir" onClick={() => posaComparteix(true)}>Convida algú a jugar</Boto>
-    </section>
+    <div className="comunitat__compartir"><Boto tipus="clar" icona="compartir" onClick={() => posaComparteix(true)}>Convida algú a jugar</Boto></div>
     <section className="podi">
       <div className="confeti" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/></div>
       <h2>Els Sanguis<br/>del mes</h2>
@@ -278,48 +288,38 @@ export function Objectius({ partida, completa, donacio, enrere }) {
   return <>
     <Capcalera titol="Objectius solidaris" enrere={enrere}/>
     <section className="objectius">
-      <div className="objectius__introduccio">
-        <Icona nom="social" mida={44}/>
-        <h2>També pots ajudar a donar</h2>
-        <p>Fes costat a altres persones. Aquests objectius es poden completar encara que tu no donis sang.</p>
-        <Saldo gotes={partida.gotes} prefix="Saldo · "/>
-      </div>
-      <div className="objectius__escala" aria-label="Recompenses de Sangui">
-        <span><Icona nom="sang" mida={22}/><strong>Donar sang</strong><b>+{format.format(PREMI_DONACIO)}</b></span>
-        <span><Icona nom="social" mida={22}/><strong>Ajudar altres persones</strong><b>+{rangSolidari}</b></span>
-        <span><Icona nom="jocs" mida={22}/><strong>Jugar i aprendre</strong><b>+{PREMI_LLICO}–{maximJocs}</b></span>
-        <small>Gotes de sang virtuals per acció. La cursa inclou les gotes recollides.</small>
-      </div>
-      <div className="objectius__progres">
-        <strong>{fets.length}/{OBJECTIUS_SOLIDARIS.length} objectius completats</strong>
+      <div className="objectius__resum">
+        <strong><Icona nom="objectius" mida={23}/>{fets.length}/{OBJECTIUS_SOLIDARIS.length}</strong>
         <progress value={fets.length} max={OBJECTIUS_SOLIDARIS.length} aria-label="Objectius solidaris completats"/>
-        <small>Cada objectiu dona el premi una vegada.</small>
+        <Saldo gotes={partida.gotes}/>
       </div>
       {missatge && <p className="nota nota--be" role="status">{missatge}</p>}
       <div className="objectius__llista">
         {OBJECTIUS_SOLIDARIS.map(objectiu => {
           const fet = fets.includes(objectiu.id)
-          return <article key={objectiu.id} className={'objectiu' + (fet ? ' objectiu--fet' : '')}>
-            <div className="objectiu__titol">
-              <Icona nom={fet ? 'fet' : objectiu.icona} mida={28}/>
+          return <details key={objectiu.id} className={'objectiu-visual' + (fet ? ' objectiu-visual--fet' : '')}>
+            <summary>
+              <span className="objectiu-visual__icona"><Icona nom={fet ? 'fet' : objectiu.icona} mida={28}/></span>
               <h2>{objectiu.nom}</h2>
-              <span>+{objectiu.premi}</span>
+              <span className="objectiu-visual__premi">{fet ? <><Icona nom="fet" mida={18}/><span className="sr-only">Completat</span></> : <><Icona nom="gota" mida={16}/>+{objectiu.premi}</>}</span>
+              <Icona nom="enrere" mida={16} className="objectiu-visual__obre"/>
+            </summary>
+            <div className="objectiu-visual__detall">
+              <p>{objectiu.descripcio}</p>
+              <Boto disabled={fet} aria-label={fet ? objectiu.nom + ', completat' : 'Completar ' + objectiu.nom}
+                onClick={() => { posaProposta(objectiu); posaConfirmat(false) }}>
+                {fet ? 'Completat' : 'Ja ho he fet'}
+              </Boto>
             </div>
-            <p>{objectiu.descripcio}</p>
-            <Boto tipus={fet ? 'clar' : 'or'} disabled={fet}
-              aria-label={fet ? objectiu.nom + ', completat' : 'Completar ' + objectiu.nom}
-              onClick={() => { posaProposta(objectiu); posaConfirmat(false) }}>
-              {fet ? 'Premi rebut' : 'Ja ho he fet'}
-            </Boto>
-          </article>
+          </details>
         })}
       </div>
       <a className="boto boto--clar" href={BANC + 'donacions/sang/'} target="_blank" rel="noreferrer">Consulta punts i campanyes</a>
       <Boto icona="sang" onClick={donacio}>{partida.donacio ? 'Veure la teva donació' : 'Registrar una donació'}</Boto>
-      <p className="ajuda">En aquesta demostració, els objectius es registren amb la teva confirmació.</p>
     </section>
     {proposta && <Dialeg titol={proposta.nom} tanca={() => posaProposta(null)}>
       <p>{proposta.descripcio}</p>
+      <small className="ajuda">Demostració: confirmació personal.</small>
       <form className="formulari" onSubmit={recull}>
         <label className="objectiu__confirmacio">
           <input type="checkbox" checked={confirmat} onChange={event => posaConfirmat(event.target.checked)}/>

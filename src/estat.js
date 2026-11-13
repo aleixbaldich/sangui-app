@@ -3,7 +3,7 @@ import {
   PODI, PREMI_DONACIO, PREMI_LLICO, PREMIS_JOC,
 } from './contingut.js'
 import { garatgeNou, MAX_GOTES_RODES, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_GOTA } from './rodes.js'
-import { actualitzaCura, COST_JOC, curaNova, potJugar, recuperaCura } from './cura.js'
+import { actualitzaCura, COST_JOC, curaNova, potJugar, PROVISIONS, rebostNou, recuperaCura } from './cura.js'
 
 export const CLAU = 'sangui.partida.v1'
 export const CODI_DEMO = 'SANGUI-DEMO'
@@ -16,7 +16,7 @@ const nivell = (x, defecte) => Number.isFinite(x) ? limita(x) : defecte
 
 export function partidaNova() {
   return {
-    gotes: GOTES_INICIALS, aigua: 30, energia: 60, donacio: false, donacioPremiada: false, vot: null, nom: '',
+    gotes: GOTES_INICIALS, aigua: 30, menjar: 70, energia: 60, rebost: rebostNou(), donacio: false, donacioPremiada: false, vot: null, nom: '',
     inventari: PECES.filter(p => p.inicial).map(p => p.id), aspecte: { roba: 'dessuadora' },
     lliçons: {}, partidesPremiades: [], jocs: { cursa: 0, puzle: 0 },
     garatge: garatgeNou(), objectiusCompletats: [], cura: curaNova(), partidesIniciades: [],
@@ -62,6 +62,8 @@ export function recuperaPartida(magatzem) {
       ...base, inventari, lliçons,
       gotes: enter(guardat.gotes, enter(guardat.monedes, base.gotes)) + (premiPendent ? PREMI_DONACIO : 0),
       aigua: nivell(guardat.aigua, base.aigua),
+      menjar: nivell(guardat.menjar, base.menjar),
+      rebost: Object.fromEntries(PROVISIONS.map(p => [p.id, Math.min(99, enter(guardat.rebost?.[p.id]))])),
       energia: nivell(guardat.energia, base.energia), donacio, donacioPremiada: donacio,
       vot: PODI.some(p => p.id === guardat.vot) ? guardat.vot : null,
       aspecte,
@@ -85,11 +87,30 @@ export function redueix(estat, accio) {
   switch (accio.tipus) {
     case 'rellotge':
       return actualitzaCura(estat, accio.ara)
-    case 'aigua': {
+    case 'aigua':
+      return redueix(estat, { tipus: 'donaCura', id: 'aigua', ara: accio.ara })
+    case 'compraCura': {
+      const producte = PROVISIONS.find(p => p.id === accio.id)
+      if (!producte || estat.gotes < producte.preu || estat.rebost[producte.id] >= 99) return estat
+      return {
+        ...estat, gotes: estat.gotes - producte.preu,
+        rebost: { ...estat.rebost, [producte.id]: estat.rebost[producte.id] + 1 },
+      }
+    }
+    case 'donaCura': {
       const actual = actualitzaCura(estat, accio.ara)
-      return !actual.cura.dormint && actual.aigua < 100
-        ? { ...actual, aigua: limita(actual.aigua + 50), cura: { ...actual.cura, ultimaAlegria: actual.cura.actualitzat } }
-        : actual
+      const producte = PROVISIONS.find(p => p.id === accio.id)
+      if (!producte || actual.cura.dormint || actual.rebost[producte.id] < 1 || actual[producte.nivell] >= 99.5) return actual
+      return {
+        ...actual, [producte.nivell]: limita(actual[producte.nivell] + producte.quantitat),
+        rebost: { ...actual.rebost, [producte.id]: actual.rebost[producte.id] - 1 },
+        cura: { ...actual.cura, ultimaAlegria: actual.cura.actualitzat },
+      }
+    }
+    case 'caricia': {
+      const actual = actualitzaCura(estat, accio.ara)
+      return actual.cura.dormint ? actual : { ...actual,
+        cura: { ...actual.cura, ultimaAlegria: actual.cura.actualitzat, ultimaDiversio: actual.cura.actualitzat } }
     }
     case 'descans': {
       const actual = actualitzaCura(estat, accio.ara)
