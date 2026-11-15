@@ -5,6 +5,7 @@ import {
 import { garatgeNou, MAX_GOTES_RODES, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_GOTA } from './rodes.js'
 import { actualitzaCura, COST_JOC, curaNova, potJugar, PROVISIONS, rebostNou, recuperaCura } from './cura.js'
 import { afegeixExperiencia, estatNivell, nivellPecaObert, recuperaProgres, XP_DONACIO, XP_JOC, XP_LLICO, XP_OBJECTIU } from './nivells.js'
+import { METES_SALT } from './salts.js'
 
 export const CLAU = 'sangui.partida.v1'
 export const CODI_DEMO = 'SANGUI-DEMO'
@@ -19,7 +20,8 @@ export function partidaNova() {
   return {
     gotes: GOTES_INICIALS, aigua: 30, menjar: 70, energia: 60, rebost: rebostNou(), donacio: false, donacioPremiada: false, vot: null, nom: '',
     inventari: PECES.filter(p => p.inicial).map(p => p.id), aspecte: { roba: 'dessuadora' },
-    lliçons: {}, partidesPremiades: [], jocs: { cursa: 0, puzle: 0 },
+    lliçons: {}, partidesPremiades: [], jocs: Object.fromEntries(Object.keys(PREMIS_JOC).map(joc => [joc, 0])),
+    records: { skyjump: 0, waterhop: 0 },
     garatge: garatgeNou(), objectiusCompletats: [], cura: curaNova(), partidesIniciades: [], experiencia: 0, nivellVist: 1,
   }
 }
@@ -71,7 +73,8 @@ export function recuperaPartida(magatzem) {
       objectiusCompletats: OBJECTIUS_SOLIDARIS.filter(o => Array.isArray(guardat.objectiusCompletats) &&
         guardat.objectiusCompletats.includes(o.id)).map(o => o.id),
       nom: typeof guardat.nom === 'string' ? guardat.nom.trim().slice(0, 24) : '',
-      jocs: { cursa: enter(guardat.jocs?.cursa), puzle: enter(guardat.jocs?.puzle) },
+      jocs: Object.fromEntries(Object.keys(PREMIS_JOC).map(joc => [joc, enter(guardat.jocs?.[joc])])),
+      records: Object.fromEntries(Object.entries(METES_SALT).map(([joc, meta]) => [joc, Math.min(meta, enter(guardat.records?.[joc]))])),
       garatge: recuperaGaratge(guardat.garatge),
       partidesPremiades: Array.isArray(guardat.partidesPremiades)
         ? guardat.partidesPremiades.filter(x => typeof x === 'string').slice(-40) : [],
@@ -160,6 +163,20 @@ export function redueix(estat, accio) {
         jocs: { ...estat.jocs, [accio.joc]: estat.jocs[accio.joc] + 1 },
         partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
       }, XP_JOC[accio.joc])
+    }
+    case 'resultatSalt': {
+      const meta = METES_SALT[accio.joc]
+      if (!meta || !accio.id || !estat.partidesIniciades.includes(accio.id) || estat.partidesPremiades.includes(accio.id)
+        || !Number.isSafeInteger(accio.puntuacio) || accio.puntuacio < 0 || accio.puntuacio > meta) return estat
+      const superat = accio.puntuacio >= meta
+      return afegeixExperiencia({
+        ...estat,
+        gotes: estat.gotes + (superat ? PREMIS_JOC[accio.joc] : 0),
+        records: { ...estat.records, [accio.joc]: Math.max(estat.records?.[accio.joc] ?? 0, accio.puntuacio) },
+        jocs: { ...estat.jocs, [accio.joc]: (estat.jocs[accio.joc] ?? 0) + Number(superat) },
+        cura: superat ? { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() } : estat.cura,
+        partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
+      }, superat ? XP_JOC[accio.joc] : 0)
     }
     case 'resultatRodes': {
       const { superats } = estat.garatge

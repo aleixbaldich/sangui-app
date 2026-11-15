@@ -12,20 +12,24 @@ function AccessorisNivell({ peces }) {
   </ul>
 }
 
-export function BarraNivell({ experiencia }) {
+export function BarraNivell({ experiencia, compacte = false }) {
   const [info, mostraInfo] = useState(false)
   const progres = estatNivell(experiencia)
   const seguents = PECES.filter(peca => peca.nivell === progres.nivell + 1)
   return <>
-    <button type="button" className="barra-nivell" onClick={() => mostraInfo(true)} aria-label={'Nivell ' + progres.nivell + '. Veure el progrés i els desbloquejos'}>
+    <button type="button" className={compacte ? 'nivell-insignia' : 'barra-nivell'} onClick={() => mostraInfo(true)} aria-label={'Nivell ' + progres.nivell + '. Veure el progrés i els desbloquejos'}>
+      {compacte ? <><Icona nom="estrella" mida={42}/><strong>{progres.nivell}</strong></> : <>
       <strong><Icona nom="estrella" mida={17}/>Nivell {progres.nivell}</strong>
       <progress aria-label="Experiència del nivell" value={progres.maxim ? 1 : progres.actual} max={progres.maxim ? 1 : progres.necessaria}/>
       <span>{progres.maxim ? 'Màxim!' : progres.actual + '/' + progres.necessaria + ' XP'}</span>
+      </>}
     </button>
     {info && <Dialeg titol={'Nivell ' + progres.nivell} className="dialeg-nivell" tanca={() => mostraInfo(false)}>
       <span className="nivell-total"><Icona nom="estrella" mida={23}/>{progres.experiencia} XP</span>
+      <p className="nivell-progres">{progres.maxim ? 'Has arribat al nivell màxim!' : progres.actual + ' / ' + progres.necessaria + ' XP per al següent nivell'}</p>
       <div className="nivell-premis">
         {[['sang', 'Quiz nou', XP_LLICO], ['jocs', 'Plasma Puzzle', XP_JOC.puzle], ['roda', 'Cursa superada', XP_JOC.cursa],
+          ['estrella', 'Sky Jump', XP_JOC.skyjump], ['aigua', 'Water Hop', XP_JOC.waterhop],
           ['objectius', 'Missió solidària', XP_OBJECTIU], ['insignia', 'Donació de prova', XP_DONACIO]].map(([icona, nom, xp]) =>
           <span key={nom}><Icona nom={icona} mida={22}/>{nom}<b>+{xp} XP</b></span>)}
       </div>

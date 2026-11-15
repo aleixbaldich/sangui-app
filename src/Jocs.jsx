@@ -1,34 +1,29 @@
 import { useEffect, useState } from 'react'
-import { Icona, Mostrador } from './Art.jsx'
+import { Icona } from './Art.jsx'
+import { CotxeJoc, LlibreJoc, ParellesJoc, SaltJoc } from './ArtJocs.jsx'
 import { JOCS } from './contingut.js'
-import { AvisJoc, Boto, Capcalera, Resultat, Saldo } from './Interficie.jsx'
+import { AvisJoc, Boto, Capcalera, Resultat } from './Interficie.jsx'
 import { PREMIS_JOC } from './estat.js'
 import { COST_JOC, potJugar } from './cura.js'
 import { XP_JOC } from './nivells.js'
 
 const novaId = () => globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random()
 
-export function Vestíbul({ partida, enrere, navega }) {
+export function Vestíbul({ partida, enrere, navega, navegacio }) {
   return <>
-    <Capcalera titol="Jocs i quiz" enrere={enrere}/>
-    <Mostrador jocs/>
-    <div className="saldo-flotant"><Saldo gotes={partida.gotes} prefix="Saldo · "/></div>
-    <div className="jocs__descans">
-      <p><Icona nom="energia" mida={19}/><strong>{Math.floor(partida.energia)} d’energia</strong>{partida.cura.dormint && ' · Dormint'}</p>
-      {(partida.cura.dormint || partida.energia < 10) && <Boto tipus="clar" onClick={() => navega('habitacio')}>Anar a l’habitació</Boto>}
-    </div>
+    <Capcalera titol="Jocs" enrere={enrere} navegacio={navegacio} ajuda="Cada intent dels minijocs costa 10 d’energia. El camí del coneixement no en consumeix i està disponible mentre en Sangui dorm. Les recompenses apareixen en acabar cada activitat."/>
+    {(partida.cura.dormint || partida.energia < 10) && <div className="jocs__descans">
+      <p>{partida.cura.dormint ? 'En Sangui dorm. Pots fer un quiz.' : 'Poca energia. Descansa o fes un quiz.'}</p>
+      <Boto tipus="clar" onClick={() => navega('habitacio')}>{partida.cura.dormint ? 'Despertar-lo' : 'Anar a descansar'}</Boto>
+    </div>}
     <div className="llista-jocs">
-      {JOCS.map(joc => <article className={'targeta-joc tonalitat-' + joc.color} key={joc.id}>
-        <div className="targeta-joc__text">
-          <h2><Icona nom={joc.icona} mida={26}/>{joc.nom}</h2>
-          <p>{joc.descripcio}</p>
-          <small className="cost-joc">{COST_JOC[joc.id] ? COST_JOC[joc.id] + ' d’energia per partida' : 'Sense cost d’energia'}</small>
-        </div>
-        <div className="targeta-joc__accio">
-          <span>{joc.premi}</span>
-          <Boto onClick={() => navega(joc.id)} aria-label={'Jugar a ' + joc.nom}>{joc.id === 'apren' ? 'Aprèn' : 'Jugar'}</Boto>
-        </div>
-      </article>)}
+      {[...JOCS].sort((a, b) => Number(a.id === 'apren') - Number(b.id === 'apren')).map(joc => <button type="button" className={'targeta-joc targeta-joc--' + joc.id} key={joc.id}
+        onClick={() => navega(joc.id)} aria-label={'Jugar a ' + joc.nom}>
+        {joc.id === 'cursa' ? <CotxeJoc/> : joc.id === 'puzle' ? <ParellesJoc/> : joc.id === 'skyjump' || joc.id === 'waterhop' ? <SaltJoc aigua={joc.id === 'waterhop'}/> : <LlibreJoc/>}
+        <h2>{joc.id === 'cursa' ? 'Sobre rodes' : joc.nom}</h2>
+        {COST_JOC[joc.id] ? <small className="cost-joc"><Icona nom="energia" mida={17}/>{COST_JOC[joc.id]}<span className="sr-only"> d’energia per partida</span></small>
+          : <span className="punts-apren" aria-hidden="true"><i/><i/><i/></span>}
+      </button>)}
     </div>
   </>
 }
@@ -108,16 +103,14 @@ export function Puzle({ partida, iniciaJoc, descansa, premia, enrere }) {
   return <>
     <Capcalera titol="Plasma Puzzle" enrere={enrere}/>
     {!partidaId ? <section className="puzle-inici">
-      <Icona nom="jocs" mida={62}/>
-      <span className="sobretitol">Memòria i concentració</span>
+      <ParellesJoc/>
       <h2>Troba les sis parelles</h2>
-      <p>Gira les cartes de dues en dues. Quan les trobis totes, podràs recollir {PREMIS_JOC.puzle} gotes.</p>
+      <p>Gira les cartes de dues en dues. Premi: {PREMIS_JOC.puzle} gotes.</p>
       <AvisJoc partida={partida} joc="puzle" descansa={descansa}/>
       <Boto disabled={!potJugar(partida, 'puzle')} onClick={reinicia}>Comença el puzle</Boto>
     </section> : complet ? <FinalJoc joc="puzle" guanyat partida={partida} partidaId={partidaId} descansa={descansa}
       text={'Has trobat les sis parelles en ' + moviments + ' moviments.'} premia={premia} repeteix={reinicia} enrere={enrere}/> :
       <section className="joc-puzle">
-        <p className="sobretitol">Gira dues cartes iguals</p>
         <h2>Troba les sis parelles</h2>
         <div className="progres-joc" aria-live="polite"><strong>{trobades.length / 2}/6 parelles</strong><span>{moviments} moviments</span></div>
         <div className="tauler" aria-label="Cartes del Plasma Puzzle">
@@ -133,7 +126,7 @@ export function Puzle({ partida, iniciaJoc, descansa, premia, enrere }) {
           })}
         </div>
         <Boto tipus="clar" disabled={!potJugar(partida, 'puzle')} onClick={reinicia}>Nova partida · {COST_JOC.puzle} d’energia</Boto>
-        <p className="ajuda">Aquesta partida ja està pagada. Pots acabar-la encara que no et quedi energia.</p>
+        {!potJugar(partida, 'puzle') && <p className="ajuda">Pots acabar aquest intent sense gastar més energia.</p>}
       </section>}
   </>
 }

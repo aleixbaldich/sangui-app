@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sangui · Proposta de UI</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f5f0e6;color:#553c35;font:16px/1.6 'Segoe UI',sans-serif}main{max-width:1440px;margin:auto;padding:45px 30px}header{max-width:880px;margin-bottom:35px}h1{font-size:38px;line-height:1.15;margin:10px 0 18px}h2{font-size:26px;line-height:1.25;margin:45px 0 10px}h3{margin-bottom:5px}p{margin:0 0 14px}a{color:#a24e4a}nav{display:flex;flex-wrap:wrap;gap:12px 24px;margin:25px 0 40px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;color:#9c675c}.board{display:block;width:100%;height:auto;margin:22px auto 30px;border:1px solid #d8c7b0}.comparison{max-width:940px}.notes{display:grid;grid-template-columns:1fr 1fr;gap:35px;margin:30px 0 50px}.screens{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}.screens a{text-decoration:none;color:inherit}.screens img{display:block;width:100%;height:auto;border:1px solid #d8c7b0}.screens b{display:block;margin-top:10px}.caption{font-size:13px;color:#8d7766}li{margin-bottom:9px}table{border-collapse:collapse;width:100%;margin:18px 0}th,td{text-align:left;vertical-align:top;border-bottom:1px solid #d8c7b0;padding:12px 18px 12px 0}footer{margin-top:50px;padding-top:20px;border-top:1px solid #d8c7b0;font-size:13px;color:#8d7766}@media(max-width:700px){main{padding:25px 16px}h1{font-size:30px}.notes{grid-template-columns:1fr;gap:5px}.screens{grid-template-columns:repeat(2,1fr);gap:18px}}@media(max-width:430px){.screens{grid-template-columns:1fr}.screens img{max-width:390px;margin:auto}}
+  </style>
+</head>
+<body>
+<main>
+  <header><span class="eyebrow">SANGUI / ESTUDI DE LA INTERFÍCIE</span><h1>El personatge torna al centre.</h1><p>Proposta visual basada en la UI actual i en les 18 captures de Pou. La sang virtual i les regles del joc es mantenen. La mascota i les icones són les originals de Sangui.</p><p class="caption">Aquest document es pot obrir directament. Les captures mostren dades d’exemple; la partida real no s’ha modificat.</p></header>
+  <nav><a href="#comparativa">Abans i proposta</a><a href="#principal">Casa, armari i botiga</a><a href="#activitats">Jocs, aprèn i reptes</a><a href="#comunitat">Social, donació i quiz</a><a href="#pantalles">Captures individuals</a><a href="./ANALISI.md">Anàlisi completa</a></nav>
+  <section id="comparativa"><h2>Què canviaria de la UI actual</h2><div class="notes"><div><h3>El que la fa semblar una plantilla</h3><p>Moltes funcions comparteixen el mateix patró: caixa arrodonida, títol, explicació, recompensa i botó. Els degradats, les franges i les targetes tenen tant protagonisme com la mascota.</p></div><div><h3>El que prendria de Pou</h3><p>Un escenari continu, objectes tocables, estat sempre al mateix lloc i un color per espai. Les instruccions s’obren quan calen i els noms es queden en una o dues paraules.</p></div></div><a href="./captures/00-abans-proposta.jpg"><img class="board comparison" src="./captures/00-abans-proposta.jpg" alt="Comparació entre la casa actual i la nova proposta de Sangui"></a></section>
+  <section id="principal"><h2>Casa, armari i botiga</h2><p>Les accions deixen de viure dins de targetes. Es toca l’ampolla, es proven les peces sobre la mascota i es compra directament des del prestatge.</p><a href="./captures/01-casa-armari-botiga.jpg"><img class="board" src="./captures/01-casa-armari-botiga.jpg" alt="Prototips de Casa, Armari i Botiga"></a></section>
+  <section id="activitats"><h2>Jocs, aprèn i reptes</h2><p>Il·lustracions per triar l’activitat, una unitat del camí per vista i sis insígnies que obren el detall del repte. Els textos no es repeteixen al menú.</p><a href="./captures/02-jocs-apren-reptes.jpg"><img class="board" src="./captures/02-jocs-apren-reptes.jpg" alt="Prototips de Jocs, Aprèn i Reptes"></a></section>
+  <section id="comunitat"><h2>Social, donació i quiz</h2><p>El podi mostra els personatges. La donació manté l’avís de demostració. El quiz conserva el text educatiu i l’enllaç a la font oficial.</p><a href="./captures/03-comunitat.jpg"><img class="board" src="./captures/03-comunitat.jpg" alt="Prototips de Passarel·la, Donació i qüestionari amb feedback"></a></section>
+  <section><h2>Decisions que proposo mantenir</h2><ul><li>La silueta i els SVG actuals d’en Sangui.</li><li>La sang virtual com a única moneda i l’XP per al nivell.</li><li>Cinc entrades visibles al menú inferior; «Reptes» com a etiqueta curta d’Objectius.</li><li>Textos breus a la navegació i explicacions completes quan tenen una funció educativa o informativa.</li><li>Els requisits, els preus i els premis del joc actual quan aquesta UI s’integri.</li></ul><p>Implementaria primer Casa, Armari i Botiga. La resta pot adoptar els mateixos controls progressivament, conservant el reductor i la partida.</p></section>
+  <section id="pantalles"><h2>Captures individuals</h2><p class="caption">Toca una imatge per veure-la a mida completa.</p><div class="screens">
+    <a href="./captures/pantalla-casa.jpg"><img src="./captures/pantalla-casa.jpg" alt="Casa"><b>Casa</b></a>
+    <a href="./captures/pantalla-armari.jpg"><img src="./captures/pantalla-armari.jpg" alt="Armari"><b>Armari</b></a>
+    <a href="./captures/pantalla-botiga.jpg"><img src="./captures/pantalla-botiga.jpg" alt="Botiga"><b>Botiga</b></a>
+    <a href="./captures/pantalla-jocs.jpg"><img src="./captures/pantalla-jocs.jpg" alt="Jocs"><b>Jocs</b></a>
+    <a href="./captures/pantalla-apren.jpg"><img src="./captures/pantalla-apren.jpg" alt="Aprèn"><b>Aprèn</b></a>
+    <a href="./captures/pantalla-reptes.jpg"><img src="./captures/pantalla-reptes.jpg" alt="Reptes"><b>Reptes</b></a>
+    <a href="./captures/pantalla-social.jpg"><img src="./captures/pantalla-social.jpg" alt="Passarel·la"><b>Passarel·la</b></a>
+    <a href="./captures/pantalla-donacio.jpg"><img src="./captures/pantalla-donacio.jpg" alt="Donació"><b>Donació</b></a>
+    <a href="./captures/pantalla-quiz.jpg"><img src="./captures/pantalla-quiz.jpg" alt="Quiz amb correcció"><b>Quiz amb feedback</b></a>
+  </div></section>
+  <footer>Proposta de disseny, pendent d’aprovació i integració a l’app. El prototip React d’aquesta carpeta permet navegar i provar algunes interaccions de mostra. Les regles completes, els minijocs i la veu continuen a l’aplicació original. Per obrir-lo: npm.cmd run dev i /propostes/ui-pou/index.html.</footer>
+</main>
+</body>
+</html>

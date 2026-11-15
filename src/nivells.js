@@ -1,6 +1,6 @@
 export const LLINDARS_NIVELL = [0, 50, 120, 220, 360, 550, 800, 1100]
 export const XP_LLICO = 30
-export const XP_JOC = { puzle: 10, cursa: 15 }
+export const XP_JOC = { puzle: 10, cursa: 15, skyjump: 15, waterhop: 15 }
 export const XP_OBJECTIU = 60
 export const XP_DONACIO = 100
 const MAX_XP = Number.MAX_SAFE_INTEGER
@@ -24,7 +24,7 @@ export function afegeixExperiencia(partida, quantitat) {
 
 export function recuperaProgres(guardat, partida) {
   const anterior = Object.values(partida.lliçons).filter(llico => llico.superada).length * XP_LLICO
-    + partida.jocs.puzle * XP_JOC.puzle + partida.jocs.cursa * XP_JOC.cursa
+    + Object.entries(XP_JOC).reduce((total, [joc, xp]) => total + (partida.jocs[joc] ?? 0) * xp, 0)
     + partida.objectiusCompletats.length * XP_OBJECTIU + Number(partida.donacio) * XP_DONACIO
   const experiencia = Math.min(MAX_XP, enter(guardat.experiencia) ? guardat.experiencia : anterior)
   const { nivell } = estatNivell(experiencia)

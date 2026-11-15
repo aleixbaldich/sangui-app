@@ -11,21 +11,21 @@ export function Rebost({ partida, compra, dona, jocs, saldo = true }) {
       {PROVISIONS.map(p => {
         const suficient = partida.gotes >= p.preu
         const quantitat = partida.rebost[p.id]
-        return <article className={'provisio tonalitat-' + p.color} key={p.id}>
-          <Icona nom={p.icona} mida={43}/>
+        return <article className="provisio" key={p.id}>
+          <Icona nom={p.icona} mida={86}/>
           <div className="provisio__nom"><h3>{p.nom}</h3>
-            <small><Icona nom={p.nivell === 'aigua' ? 'aigua' : 'menjar'} mida={15}/>+{p.quantitat}%<span>· En tens {quantitat}</span></small>
+            <small><Icona nom={p.nivell === 'aigua' ? 'aigua' : 'menjar'} mida={15}/>+{p.quantitat}%<span aria-label={quantitat + ' unitats al rebost'}>×{quantitat}</span></small>
           </div>
           <div className="provisio__accions">
-            <Boto disabled={!suficient || quantitat >= 99} aria-label={'Comprar ' + p.nom + ' per ' + p.preu + ' gotes'}
-              onClick={() => { compra(p.id); posaMissatge('Compra feta: ' + p.nom + '.') }}><Icona nom="gota" mida={16}/>{p.preu}</Boto>
+            <Boto className="compra-provisio" disabled={!suficient || quantitat >= 99} aria-label={'Comprar ' + p.nom + ' per ' + p.preu + ' gotes' + (!suficient ? '. Saldo insuficient' : quantitat >= 99 ? '. Rebost ple' : '')}
+              onClick={() => { compra(p.id); posaMissatge('Compra feta: ' + p.nom + '.') }}><span className="compra-provisio__mes" aria-hidden="true">+</span><Saldo gotes={p.preu} compacte/></Boto>
             {dona && <Boto tipus="clar" disabled={!quantitat || partida.cura.dormint || partida[p.nivell] >= 99.5}
               aria-label={'Donar ' + p.nom + ' a en Sangui'} onClick={() => { dona(p.id); posaMissatge('Bon profit, Sangui!') }}>Donar</Boto>}
           </div>
         </article>
       })}
     </div>
-    <p className="rebost__missatge" role="status">{missatge}</p>
+    {missatge && <p className="rebost__missatge" role="status">{missatge}</p>}
     {partida.gotes < 3 && <Boto tipus="clar" icona="jocs" onClick={jocs}>Jugar per guanyar gotes</Boto>}
   </div>
 }

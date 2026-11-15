@@ -38,8 +38,8 @@ export function Compartir({ titol = 'Molt bé, ben fet!', missatge, aspecte, tan
     <button type="button" className="boto-icona compartir__tanca" aria-label="Tancar la finestra de compartir" onClick={tanca}>
       <Icona nom="tanca"/>
     </button>
-    <div className="compartir__celebracio"><Mascota aspecte={aspecte}/><span>La cadena creix amb tu</span></div>
-    <p>Comparteix el teu assoliment i anima altres persones a jugar i aprendre.</p>
+    <div className="compartir__celebracio"><Mascota aspecte={aspecte}/></div>
+    <p>Comparteix l’assoliment i convida algú a jugar.</p>
     <div className="compartir__missatge">
       <label htmlFor={id}>El teu missatge</label>
       <textarea ref={text} id={id} readOnly value={dades.textComplet} rows={4}/>

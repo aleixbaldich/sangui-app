@@ -1,17 +1,18 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { Icona } from './Art.jsx'
 import { Cami, Llico } from './Apren.jsx'
 import { LLICONS } from './contingut.js'
 import { CLAU, esOberta, recuperaPartida, redueix } from './estat.js'
 import { Puzle, Vestíbul } from './Jocs.jsx'
 import { SobreRodes } from './SobreRodes.jsx'
+import { JocSalt } from './JocsSalt.jsx'
 import { Ajustos, Armari, Botiga, Comunitat, Donacio, Habitacio, Objectius } from './Pantalles.jsx'
 import { aturaSons, sona } from './so.js'
 import { CelebracioNivell } from './Nivells.jsx'
+import { EstatJoc } from './EstatJoc.jsx'
+import { SALES, useNavegacioLateral } from './navegacio.js'
 import './App.css'
 
-const pestanyes = [['armari', 'Armari'], ['botiga', 'Botiga'], ['jocs', 'Jocs'], ['objectius', 'Objectius'], ['social', 'Social']]
-const vistes = ['habitacio', 'armari', 'botiga', 'jocs', 'social', 'objectius', 'apren', 'cursa', 'puzle', 'donacio', 'ajustos']
+const vistes = ['habitacio', 'armari', 'botiga', 'jocs', 'social', 'objectius', 'apren', 'cursa', 'puzle', 'skyjump', 'waterhop', 'donacio', 'ajustos']
 
 function vistaActual() {
   const id = window.location.hash.slice(1)
@@ -23,7 +24,9 @@ export default function App() {
   const [partida, accio] = useReducer(redueix, undefined, () => recuperaPartida())
   const actual = useRef(partida)
   const [vista, posaVista] = useState(vistaActual)
+  const [entrada, posaEntrada] = useState(0)
   const [pagina, detall] = vista.split('/')
+  const navegacio = useNavegacioLateral(pagina, navega)
   const a = (dest) => () => navega(dest)
   const aCasa = a('habitacio')
   const aJocs = a('jocs')
@@ -67,6 +70,9 @@ export default function App() {
 
   function navega(dest) {
     if (vista === dest) return
+    const origen = SALES.findIndex(sala => sala.id === pagina)
+    const desti = SALES.findIndex(sala => sala.id === dest.split('/')[0])
+    posaEntrada(origen >= 0 && desti >= 0 ? Math.sign(desti - origen) : 0)
     window.location.hash = dest
     posaVista(dest)
   }
@@ -107,20 +113,20 @@ export default function App() {
   }
 
   const llico = LLICONS.find(l => l.id === detall && esOberta(partida.lliçons, l.id))
-  const activa = ['apren', 'llico', 'cursa', 'puzle'].includes(pagina) ? 'jocs' : pagina
-  const immersiva = ['cursa', 'puzle'].includes(pagina) || (pagina === 'llico' && Boolean(llico))
+  const minijoc = ['cursa', 'puzle', 'skyjump', 'waterhop'].includes(pagina)
+  const immersiva = minijoc || (pagina === 'llico' && Boolean(llico))
   let contingut
   switch (pagina) {
     case 'armari':
-      contingut = <Armari key={vista} partida={partida} desa={desaAspecte} enrere={aCasa} inicial={detall}/>
+      contingut = <Armari key={vista} partida={partida} desa={desaAspecte} enrere={aCasa} inicial={detall} navegacio={navegacio.capcalera}/>
       break
     case 'botiga':
-      contingut = <Botiga partida={partida} enrere={aCasa} compra={id => accio({ tipus: 'compra', id })}
+      contingut = <Botiga partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} compra={id => accio({ tipus: 'compra', id })}
         prova={id => navega('armari/' + id)} equipa={peca => desaAspecte({ ...partida.aspecte, [peca.ranura]: peca.id })}
         registraDonacio={a('donacio')} compraCura={id => cuida('compraCura', id)} jocs={aJocs}/>
       break
     case 'jocs':
-      contingut = <Vestíbul partida={partida} enrere={aCasa} navega={navega}/>
+      contingut = <Vestíbul partida={partida} enrere={aCasa} navega={navega} navegacio={navegacio.capcalera}/>
       break
     case 'apren':
     case 'llico':
@@ -136,11 +142,15 @@ export default function App() {
     case 'puzle':
       contingut = <Puzle partida={partida} iniciaJoc={iniciaJoc} descansa={aCasa} premia={premia} enrere={aJocs}/>
       break
+    case 'skyjump':
+    case 'waterhop':
+      contingut = <JocSalt key={pagina} joc={pagina} partida={partida} accio={accio} iniciaJoc={iniciaJoc} descansa={aCasa} enrere={aJocs}/>
+      break
     case 'social':
-      contingut = <Comunitat partida={partida} enrere={aCasa} vota={id => accio({ tipus: 'vot', id })}/>
+      contingut = <Comunitat partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} vota={id => accio({ tipus: 'vot', id })}/>
       break
     case 'objectius':
-      contingut = <Objectius partida={partida} enrere={a('social')} donacio={a('donacio')}
+      contingut = <Objectius partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} donacio={a('donacio')}
         completa={id => accio({ tipus: 'objectiu', id })}/>
       break
     case 'donacio':
@@ -151,17 +161,13 @@ export default function App() {
         reinicia={() => { aturaSons(); accio({ tipus: 'reinicia' }); navega('habitacio') }}/>
       break
     default:
-      contingut = <Habitacio partida={partida} cuida={cuida} canviaSons={canviaSons} navega={navega}/>
+      contingut = <Habitacio partida={partida} cuida={cuida} navega={navega} navegacio={navegacio.capcalera}/>
   }
 
   return <div className={'app app--' + pagina + (immersiva ? ' app--immersiva' : '')}>
-    <main className="pantalla">{contingut}</main>
-    {!immersiva && <nav className="navegacio" aria-label="Navegació principal">
-      {pestanyes.map(([id, text]) => <a key={id} href={'#' + id} className={activa === id ? 'activa' : ''}
-        aria-current={activa === id ? 'page' : undefined} onClick={event => { event.preventDefault(); navega(id) }}>
-        <Icona nom={id} mida={32}/><span>{text}</span>
-      </a>)}
-    </nav>}
+    {!minijoc && <EstatJoc key={pagina} partida={partida} botiga={a('botiga')} ajustos={a('ajustos')} canviaSons={canviaSons}/>}
+    <main key={'pantalla/' + vista} className={'pantalla' + (navegacio.capcalera ? ' pantalla--lateral' : '') + (entrada ? ' pantalla--entra-' + (entrada > 0 ? 'dreta' : 'esquerra') : '')}
+      {...navegacio.gestos}>{contingut}</main>
     <CelebracioNivell partida={partida} accepta={() => accio({ tipus: 'nivellVist' })}/>
   </div>
 }

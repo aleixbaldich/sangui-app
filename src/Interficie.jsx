@@ -3,6 +3,7 @@ import { Icona, Mascota } from './Art.jsx'
 import { format } from './contingut.js'
 import { Compartir } from './Compartir.jsx'
 import { COST_JOC, potJugar } from './cura.js'
+import { Dialeg } from './Dialeg.jsx'
 
 export function Boto({ children, tipus = 'or', className = '', icona, type = 'button', ...props }) {
   return <button type={type} className={'boto boto--' + tipus + ' ' + className} {...props}>
@@ -11,17 +12,25 @@ export function Boto({ children, tipus = 'or', className = '', icona, type = 'bu
   </button>
 }
 
-export function Capcalera({ titol, enrere, dreta, classe = '' }) {
-  return <header className={'capcalera ' + classe}>
-    {enrere && <button type="button" className="boto-icona capcalera__enrere" aria-label="Tornar enrere" onClick={enrere}><Icona nom="enrere" mida={26}/></button>}
-    <h1>{titol}</h1>
-    {dreta}
+export function Capcalera({ titol, enrere, nomEnrere = 'Tornar enrere', dreta, classe = '', ajuda, navegacio }) {
+  const [oberta, mostraAjuda] = useState(false)
+  return <><header className={'capcalera ' + classe}>
+    {navegacio ? navegacio.anterior && <button type="button" className="boto-icona capcalera__enrere"
+      aria-label={'Pantalla anterior: ' + navegacio.anterior.nom} onClick={() => navegacio.ves(navegacio.anterior.id)}><Icona nom="enrere" mida={26}/></button>
+      : enrere && <button type="button" className="boto-icona capcalera__enrere" aria-label={nomEnrere} onClick={enrere}><Icona nom="enrere" mida={26}/></button>}
+    <div className="capcalera__centre"><h1>{titol}</h1>
+      {ajuda && <button type="button" className="boto-icona capcalera__ajuda" aria-label={'Ajuda: ' + titol} onClick={() => mostraAjuda(true)}><span aria-hidden="true">?</span></button>}
+    </div>
+    {navegacio ? navegacio.seguent && <button type="button" className="boto-icona capcalera__dreta"
+      aria-label={'Pantalla següent: ' + navegacio.seguent.nom} onClick={() => navegacio.ves(navegacio.seguent.id)}><Icona nom="enrere" mida={26}/></button> : dreta}
   </header>
+    {oberta && <Dialeg titol={titol} tanca={() => mostraAjuda(false)}><div className="text-ajuda">{ajuda}</div><Boto onClick={() => mostraAjuda(false)}>D’acord</Boto></Dialeg>}
+  </>
 }
 
-export function Saldo({ gotes, prefix = '' }) {
+export function Saldo({ gotes, prefix = '', compacte = false }) {
   return <span className="saldo" aria-label={prefix + format.format(gotes) + ' gotes de sang virtuals'}>
-    <Icona nom="gota" mida={23}/>{prefix}{format.format(gotes)} gotes
+    <Icona nom="gota" mida={compacte ? 18 : 23}/>{prefix}{format.format(gotes)}{!compacte && ' gotes'}
   </span>
 }
 

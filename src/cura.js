@@ -1,6 +1,6 @@
 export const ENERGIA_PER_MINUT = 5
 export const DURADA_CONSUM = 2200
-export const COST_JOC = { cursa: 10, puzle: 10 }
+export const COST_JOC = { cursa: 10, puzle: 10, skyjump: 10, waterhop: 10 }
 export const PROVISIONS = [
   { id: 'aigua', nom: 'Aigua', preu: 3, nivell: 'aigua', quantitat: 50, icona: 'ampolla', color: 'blau' },
   { id: 'poma', nom: 'Poma', preu: 5, nivell: 'menjar', quantitat: 40, icona: 'menjar', color: 'verd' },

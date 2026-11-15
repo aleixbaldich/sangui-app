@@ -9,10 +9,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px;
   align-items: center;
-  padding: 12px;
-  border: 1px solid #9db68c;
-  border-radius: 14px;
-  background: #edf4d8;
+  padding: 4px 0 12px;
 }
 .garatge__presentacio h2 { font-size: 1.38rem; margin: 2px 0; }
 .garatge__presentacio p { font-size: .84rem; }
@@ -30,12 +27,12 @@
   text-align: left;
   line-height: 1.2;
   color: var(--tinta);
-  background: #fff1df;
-  border: 1.5px solid #ba7974;
-  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid #b7bd91;
 }
-.terreny[aria-pressed=true] { background: #dff0cd; border-color: #70a676; box-shadow: 0 0 0 1px #70a676 inset; }
-.terreny:disabled { background: #f2d8cf; color: #705359; }
+.terreny[aria-pressed=true] { border-color: #788d51; }
+.terreny:disabled { opacity: .55; }
 .terreny strong, .millora strong { display: block; font-size: .89rem; }
 .terreny small, .millora small { display: block; font-size: .71rem; line-height: 1.22; }
 .terreny__mostra {
@@ -52,13 +49,12 @@
   grid-template-columns: 25px 1fr auto;
   align-items: center;
   gap: 7px;
-  padding: 6px 8px;
+  padding: 12px 0;
   color: var(--tinta);
-  background: #ffebd9;
-  border: 1px solid #b87d74;
-  border-radius: 10px;
+  background: transparent;
+  border-bottom: 1px solid #a9b187;
 }
-.millora .boto { padding: 3px 9px; min-height: 30px; font-size: .83rem; }
+.millora .boto { padding: 6px 9px; min-height: 44px; font-size: .83rem; }
 .millora > svg, .terreny > svg { color: #754643; }
 .rodes-hud { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 5px; }
 .rodes-hud > span {
@@ -69,19 +65,15 @@
   min-height: 35px;
   font-size: .82rem;
   font-weight: 900;
-  color: #713b41;
-  background: #fff0db;
-  border: 1px solid #bf7d75;
-  border-radius: 9px;
+  color: var(--tinta);
 }
-.rodes-hud > span.rodes-hud__urgent { color: #8a1c30; background: #ffb9b2; }
+.rodes-hud > span.rodes-hud__urgent { color: #8a1c30; }
 .rodes-escena {
   touch-action: none;
   user-select: none;
   overflow: hidden;
-  border: 2px solid #a6716d;
-  border-radius: 14px;
-  box-shadow: 0 3px #a96b6354;
+  border: 2px solid #9a805e;
+  border-radius: 6px;
 }
 .rodes-paisatge { width: 100%; height: auto; pointer-events: none; }
 .pedals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

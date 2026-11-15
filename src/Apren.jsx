@@ -1,54 +1,60 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { XP_LLICO } from './nivells.js'
 import { Icona, Mascota } from './Art.jsx'
 import { LLICONS, UNITATS } from './contingut.js'
 import { esOberta, notaMinima, PREMI_LLICO } from './estat.js'
-import { Boto, Capcalera, Resultat, Saldo } from './Interficie.jsx'
-
-const desplacaments = [0, -1, 1]
+import { Boto, Capcalera, Resultat } from './Interficie.jsx'
 
 export function Cami({ partida, obrir, enrere }) {
   const fetes = LLICONS.filter(llico => partida.lliçons[llico.id]?.superada).length
   const seguent = LLICONS.find(llico => !partida.lliçons[llico.id]?.superada)
+  const proxima = useRef(null)
+
+  useEffect(() => {
+    if (!seguent || LLICONS.indexOf(seguent) < 3) return
+    const frame = requestAnimationFrame(() => proxima.current?.scrollIntoView({ block: 'center' }))
+    return () => cancelAnimationFrame(frame)
+  }, [seguent])
 
   return <>
-    <Capcalera titol="Camí del coneixement" enrere={enrere} classe="capcalera--apren"/>
+    <Capcalera titol="Aprèn" enrere={enrere} classe="capcalera--apren" ajuda="Segueix el camí cap avall. Supera cada lliçó amb dos encerts de tres per obrir la següent. El primer aprovat dona 10 gotes i 30 XP. Pots repetir les lliçons superades per practicar."/>
     <div className="cami">
-      <div className="cami__balanc">
-        <span><Icona nom="trofeu" mida={21}/><strong>{fetes}/{LLICONS.length}</strong> lliçons</span>
-        <Saldo gotes={partida.gotes}/>
-      </div>
-      <div className="cami__introduccio">
-        <div><span className="sobretitol">Aprèn amb en Sangui</span><p>Supera cada lliçó amb dos encerts de tres i desbloqueja la següent.</p></div>
-        <Mascota aspecte={partida.aspecte}/>
-      </div>
-      {UNITATS.map((unitat, index) => {
-        const lliçons = LLICONS.filter(llico => llico.unitat === index)
-        return <section key={unitat.nom} className="unitat" aria-label={unitat.nom}>
+      <p className="cami__balanc"><Icona nom="trofeu" mida={18}/>{fetes}/{LLICONS.length} lliçons</p>
+      {UNITATS.map((unitat, indexUnitat) => {
+        const lliçons = LLICONS.filter(llico => llico.unitat === indexUnitat)
+        const bloquejada = !esOberta(partida.lliçons, lliçons[0].id)
+        return <section key={unitat.nom} className={'unitat' + (bloquejada ? ' unitat--bloquejada' : '')} aria-label={unitat.nom}>
           <div className="unitat__titol">
-            <div><span>Unitat {index + 1}</span><h2>{unitat.nom}</h2><p>{unitat.resum}</p></div>
-            <Icona nom={unitat.icona} mida={35}/>
+            <span>Unitat {indexUnitat + 1}{bloquejada && <Icona nom="pany" mida={13}/>}</span><h2>{unitat.nom}</h2>
           </div>
+          <div className="cami__paisatge">
+          <svg className="cami__sender" viewBox="0 0 390 500" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M105 55C60 130 265 125 273 215S90 305 109 390" fill="none" stroke="#b3c792" strokeWidth="53" strokeLinecap="round"/>
+            <path d="M105 55C60 130 265 125 273 215S90 305 109 390" fill="none" stroke="#f5e8b9" strokeWidth="39" strokeLinecap="round"/>
+            <path d="M105 55C60 130 265 125 273 215S90 305 109 390" fill="none" stroke="#d1ba83" strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round"/>
+          </svg>
+          <Icona nom="bosc" mida={81} className="cami__arbre cami__arbre--dreta"/>
+          <Icona nom="bosc" mida={66} className="cami__arbre cami__arbre--esquerra"/>
           <ol className="nodes">
             {lliçons.map((llico, posicio) => {
               const superada = partida.lliçons[llico.id]?.superada
               const oberta = esOberta(partida.lliçons, llico.id)
               const actual = llico.id === seguent?.id
               const estat = superada ? 'fet' : actual ? 'actual' : 'tancat'
-              return <li key={llico.id} className={'node node--' + estat} style={{ '--desplacament': desplacaments[posicio % desplacaments.length] }}>
-                {actual && <span className="node__crida">Comença aquí</span>}
+              return <li key={llico.id} ref={actual ? proxima : undefined} className={'node node--' + estat + ' node--posicio-' + posicio}>
+                {actual && <div className="node__mascota"><Mascota aspecte={partida.aspecte}/></div>}
                 <button type="button" className="node__boto" disabled={!oberta} onClick={() => obrir(llico.id)}
-                  aria-label={llico.nom + (superada ? ', superada. Torna a jugar' : oberta ? ', disponible' : ', bloquejada')}>
+                  aria-current={actual ? 'step' : undefined} aria-label={llico.nom + (superada ? ', superada. Torna a jugar' : oberta ? ', disponible' : ', bloquejada')}>
                   <Icona nom={superada ? 'fet' : oberta ? llico.icona : 'pany'} mida={28}/>
                 </button>
                 <span className="node__nom">{llico.nom}</span>
-                <span className="node__estat">{superada ? 'Superada' : oberta ? '+' + PREMI_LLICO + ' gotes' : 'Bloquejada'}</span>
+                {actual && <span className="node__estat"><Icona nom="gota" mida={14}/>+{PREMI_LLICO}</span>}
               </li>
             })}
           </ol>
+          </div>
         </section>
       })}
-      {fetes === LLICONS.length && <div className="nota">Has completat tot el camí! Pots repetir qualsevol lliçó.</div>}
     </div>
   </>
 }
@@ -108,8 +114,8 @@ export function Llico({ llico, registre, aspecte, desaResultat, obrir, enrere })
         <progress aria-label="Progrés de la lliçó" value={index + Number(corregida)} max={total}/>
         <strong>{index + 1}/{total}</strong>
       </div>
+      <div className="llico__illustracio" aria-hidden="true"><Icona nom={llico.icona} mida={60}/><Mascota aspecte={aspecte}/></div>
       <div className="llico__pregunta">
-        <span className="sobretitol">Tria la resposta correcta</span>
         <h2>{pregunta.text}</h2>
       </div>
       <div className="respostes">
@@ -118,13 +124,13 @@ export function Llico({ llico, registre, aspecte, desaResultat, obrir, enrere })
             : corregida && n === tria ? ' fallada' : n === tria ? ' triada' : ''
           return <button type="button" key={opcio} className={'resposta' + estat} disabled={corregida}
             aria-pressed={n === tria} onClick={() => posaTria(n)}>
-            <span>{n + 1}</span>{opcio}
-            {corregida && n === pregunta.correcta && <Icona nom="fet" mida={22}/>}
+            <span className="resposta__marca" aria-hidden="true">{corregida && n === pregunta.correcta ? <Icona nom="fet" mida={20}/> : n === tria ? <i/> : null}</span>{opcio}
           </button>
         })}
       </div>
       {corregida && <aside className={'explicacio ' + (encert ? 'explicacio--be' : '')} role="status">
-        <strong>{encert ? 'Ben encertat!' : 'Ara ja ho saps!'}</strong>
+        <strong>{encert ? 'Correcte!' : 'La resposta correcta és:'}</strong>
+        {!encert && <p className="explicacio__resposta">{pregunta.opcions[pregunta.correcta]}</p>}
         <p>{pregunta.explicacio}</p>
         <a href={pregunta.font} target="_blank" rel="noreferrer">Font · Banc de Sang i Teixits</a>
       </aside>}

@@ -2,7 +2,7 @@ export const BANC = 'https://www.bancsang.net/ca/'
 export const format = new Intl.NumberFormat('ca')
 export const PREMI_DONACIO = 1500
 export const PREMI_LLICO = 10
-export const PREMIS_JOC = { cursa: 10, puzle: 15 }
+export const PREMIS_JOC = { cursa: 10, puzle: 15, skyjump: 20, waterhop: 20 }
 export const VALOR_GOTA_CIRCUIT = 1
 export const GOTES_INICIALS = 60
 export const INSIGNIA_DONANT = 'insignia'
@@ -322,4 +322,6 @@ export const JOCS = [
   { id: 'apren', nom: 'Camí del coneixement', descripcio: 'Avança lliçó a lliçó i posa a prova el que saps.', premi: '+' + PREMI_LLICO + ' per lliçó nova', icona: 'sang', color: 'rosa' },
   { id: 'cursa', nom: 'Sangui sobre rodes', descripcio: 'Condueix entre turons i recull gotes i rellotges.', premi: '+' + PREMIS_JOC.cursa + ' a la meta i les gotes recollides', icona: 'roda', color: 'verd' },
   { id: 'puzle', nom: 'Plasma Puzzle', descripcio: 'Gira les cartes i troba les parelles.', premi: '+' + PREMIS_JOC.puzle + ' gotes', icona: 'aigua', color: 'blau' },
+  { id: 'skyjump', nom: 'Sky Jump', descripcio: 'Puja de núvol en núvol fins als 1.200 metres.', premi: '+20 gotes', icona: 'estrella', color: 'blau' },
+  { id: 'waterhop', nom: 'Water Hop', descripcio: 'Travessa l’estany saltant entre nenúfars.', premi: '+20 gotes', icona: 'aigua', color: 'verd' },
 ]

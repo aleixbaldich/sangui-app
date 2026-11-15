@@ -1,0 +1,28 @@
+.mascota__ampolla { transform: translate(8px, 4px) rotate(-62deg); animation: beure-ampolla var(--durada-consum, 2200ms) ease-in-out both; }
+.mascota__aliment { transform: translate(0, 4px); animation: menjar-aliment var(--durada-consum, 2200ms) ease-in-out both; }
+.mascota__glops { opacity: 0; animation: glops .6s .45s 2 both; }
+.mascota__molles { opacity: 0; animation: molles .65s .45s 2 both; }
+.mascota--bevent { transform-origin: 50% 90%; animation: assaborir var(--durada-consum, 2200ms) ease-in-out; }
+.mascota--bevent .mascota__ma-dreta, .mascota--menjant .mascota__ma-dreta { animation: agafar var(--durada-consum, 2200ms) ease-in-out; }
+.mascota--menjant .mascota__boca { transform-origin: 110px 138px; animation: mastegar .18s ease-in-out infinite alternate; }
+@keyframes beure-ampolla {
+  0%, 100% { transform: translate(54px, 45px) rotate(0); opacity: 0; }
+  10% { opacity: 1; }
+  25%, 72% { transform: translate(8px, 4px) rotate(-62deg); opacity: 1; }
+  85% { opacity: 1; }
+}
+@keyframes menjar-aliment {
+  0% { transform: translate(47px, 40px) rotate(10deg); opacity: 0; }
+  12% { opacity: 1; }
+  25% { transform: translate(0, 4px) rotate(-10deg); opacity: 1; }
+  40% { transform: translate(3px, 3px) rotate(8deg) scale(.82); }
+  55% { transform: translate(0, 5px) rotate(-8deg) scale(.65); }
+  70% { transform: translate(3px, 4px) rotate(8deg) scale(.4); opacity: 1; }
+  92%, 100% { transform: translate(1px, 5px) scale(0); opacity: 0; }
+}
+@keyframes glops { 0%, 100% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 90% { transform: translateY(7px); opacity: 0; } }
+@keyframes molles { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(32px); } }
+@keyframes assaborir { 25%, 70% { transform: rotate(-3deg); } }
+@keyframes agafar { 25%, 75% { transform: translate(-4px, -5px); } }
+@keyframes mastegar { to { transform: scaleY(.45); } }
+

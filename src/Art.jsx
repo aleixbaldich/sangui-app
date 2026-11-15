@@ -224,15 +224,24 @@ export function Lampada({ encesa, canvia, bloquejada = false }) {
   </button>
 }
 
+const estrellesFons = Array.from({ length: 42 }, (_, i) => ({
+  x: 4 + (i * 37 % 93), y: 4 + (i * 23 % 87), mida: i % 5 === 0 ? 21 : i % 3 === 0 ? 14 : 8,
+}))
+
 export function Escenari({ tipus = 'habitacio', aspecte, cansat, estat, text, children, nino }) {
   return <div className={'escenari escenari--' + tipus + (aspecte.fons ? ' escenari--' + aspecte.fons : '') + (estat === 'dormint' ? ' escenari--dormint' : '')}>
     {decorats[aspecte.fons] && <svg className="escenari__decorat" viewBox="0 0 360 240" preserveAspectRatio="none" aria-hidden="true">{decorats[aspecte.fons]}</svg>}
-    <div className="bombolles" aria-hidden="true"><i/><i/><i/><i/><i/></div>
-    {tipus === 'armari' && <><div className="cortina esquerra"/><div className="cortina dreta"/></>}
+    {aspecte.fons === 'estrelles' && <div className="escenari__estrelles" aria-hidden="true">
+      <svg className="constellacio" viewBox="0 0 360 200" preserveAspectRatio="none"><path d="m28 58 38 32 30-57 48 21m72 72 41-37 50 20 27-57" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="3 4"/></svg>
+      {estrellesFons.map((estrella, i) => <svg key={i} viewBox="0 0 24 24" style={{ left: estrella.x + '%', top: estrella.y + '%', width: estrella.mida, '--retard': -(i % 7) + 's' }}>
+        {i % 3 === 0 ? <path d="m12 1 3.2 7.8L23 12l-7.8 3.2L12 23l-3.2-7.8L1 12l7.8-3.2Z" fill="#fff1b8" stroke="#f8db94"/>
+          : <circle cx="12" cy="12" r={i % 2 ? 3 : 5} fill="#fff8dc"/>}
+      </svg>)}
+    </div>}
     {text && <span className="bombolla-text">{text}</span>}
-    <div className="pedestal"/>
     {nino ?? <Mascota aspecte={aspecte} cansat={cansat} estat={estat}/>}
     {children}
+    {estat === 'dormint' && <div className="escenari__foscor" aria-hidden="true"/>}
   </div>
 }
 
