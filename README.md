@@ -15,7 +15,7 @@ Obre l’adreça local que indiqui Vite. A macOS o Linux, fes servir `npm` en aq
 
 ## Què es pot provar
 
-- La interfície segueix la proposta visual de `propostes/ui-pou`: escenes planes, objectes tocables, peces a l’armari, prestatges a la botiga i insígnies als Reptes.
+- La interfície té escenes planes, objectes tocables, peces a l’armari, prestatges a la botiga i insígnies als Reptes.
 - Les pantalles principals formen una fila: **Armari → Botiga → Casa → Jocs → Reptes → Social**. Canvia de sala amb les fletxes superiors o lliscant horitzontalment sobre l’escena. Als extrems només hi ha la fletxa que permet continuar; la fila no dona la volta. La mascota conserva les carícies i els formularis, diàlegs, quiz i minijocs mantenen els seus gestos. Les pantalles secundàries tenen retorn a la pantalla corresponent.
 - La franja superior mostra el saldo de sang virtual, tres indicadors i l’estrella de nivell. Toca els indicadors per veure els percentatges exactes, controlar els sons o obrir Ajustos. Toca el saldo per anar a la botiga.
 - A **Aprèn** les sis unitats formen un camí vertical continu amb les 18 lliçons. Es desbloquegen en ordre; pots repetir les superades. En tornar-hi, l’app et situa a la següent lliçó pendent quan ja has arribat a la segona unitat. La fletxa de retorn continua visible mentre fas scroll.

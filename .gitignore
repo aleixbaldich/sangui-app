@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Captures, prototips i material de treball local
+/captures_pou/
+/propostes/
