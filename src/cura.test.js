@@ -65,3 +65,17 @@ test('reiniciar elimina compres, quiz, nivells, rècords i preferències i deixa
   assert.equal(reiniciada.nom, '')
   assert.deepEqual(reiniciada.objectiusCompletats, [])
 })
+
+test('l’energia baixa lentament estant despert a 5 per hora i mai baixa de 10', async () => {
+  const { actualitzaCura, estatMascota, potJugar } = await import('./cura.js')
+  const base = partidaNova()
+  base.energia = 20
+  const horaDespres = actualitzaCura(base, base.cura.actualitzat + 60 * 60_000)
+  assert.equal(horaDespres.energia, 15)
+
+  // Després de moltes hores mai baixa de 10
+  const unDiaDespres = actualitzaCura(base, base.cura.actualitzat + 24 * 60 * 60_000)
+  assert.equal(unDiaDespres.energia, 10)
+  assert.equal(estatMascota(unDiaDespres), 'cansat')
+  assert.equal(potJugar(unDiaDespres, 'cursa'), false)
+})

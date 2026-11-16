@@ -646,6 +646,23 @@ body {
   transform-origin:50% 95%;
 }
 
+.mascota--cansat {
+  animation:cansat-balanceig 3.6s ease-in-out infinite;
+  transform-origin:50% 92%;
+}
+
+@keyframes cansat-balanceig {
+  0%, 100% {
+    transform:translateY(2px) rotate(0deg);
+  }
+  35% {
+    transform:translateY(7px) rotate(-2deg);
+  }
+  70% {
+    transform:translateY(4px) rotate(1.5deg);
+  }
+}
+
 .mascota__zzz {
   animation:sospirar 3s ease-in-out infinite;
 }
@@ -1175,6 +1192,48 @@ button.peca {
 
 .dialeg-rebost .provisio h3 {
   font-size:1.15rem;
+}
+
+.dialeg-seleccio .seleccio-provisions {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:100%;
+  margin-bottom:12px;
+}
+
+.seleccio-provisio {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border:2px solid var(--fons-3, #e8d5c4);
+  border-radius:16px;
+  background:var(--fons-2, #faf3ec);
+  padding:12px 16px;
+  cursor:pointer;
+  color:inherit;
+  font-family:inherit;
+  text-align:left;
+  transition:border-color .15s, background .15s;
+}
+
+.seleccio-provisio:hover,
+.seleccio-provisio:focus-visible {
+  border-color:var(--accent, #e06050);
+  background:var(--fons-1, #fff8f2);
+}
+
+.seleccio-provisio strong {
+  flex:1;
+  font-size:1.1rem;
+}
+
+.seleccio-provisio small {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  opacity:.75;
+  font-size:.85rem;
 }
 
 /* Activitats i aprenentatge */

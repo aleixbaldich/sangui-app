@@ -17,6 +17,7 @@ export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = f
   const [rebost, obreRebost] = useState(rebostInicial)
   useImperativeHandle(ref, () => ({ obreRebost: () => obreRebost(true) }), [])
   const [consum, posaConsum] = useState(null)
+  const [seleccio, posaSeleccio] = useState(null)
   const consumint = useRef(false)
   const temporitzador = useRef(null)
   useEffect(() => () => clearTimeout(temporitzador.current), [])
@@ -24,8 +25,9 @@ export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = f
   const { dormint } = partida.cura
   const veu = useVeu(dormint)
   const menjar = PROVISIONS.filter(p => p.nivell === 'menjar').reduce((total, p) => total + partida.rebost[p.id], 0)
+  const begudes = PROVISIONS.filter(p => p.nivell === 'aigua' || p.beguda).reduce((total, p) => total + partida.rebost[p.id], 0)
   const missatges = { actiu: 'Acaricia’m!', content: 'Que bé!', assedegat: 'Tinc set…',
-    cansat: 'Tinc son…', afamat: 'Tinc gana…', avorrit: 'Juguem?', dormint: 'Zzz…' }
+    cansat: 'Tinc molta son… zZz', afamat: 'Tinc gana…', avorrit: 'Juguem?', dormint: 'Zzz…' }
   const textVeu = { esperant: 'Permís de micròfon…', gravant: 'T’escolto…', processant: 'Un moment…', reproduint: 'Ara em toca a mi!' }
 
   function alimenta(id) {
@@ -34,6 +36,7 @@ export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = f
     consumint.current = true
     veu.atura()
     obreRebost(false)
+    posaSeleccio(null)
     cuida('donaCura', id)
     posaConsum({ ...producte, torn: Date.now() })
     temporitzador.current = setTimeout(() => { consumint.current = false; posaConsum(null) }, DURADA_CONSUM)
@@ -41,9 +44,11 @@ export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = f
 
   function dona(nivell) {
     if (consumint.current) return
-    const producte = PROVISIONS.find(p => p.nivell === nivell && partida.rebost[p.id] > 0)
-    if (producte && partida[nivell] < 99.5) alimenta(producte.id)
-    else { veu.atura(); obreRebost(true) }
+    const disponibles = PROVISIONS.filter(p => (p.nivell === nivell || (nivell === 'aigua' && p.beguda)) && partida.rebost[p.id] > 0)
+    if (disponibles.length > 0) {
+      veu.atura()
+      posaSeleccio(nivell)
+    } else { veu.atura(); obreRebost(true) }
   }
 
   return <>
@@ -57,8 +62,8 @@ export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = f
       </button>
       <div className="cures-rapides">
         <button type="button" className="cura-rapida cura-rapida--aigua" disabled={dormint || Boolean(consum)} onClick={() => dona('aigua')}
-          aria-label={partida.rebost.aigua ? 'Donar aigua a en Sangui' : 'Comprar aigua'}>
-          <span className="cura-rapida__objecte"><Icona nom="ampolla" mida={66}/><small>{partida.rebost.aigua ? '×' + partida.rebost.aigua : '+'}</small></span><strong>Aigua</strong>
+          aria-label={begudes ? 'Donar de beure a en Sangui' : 'Comprar begudes'}>
+          <span className="cura-rapida__objecte"><Icona nom="ampolla" mida={66}/><small>{begudes ? '×' + begudes : '+'}</small></span><strong>Aigua</strong>
         </button>
         <button type="button" className="cura-rapida cura-rapida--menjar" disabled={dormint || Boolean(consum)} onClick={() => dona('menjar')}
           aria-label={menjar ? 'Donar menjar a en Sangui' : 'Comprar menjar'}>
@@ -74,7 +79,7 @@ export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = f
       {veu.error && <p className="nota veu-error" role="alert">{veu.error}</p>}
       {(dormint || partida.energia < 25) && <div className="descans-xip" role="status">
         <Icona nom="nit" mida={21}/>
-        <strong>{dormint ? partida.energia >= 100 ? 'Descansat!' : Math.ceil((100 - partida.energia) / ENERGIA_PER_MINUT) + ' min · ' + Math.floor(partida.energia) + '%' : 'Tinc son… Apaga la làmpada'}</strong>
+        <strong>{dormint ? partida.energia >= 100 ? 'Descansat!' : Math.ceil((100 - partida.energia) / ENERGIA_PER_MINUT) + ' min · ' + Math.floor(partida.energia) + '%' : 'Tinc molta son… Apaga la làmpada'}</strong>
         {dormint ? <button type="button" onClick={() => navega('apren')}>Quiz <Icona nom="enrere" mida={15}/></button>
           : <button type="button" onClick={() => obreRebost(true)}><Icona nom="energetica" mida={22}/>Beguda</button>}
       </div>}
@@ -83,6 +88,24 @@ export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = f
       <Rebost partida={partida} compra={id => cuida('compraCura', id)} dona={alimenta}
         jocs={() => { obreRebost(false); navega('jocs') }}/>
       <Boto tipus="clar" onClick={() => obreRebost(false)}>Tornar a en Sangui</Boto>
+    </Dialeg>}
+    {seleccio && <Dialeg titol={seleccio === 'aigua' ? 'Dona-li de beure' : 'Dona-li menjar'} tanca={() => posaSeleccio(null)} className="dialeg-seleccio">
+      <div className="seleccio-provisions">
+        {PROVISIONS.filter(p => (p.nivell === seleccio || (seleccio === 'aigua' && p.beguda)) && partida.rebost[p.id] > 0).map(p =>
+          <button type="button" key={p.id} className="seleccio-provisio"
+            disabled={partida[p.nivell] >= 99.5} onClick={() => alimenta(p.id)}>
+            <Icona nom={p.icona} mida={64}/>
+            <strong>{p.nom}</strong>
+            <small>
+              <Icona nom={p.nivell === 'menjar' ? 'menjar' : p.nivell} mida={14}/>+{p.quantitat}%
+              {p.extra && <>{' '}<Icona nom={p.extra.nivell} mida={14}/>+{p.extra.quantitat}%</>}
+              {' · ×'}{partida.rebost[p.id]}
+            </small>
+          </button>
+        )}
+      </div>
+      <Boto tipus="clar" onClick={() => { posaSeleccio(null); obreRebost(true) }}>Anar al rebost</Boto>
+      <Boto tipus="clar" onClick={() => posaSeleccio(null)}>Cancel·lar</Boto>
     </Dialeg>}
   </>
 }

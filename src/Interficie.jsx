@@ -52,7 +52,7 @@ export function Resultat({ titol, text, premi, experiencia = 0, aspecte, encert 
       <span className="etiqueta">{etiqueta ?? (encert ? 'Repte completat' : 'Segueix practicant')}</span>
       <Mascota aspecte={aspecte} cansat={!encert}/>
       <h2>{titol}</h2>
-      <p>{text}</p>
+      {text && <p>{text}</p>}
       {premi > 0 && <Saldo prefix="+" gotes={premi}/>}
       {experiencia > 0 && <span className="premi-xp"><Icona nom="estrella" mida={17}/>+{experiencia} XP</span>}
     </div>

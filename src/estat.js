@@ -2,8 +2,8 @@ import {
   INSIGNIA_DONANT, LLICONS, GOTES_INICIALS, OBJECTIUS_SOLIDARIS, PECES,
   PODI, PREMI_DONACIO, PREMI_LLICO, PREMIS_JOC,
 } from './contingut.js'
-import { garatgeNou, MAX_GOTES_RODES, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_GOTA } from './rodes.js'
-import { actualitzaCura, COST_JOC, curaNova, potJugar, PROVISIONS, rebostNou, recuperaCura } from './cura.js'
+import { garatgeNou, MAX_GOTES_RODES, milloresVehicle, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_GOTA, VEHICLES } from './rodes.js'
+import { actualitzaCura, COST_JOC, curaNova, ENERGIA_MINIMA_DESPERT, potJugar, PROVISIONS, rebostNou, recuperaCura } from './cura.js'
 import { afegeixExperiencia, estatNivell, nivellPecaObert, recuperaProgres, XP_DONACIO, XP_JOC, XP_LLICO, XP_OBJECTIU } from './nivells.js'
 import { premiSalt } from './salts.js'
 
@@ -113,11 +113,13 @@ export function redueix(estat, accio) {
       const actual = actualitzaCura(estat, accio.ara)
       const producte = PROVISIONS.find(p => p.id === accio.id)
       if (!producte || actual.cura.dormint || (actual.rebost[producte.id] ?? 0) < 1 || actual[producte.nivell] >= 99.5) return actual
-      return {
+      const resultat = {
         ...actual, [producte.nivell]: limita(actual[producte.nivell] + producte.quantitat),
         rebost: { ...actual.rebost, [producte.id]: actual.rebost[producte.id] - 1 },
         cura: { ...actual.cura, ultimaAlegria: actual.cura.actualitzat },
       }
+      if (producte.extra) return { ...resultat, [producte.extra.nivell]: limita(resultat[producte.extra.nivell] + producte.extra.quantitat) }
+      return resultat
     }
     case 'caricia': {
       const actual = actualitzaCura(estat, accio.ara)
@@ -134,7 +136,7 @@ export function redueix(estat, accio) {
       const actual = actualitzaCura(estat, accio.ara)
       if (typeof accio.id !== 'string' || !accio.id || actual.partidesIniciades.includes(accio.id) || !potJugar(actual, accio.joc)) return actual
       return {
-        ...actual, energia: limita(actual.energia - COST_JOC[accio.joc]),
+        ...actual, energia: Math.max(ENERGIA_MINIMA_DESPERT, limita(actual.energia - COST_JOC[accio.joc])),
         cura: { ...actual.cura, ultimaDiversio: actual.cura.actualitzat, ultimaAlegria: actual.cura.actualitzat },
         partidesIniciades: [...actual.partidesIniciades.slice(-39), accio.id],
       }
@@ -191,26 +193,74 @@ export function redueix(estat, accio) {
       }, premi.experiencia)
     }
     case 'resultatRodes': {
-      const { superats } = estat.garatge
+      const { superats, recordsDistancia = {} } = estat.garatge
       if (!accio.id || estat.partidesPremiades.includes(accio.id) || !terrenyObert(superats, accio.terreny)) return estat
       const meta = accio.meta === true
       const recollides = Math.floor(Math.min(enter(accio.gotes), MAX_GOTES_RODES) / VALOR_GOTA) * VALOR_GOTA
+      const bonusTrucs = enter(accio.bonusTrucs, 0)
+      const distancia = Math.floor(enter(accio.distancia, 0))
+      const recordActual = recordsDistancia[accio.terreny] ?? 0
+      const nouRecord = Math.max(recordActual, distancia)
       return afegeixExperiencia({
-        ...estat, gotes: estat.gotes + recollides + (meta ? PREMIS_JOC.cursa : 0),
+        ...estat, gotes: estat.gotes + recollides + (meta ? PREMIS_JOC.cursa : 0) + bonusTrucs,
         cura: meta ? { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() } : estat.cura,
         jocs: { ...estat.jocs, cursa: estat.jocs.cursa + Number(meta) },
-        garatge: meta && !superats.includes(accio.terreny) ? { ...estat.garatge, superats: [...superats, accio.terreny] } : estat.garatge,
+        garatge: {
+          ...estat.garatge,
+          superats: meta && !superats.includes(accio.terreny) ? [...superats, accio.terreny] : superats,
+          recordsDistancia: { ...recordsDistancia, [accio.terreny]: nouRecord },
+        },
         partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
       }, meta ? XP_JOC.cursa : 0)
     }
     case 'milloraRodes': {
-      const { millores } = estat.garatge
-      const nivell = millores[accio.id]
+      const vehicleId = accio.vehicle ?? estat.garatge.vehicle ?? 'classic'
+      const milloresActuals = milloresVehicle(estat.garatge, vehicleId)
+      const nivell = milloresActuals[accio.id] ?? 0
       const preu = PREUS_RODES[nivell]
       if (!preu || preu > estat.gotes) return estat
+
+      const totesMillores = typeof estat.garatge.millores === 'object' && !('motor' in estat.garatge.millores)
+        ? { ...estat.garatge.millores }
+        : {
+          classic: milloresVehicle(estat.garatge, 'classic'),
+          motocross: milloresVehicle(estat.garatge, 'motocross'),
+          monstertruck: milloresVehicle(estat.garatge, 'monstertruck'),
+          esportiu: milloresVehicle(estat.garatge, 'esportiu'),
+        }
+
+      totesMillores[vehicleId] = {
+        ...milloresActuals,
+        [accio.id]: nivell + 1,
+      }
+
       return {
-        ...estat, gotes: estat.gotes - preu,
-        garatge: { ...estat.garatge, millores: { ...millores, [accio.id]: nivell + 1 } },
+        ...estat,
+        gotes: estat.gotes - preu,
+        garatge: {
+          ...estat.garatge,
+          millores: totesMillores,
+        },
+      }
+    }
+    case 'canviaVehicleRodes': {
+      return {
+        ...estat,
+        garatge: { ...estat.garatge, vehicle: accio.id },
+      }
+    }
+    case 'compraVehicleRodes': {
+      const v = VEHICLES.find(item => item.id === accio.id)
+      const desbloquejats = estat.garatge.vehiclesDesbloquejats ?? ['classic']
+      if (!v || desbloquejats.includes(v.id) || estat.gotes < v.preu) return estat
+      return {
+        ...estat,
+        gotes: estat.gotes - v.preu,
+        garatge: {
+          ...estat.garatge,
+          vehicle: v.id,
+          vehiclesDesbloquejats: [...desbloquejats, v.id],
+        },
       }
     }
     case 'vot':

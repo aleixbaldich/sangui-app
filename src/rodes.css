@@ -1,82 +1,690 @@
-.garatge, .rodes-cursa {
-  display: grid;
-  gap: 14px;
-  padding: 15px 18px 22px;
+/* Estil Hill Climb Sangui harmonitzat amb la línia visual càlida i suau del joc */
+
+.hillclimb-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 14px 18px;
+  background: #fff9ed;
+  color: var(--tinta, #43281c);
+  border-radius: 20px;
+  margin: 6px 12px 18px;
+  box-shadow: 0 4px 16px rgba(80, 56, 38, 0.1);
+  border: 2px solid #bba182;
 }
-.rodes-cursa { flex: 1; align-content: start; touch-action: none; }
-.garatge__presentacio {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px;
+
+.hillclimb-topbar {
+  display: flex;
   align-items: center;
-  padding: 4px 0 12px;
+  justify-content: space-between;
+  border-bottom: 2px solid #ebd9c3;
+  padding-bottom: 8px;
 }
-.garatge__presentacio h2 { font-size: 1.38rem; margin: 2px 0; }
-.garatge__presentacio p { font-size: .84rem; }
-.garatge__saldo { display: flex; justify-content: flex-end; }
-.garatge__bloc { display: grid; gap: 8px; }
-.garatge__bloc h2 { font-size: 1.22rem; }
-.garatge__terrenys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.terreny {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: 5px;
-  min-height: 49px;
-  padding: 5px 6px;
-  text-align: left;
+
+.hillclimb-titol {
+  margin: 0;
+  font-family: var(--titol);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #43281c;
   line-height: 1.2;
-  color: var(--tinta);
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid #b7bd91;
 }
-.terreny[aria-pressed=true] { border-color: #788d51; }
-.terreny:disabled { opacity: .55; }
-.terreny strong, .millora strong { display: block; font-size: .89rem; }
-.terreny small, .millora small { display: block; font-size: .71rem; line-height: 1.22; }
-.terreny__mostra {
-  width: 26px;
-  height: 25px;
-  border: 1px solid #a58b78;
-  border-radius: 7px;
-  background: radial-gradient(ellipse at 68% 126%, var(--marge) 0 50%, transparent 51%), var(--cel);
+
+.hillclimb-screen {
+  min-height: 245px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
-.terreny:disabled .terreny__mostra { filter: saturate(.4); }
-.garatge__millores { display: grid; gap: 6px; }
-.millora {
-  display: grid;
-  grid-template-columns: 25px 1fr auto;
+
+/* CAROUSEL CONTROLS */
+.hillclimb-carousel {
+  display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 12px 0;
-  color: var(--tinta);
-  background: transparent;
-  border-bottom: 1px solid #a9b187;
+  gap: 8px;
+  width: 100%;
 }
-.millora .boto { padding: 6px 9px; min-height: 44px; font-size: .83rem; }
-.millora > svg, .terreny > svg { color: #754643; }
-.rodes-hud { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 5px; }
+
+.hillclimb-nav-btn {
+  background: #fdf2db;
+  border: 2px solid #bba182;
+  color: #684c30;
+  font-family: var(--titol);
+  font-size: 1.8rem;
+  line-height: 1;
+  width: 36px;
+  height: 52px;
+  border-radius: 14px;
+  box-shadow: 0 2px #bba182;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s, background 0.15s;
+  flex-shrink: 0;
+}
+
+.hillclimb-nav-btn:hover {
+  background: #f7e4be;
+}
+
+.hillclimb-nav-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 #bba182;
+}
+
+/* STAGE VIEW & CARD (Inspirat en Hill Climb però amb estil càlid de Sangui) */
+.stage-card {
+  flex: 1;
+  background: #ffffff;
+  border: 2.5px solid #8a6a52;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(89, 60, 44, 0.12);
+  position: relative;
+}
+
+.stage-card__header {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 4;
+  background: rgba(255, 252, 245, 0.92);
+  backdrop-filter: blur(4px);
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1.5px solid #c9b49a;
+  box-shadow: 0 2px 4px rgba(67, 40, 28, 0.08);
+}
+
+.stage-card__titol {
+  margin: 0;
+  font-family: var(--titol);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #43281c;
+}
+
+.stage-card__subtitol {
+  font-size: 0.7rem;
+  color: #7b6149;
+  font-weight: 600;
+  display: block;
+}
+
+.stage-card__visual {
+  position: relative;
+  width: 100%;
+  height: 168px;
+  background: #eef5fb;
+  overflow: hidden;
+}
+
+.stage-card__svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stage-badge-gift {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #b5cf89;
+  border: 2px solid #637b48;
+  color: #354e22;
+  box-shadow: 0 2px #637b48;
+  border-radius: 12px;
+  padding: 3px 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--titol);
+  font-size: 0.78rem;
+  font-weight: 700;
+  z-index: 5;
+}
+
+.stage-badge-gift__icon {
+  font-size: 0.85rem;
+}
+
+/* Overlay inferior amb Rècord i Distància objectiu */
+.stage-card__stats-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 249, 240, 0.93);
+  backdrop-filter: blur(4px);
+  border-top: 2px solid #c9b49a;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 6px 12px;
+  z-index: 4;
+}
+
+.stage-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-stat__icon {
+  font-size: 1.25rem;
+}
+
+.stage-stat small {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #8c6f56;
+  text-transform: uppercase;
+}
+
+.stage-stat strong {
+  display: block;
+  font-size: 1.15rem;
+  font-family: var(--titol);
+  font-weight: 700;
+  color: #43281c;
+}
+
+.stage-card__bloquejat {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 247, 237, 0.93);
+  backdrop-filter: blur(3px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #7b5944;
+  z-index: 6;
+}
+
+.stage-card__bloquejat strong {
+  font-family: var(--titol);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #43281c;
+}
+
+.stage-card__bloquejat small {
+  color: #7b5944;
+  font-size: 0.82rem;
+}
+
+.hillclimb-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.hillclimb-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ebdcc9;
+  border: 1.5px solid #baa287;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.15s;
+}
+
+.hillclimb-dot--actiu {
+  background: #d9783f;
+  border-color: #9f4918;
+  transform: scale(1.25);
+  box-shadow: 0 1px 3px rgba(159, 73, 24, 0.35);
+}
+
+/* VEHICLE CARD */
+.vehicle-card {
+  flex: 1;
+  background: #fffcf7;
+  border: 2px solid #baa287;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(89, 60, 44, 0.08);
+}
+
+.vehicle-card__preview {
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.vehicle-card__nom {
+  margin: 0;
+  font-family: var(--titol);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #43281c;
+}
+
+.vehicle-card__desc {
+  font-size: 0.8rem;
+  color: #7b6149;
+  margin: 3px 0 10px;
+}
+
+.vehicle-stats {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.vehicle-stat-row {
+  display: grid;
+  grid-template-columns: 85px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--titol);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #7b6149;
+  text-align: left;
+}
+
+.stat-bars {
+  display: flex;
+  gap: 4px;
+}
+
+.stat-pip {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: #ebdcc9;
+  border: 1px solid #c9b49a;
+}
+
+.stat-pip--on {
+  background: #edcb7e;
+  border-color: #ba964c;
+  box-shadow: 0 1px 2px rgba(186, 150, 76, 0.35);
+}
+
+.vehicle-card__boto {
+  width: 100%;
+}
+
+.vehicle-card__boto .boto {
+  width: 100%;
+}
+
+/* TUNE VIEW */
+.hillclimb-tune-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tune-preview-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f7ecdc;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #cfb89f;
+}
+
+.tune-preview-header strong {
+  display: block;
+  font-family: var(--titol);
+  font-size: 1.05rem;
+  color: #43281c;
+}
+
+.tune-preview-header small {
+  color: #7b6149;
+  font-size: 0.78rem;
+}
+
+.tune-modules {
+  display: grid;
+  gap: 8px;
+}
+
+.tune-module {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  background: #fffcf7;
+  border: 1.5px solid #cfb89f;
+  border-radius: 12px;
+  padding: 8px 12px;
+  box-shadow: 0 2px 6px rgba(89, 60, 44, 0.06);
+}
+
+.tune-module__info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tune-module__nom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--titol);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #43281c;
+}
+
+.tune-pips {
+  display: flex;
+  gap: 4px;
+}
+
+.tune-pip {
+  width: 18px;
+  height: 8px;
+  border-radius: 4px;
+  background: #ebdcc9;
+  border: 1px solid #c9b49a;
+}
+
+.tune-pip--on {
+  background: #edcb7e;
+  border-color: #ba964c;
+  box-shadow: 0 1px 2px rgba(186, 150, 76, 0.35);
+}
+
+.tune-module__btn {
+  min-width: 80px;
+  padding: 6px 10px;
+}
+
+/* BIG START BUTTON (Iconic Sangui bounce button) */
+.hillclimb-start-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #b5cf89;
+  color: #3e532b;
+  border: 2.5px solid #637b48;
+  border-radius: 28px;
+  padding: 12px 20px;
+  font-family: var(--titol);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 4px #637b48;
+  transition: transform 0.1s, filter 0.15s, box-shadow 0.1s;
+}
+
+.hillclimb-start-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.hillclimb-start-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px #637b48;
+}
+
+.hillclimb-start-btn:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.hillclimb-start-btn__cost {
+  background: rgba(62, 83, 43, 0.15);
+  color: #3e532b;
+  padding: 3px 9px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* BOTTOM TABS: STAGE, VEHICLE, TUNE (Càlides i integrades amb l'app) */
+.hillclimb-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #ecdcc6;
+  padding: 5px;
+  border-radius: 16px;
+  border: 2px solid #baa287;
+  box-shadow: inset 0 2px 4px rgba(89, 60, 44, 0.08);
+}
+
+.hillclimb-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 7px 4px 6px;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  color: #8c6f56;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hillclimb-tab:hover {
+  background: rgba(255, 255, 255, 0.45);
+  color: #5c3826;
+}
+
+.hillclimb-tab--active {
+  background: #ffffff;
+  border-color: #a88f76;
+  color: #43281c;
+  box-shadow: 0 3px 6px rgba(89, 60, 44, 0.12);
+}
+
+.hillclimb-tab__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hillclimb-tab__label {
+  font-family: var(--titol);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* RACE SCREEN */
+.rodes-cursa {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 18px;
+  flex: 1;
+  align-content: start;
+  touch-action: none;
+}
+
+.rodes-hud {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: 6px;
+}
+
 .rodes-hud > span {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 35px;
-  font-size: .82rem;
-  font-weight: 900;
-  color: var(--tinta);
+  gap: 6px;
+  min-height: 38px;
+  font-family: var(--titol);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--tinta, #43281c);
+  background: rgba(255, 250, 240, 0.9);
+  border: 1.5px solid #baa287;
+  border-radius: 14px;
+  box-shadow: 0 2px 5px rgba(89, 60, 44, 0.08);
 }
-.rodes-hud > span.rodes-hud__urgent { color: #8a1c30; }
+
+.rodes-hud > span.rodes-hud__urgent {
+  color: #c01b33;
+  animation: urgent-pulse 0.8s ease-in-out infinite;
+}
+
+@keyframes urgent-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.04); }
+}
+
 .rodes-escena {
   touch-action: none;
   user-select: none;
   overflow: hidden;
-  border: 2px solid #9a805e;
-  border-radius: 6px;
+  border: 2.5px solid #8a6a52;
+  border-radius: 16px;
+  position: relative;
+  box-shadow: 0 4px 12px rgba(89, 60, 44, 0.15);
+  background: #ffffff;
 }
-.rodes-paisatge { width: 100%; height: auto; pointer-events: none; }
-.pedals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.pedals .boto { min-height: 51px; padding-inline: 5px; touch-action: none; user-select: none; }
-.pedals .premut { translate: 0 2px; filter: brightness(.94); }
-.rodes-ajuda { text-align: center; font-size: .81rem; color: var(--suau); font-weight: 700; }
+
+.rodes-paisatge {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  display: block;
+}
+
+/* FLIP TOAST / TRICK NOTIFICATION */
+.flip-toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #edcb7e;
+  color: #523722;
+  border: 2px solid #91713d;
+  box-shadow: 0 4px #91713d;
+  font-family: var(--titol);
+  font-weight: 700;
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+  padding: 6px 16px;
+  border-radius: 20px;
+  animation: flip-toast-anim 0.3s ease-out;
+  pointer-events: none;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+@keyframes flip-toast-anim {
+  0% { transform: translate(-50%, -10px) scale(0.8); opacity: 0; }
+  100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+}
+
+/* PEDALS HILL CLIMB (Joguinesques i tàctils amb colors Sangui) */
+.pedals {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.pedal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 68px;
+  border-radius: 18px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.08s, filter 0.1s, box-shadow 0.08s;
+}
+
+.pedal--brake {
+  background: #ef8b80;
+  border: 2.5px solid #aa4337;
+  box-shadow: 0 4px #aa4337;
+  color: #ffffff;
+}
+
+.pedal--gas {
+  background: #8fc769;
+  border: 2.5px solid #4f7e2f;
+  box-shadow: 0 4px #4f7e2f;
+  color: #ffffff;
+}
+
+.pedal__nom {
+  font-family: var(--titol);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.pedal__air-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  opacity: 0.95;
+  letter-spacing: 0.02em;
+}
+
+.pedal--brake.pedal--premut {
+  transform: translateY(3px);
+  box-shadow: 0 1px #aa4337;
+}
+
+.pedal--gas.pedal--premut {
+  transform: translateY(3px);
+  box-shadow: 0 1px #4f7e2f;
+}
+
+.rodes-ajuda {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--suau, #7b6149);
+  font-weight: 700;
+  margin: 2px 0;
+}
+
+.resultat-detalls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #f7ecdc;
+  border: 1.5px solid #cfb89f;
+  color: #43281c;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+}
+
+.bonus-voltes {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #995c00;
+  font-weight: 800;
+}

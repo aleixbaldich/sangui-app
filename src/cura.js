@@ -1,11 +1,13 @@
 export const ENERGIA_PER_MINUT = 5
+export const ENERGIA_DESPERT_PER_HORA = 5
+export const ENERGIA_MINIMA_DESPERT = 10
 export const DURADA_CONSUM = 2200
 export const COST_JOC = { cursa: 10, puzle: 10, skyjump: 10, waterhop: 10 }
 export const PROVISIONS = [
   { id: 'aigua', nom: 'Aigua', preu: 3, nivell: 'aigua', quantitat: 50, icona: 'ampolla', color: 'blau' },
   { id: 'poma', nom: 'Poma', preu: 5, nivell: 'menjar', quantitat: 40, icona: 'menjar', color: 'verd' },
   { id: 'entrepa', nom: 'Entrepà', preu: 8, nivell: 'menjar', quantitat: 70, icona: 'entrepa', color: 'groc' },
-  { id: 'energetica', nom: 'Beguda energètica', preu: 15, nivell: 'energia', quantitat: 50, icona: 'energetica', color: 'lila', beguda: true },
+  { id: 'energetica', nom: 'Beguda energètica', preu: 15, nivell: 'energia', quantitat: 50, icona: 'energetica', color: 'lila', beguda: true, extra: { nivell: 'aigua', quantitat: 20 } },
 ]
 export const rebostNou = () => Object.fromEntries(PROVISIONS.map(p => [p.id, 0]))
 const MINUT = 60_000
@@ -36,19 +38,23 @@ export function actualitzaCura(partida, ara = Date.now()) {
     ...partida,
     aigua: limita(partida.aigua - minuts / 5),
     menjar: limita(partida.menjar - minuts / 10),
-    energia: limita(partida.energia + (partida.cura.dormint ? minuts * ENERGIA_PER_MINUT : 0)),
+    energia: partida.cura.dormint
+      ? limita(partida.energia + minuts * ENERGIA_PER_MINUT)
+      : (partida.energia > ENERGIA_MINIMA_DESPERT
+          ? Math.max(ENERGIA_MINIMA_DESPERT, partida.energia - (minuts * ENERGIA_DESPERT_PER_HORA) / 60)
+          : partida.energia),
     cura: { ...partida.cura, actualitzat: ara },
   }
 }
 
 export function potJugar(partida, joc) {
-  return Boolean(COST_JOC[joc] && !partida.cura.dormint && partida.energia >= COST_JOC[joc])
+  return Boolean(COST_JOC[joc] && !partida.cura.dormint && partida.energia > ENERGIA_MINIMA_DESPERT && partida.energia >= COST_JOC[joc])
 }
 
 export function estatMascota(partida, ara = Date.now()) {
   if (partida.cura.dormint) return 'dormint'
+  if (partida.energia <= 25) return 'cansat'
   if (partida.aigua < 35) return 'assedegat'
-  if (partida.energia < 25) return 'cansat'
   if (partida.menjar < 30) return 'afamat'
   if (partida.cura.ultimaAlegria > 0 && ara - partida.cura.ultimaAlegria < ALEGRIA) return 'content'
   if (ara - partida.cura.ultimaDiversio >= AVORRIMENT) return 'avorrit'

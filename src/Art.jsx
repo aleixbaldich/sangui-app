@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { PECES } from './contingut.js'
 
 const simbols = {
@@ -71,10 +72,12 @@ function Consumir({ producte }) {
 }
 
 export function Mascota({ aspecte = {}, cansat = false, estat, className = '', consum }) {
+  const uid = useId().replace(/:/g, '')
   const anim = estat ?? (cansat ? 'assedegat' : 'actiu')
   const set = anim === 'assedegat'
   const dormint = anim === 'dormint'
-  const migClucs = set || anim === 'cansat' || anim === 'avorrit'
+  const cansatAnim = anim === 'cansat'
+  const migClucs = set || anim === 'avorrit'
   const etiquetes = { actiu: 'somriu', content: 'està content', assedegat: 'té set', cansat: 'té son', afamat: 'té gana', avorrit: 'està avorrit', dormint: 'està dormint' }
   const pell = set ? '#df8c89' : '#ff2630'
   const ombra = set ? '#b75d67' : '#d70c24'
@@ -110,25 +113,49 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '', c
     <path d="M52 119c4-35 45-71 81-89-37 26-70 57-81 89Z" fill="#ff9a9a"/>
     <ellipse cx="90" cy="66" rx="5" ry="11" transform="rotate(43 90 66)" fill="#ffc0bc"/>
     <circle cx="77" cy="80" r="2.7" fill="#ffc0bc"/>
-    <ellipse cx="72" cy="133" rx="7" ry="3.2" fill="#ff8589"/><ellipse cx="148" cy="133" rx="7" ry="3.2" fill="#ff8589"/>
-    <path d={migClucs || dormint ? 'M75 95q7-7 13-5m45 0q6-2 13 5' : 'M75 92q6-5 13-4m45 0q7-1 13 4'} fill="none" stroke={contorn} strokeWidth="4" strokeLinecap="round"/>
-    {[81, 139].map(x => <g key={x} transform={`translate(${x} 113)`}>
-      {dormint ? <path d="M-13-1q13 12 26 0" fill="none" stroke={contorn} strokeWidth="3.5" strokeLinecap="round"/> : <>
-        <ellipse rx="15" ry={migClucs ? 9 : 15.8} fill="#fff7f2" stroke={contorn} strokeWidth="2.7"/>
-        <ellipse cy="1.6" rx={migClucs ? 7 : 10.4} ry={migClucs ? 6.8 : 11.9} fill="#64131f"/>
-        {!migClucs && <path d="M-8 5Q0 10 8 5a9 9 0 0 1-16 0Z" fill="#d43442"/>}
-        <circle cx="-3" cy={migClucs ? 0 : -4} r={migClucs ? 2.4 : 3.9} fill="#fff"/>
-        {!migClucs && <circle cx="5" cy="7" r="1.6" fill="#fff3eb"/>}
-      </>}
-    </g>)}
+    <ellipse cx="72" cy="133" rx="7" ry="3.2" fill={cansatAnim ? '#b85e68' : '#ff8589'} opacity={cansatAnim ? '.65' : '1'}/>
+    <ellipse cx="148" cy="133" rx="7" ry="3.2" fill={cansatAnim ? '#b85e68' : '#ff8589'} opacity={cansatAnim ? '.65' : '1'}/>
+    <path d={migClucs || dormint || cansatAnim ? 'M75 95q7-7 13-5m45 0q6-2 13 5' : 'M75 92q6-5 13-4m45 0q7-1 13 4'} fill="none" stroke={contorn} strokeWidth="4" strokeLinecap="round"/>
+    {[81, 139].map(x => {
+      const clipId = `ull-clip-${uid}-${x}`
+      return <g key={x} transform={`translate(${x} 113)`}>
+        {dormint ? <path d="M-13-1q13 12 26 0" fill="none" stroke={contorn} strokeWidth="3.5" strokeLinecap="round"/> : cansatAnim ? <>
+          <defs>
+            <clipPath id={clipId}>
+              <ellipse rx="15" ry="15.5"/>
+            </clipPath>
+          </defs>
+          <ellipse rx="15" ry="15.5" fill="#fff7f2"/>
+          <g clipPath={`url(#${clipId})`}>
+            <ellipse cy="4" rx="8" ry="7.5" fill="#64131f"/>
+            <circle cx="-2.5" cy="2.5" r="2.2" fill="#fff"/>
+            <path d="M -18 -18 H 18 V -1 Q 0 5 -18 -1 Z" fill={pell} stroke={contorn} strokeWidth="3.2" strokeLinejoin="round"/>
+          </g>
+          <ellipse rx="15" ry="15.5" fill="none" stroke={contorn} strokeWidth="2.7"/>
+          <path d="M-11 -6 Q 0 -2 11 -6" fill="none" stroke={contorn} strokeWidth="2" strokeLinecap="round" opacity=".5"/>
+          <path d="M-9 17 Q 0 20 9 17" fill="none" stroke="#64131f" strokeWidth="1.8" strokeLinecap="round" opacity=".35"/>
+        </> : <>
+          <ellipse rx="15" ry={migClucs ? 9 : 15.8} fill="#fff7f2" stroke={contorn} strokeWidth="2.7"/>
+          <ellipse cy="1.6" rx={migClucs ? 7 : 10.4} ry={migClucs ? 6.8 : 11.9} fill="#64131f"/>
+          {!migClucs && <path d="M-8 5Q0 10 8 5a9 9 0 0 1-16 0Z" fill="#d43442"/>}
+          <circle cx="-3" cy={migClucs ? 0 : -4} r={migClucs ? 2.4 : 3.9} fill="#fff"/>
+          {!migClucs && <circle cx="5" cy="7" r="1.6" fill="#fff3eb"/>}
+        </>}
+      </g>
+    })}
     <g className="mascota__boca">{consum ? <ellipse cx="110" cy="138" rx={bevent ? 5 : 9} ry={bevent ? 5 : 6} fill={contorn}/>
-      : dormint || anim === 'cansat' ? <ellipse cx="110" cy="139" rx={dormint ? 5 : 8} ry={dormint ? 6 : 9} fill={contorn}/>
+      : dormint ? <ellipse cx="110" cy="139" rx={5} ry={6} fill={contorn}/>
+      : cansatAnim ? <g>
+          <ellipse cx="110" cy="140" rx="7" ry="9" fill={contorn}/>
+          <path d="M106 144q4-3 8 0" fill="none" stroke="#ff727a" strokeWidth="2.2" strokeLinecap="round"/>
+        </g>
       : anim === 'avorrit' ? <path d="M102 140h16" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/>
       : set || anim === 'afamat' ? <path d="M101 143q9-9 18 0" fill="none" stroke={contorn} strokeWidth="3.2" strokeLinecap="round"/> : <>
       <path d="M98 130q1-4 6-2 6 2 12 0 5-2 6 2 1 11-12 13-13-2-12-13Z" fill={contorn}/>
       <path d="M104 138q4-5 13-3-2 5-7 5-3 0-6-2Z" fill="#ff727a"/>
     </>}</g>
     {set && <path d="M164 105c0 5 7 9 7 14a6 6 0 0 1-12 0c0-5 4-9 5-14Z" fill="#9ddaf2" stroke="#4a8ca8" strokeWidth="1.8"/>}
+    {cansatAnim && <path d="M168 95c0 4 5 7 5 11a5 5 0 0 1-10 0c0-4 3-7 5-11Z" fill="#a4d4ea" stroke="#487e99" strokeWidth="1.8"/>}
     {dormint && <g className="mascota__zzz" fill="#fff1c4" stroke="#716087" strokeWidth=".6" fontFamily="sans-serif" fontWeight="900" aria-hidden="true">
       <text x="165" y="78" fontSize="17">z</text><text x="184" y="57" fontSize="22">z</text><text x="199" y="30" fontSize="26">Z</text>
     </g>}
