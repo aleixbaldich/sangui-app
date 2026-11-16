@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Escenari, Icona, Lampada, Mascota } from './Art.jsx'
 import {
   BANC, CATEGORIES, format, OBJECTIUS_SOLIDARIS, PECES, PODI,
@@ -13,8 +13,9 @@ import { NinoInteractiu, Rebost } from './Cures.jsx'
 import { useVeu } from './useVeu.js'
 import { nivellPecaObert, XP_DONACIO, XP_OBJECTIU } from './nivells.js'
 
-export function Habitacio({ partida, cuida, navega, navegacio }) {
-  const [rebost, obreRebost] = useState(false)
+export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = false, ref }) {
+  const [rebost, obreRebost] = useState(rebostInicial)
+  useImperativeHandle(ref, () => ({ obreRebost: () => obreRebost(true) }), [])
   const [consum, posaConsum] = useState(null)
   const consumint = useRef(false)
   const temporitzador = useRef(null)
@@ -47,7 +48,7 @@ export function Habitacio({ partida, cuida, navega, navegacio }) {
 
   return <>
     <Capcalera titol="Casa" navegacio={navegacio}/>
-    <Escenari aspecte={partida.aspecte} estat={estat} text={consum ? consum.id === 'aigua' ? 'Glop, glop!' : 'Bon profit!' : textVeu[veu.fase] ?? missatges[estat]}
+    <Escenari aspecte={partida.aspecte} estat={estat} text={consum ? consum.id === 'aigua' || consum.beguda ? 'Glop, glop!' : 'Bon profit!' : textVeu[veu.fase] ?? missatges[estat]}
       nino={<NinoInteractiu aspecte={partida.aspecte} estat={estat} consum={consum} parlant={veu.fase === 'reproduint'} acaricia={() => cuida('caricia')}/>}>
       <Lampada encesa={!dormint} bloquejada={Boolean(consum)} canvia={() => cuida('descans')}/>
       {!partida.aspecte.fons && <div className="finestra" aria-hidden="true"><span/><i/><Icona nom="bosc" mida={60}/></div>}
@@ -74,10 +75,11 @@ export function Habitacio({ partida, cuida, navega, navegacio }) {
       {(dormint || partida.energia < 25) && <div className="descans-xip" role="status">
         <Icona nom="nit" mida={21}/>
         <strong>{dormint ? partida.energia >= 100 ? 'Descansat!' : Math.ceil((100 - partida.energia) / ENERGIA_PER_MINUT) + ' min · ' + Math.floor(partida.energia) + '%' : 'Tinc son… Apaga la làmpada'}</strong>
-        {dormint && <button type="button" onClick={() => navega('apren')}>Quiz <Icona nom="enrere" mida={15}/></button>}
+        {dormint ? <button type="button" onClick={() => navega('apren')}>Quiz <Icona nom="enrere" mida={15}/></button>
+          : <button type="button" onClick={() => obreRebost(true)}><Icona nom="energetica" mida={22}/>Beguda</button>}
       </div>}
     </Escenari>
-    {rebost && <Dialeg titol="Aigua i menjar" tanca={() => obreRebost(false)} className="dialeg-rebost">
+    {rebost && <Dialeg titol="Rebost" tanca={() => obreRebost(false)} className="dialeg-rebost">
       <Rebost partida={partida} compra={id => cuida('compraCura', id)} dona={alimenta}
         jocs={() => { obreRebost(false); navega('jocs') }}/>
       <Boto tipus="clar" onClick={() => obreRebost(false)}>Tornar a en Sangui</Boto>

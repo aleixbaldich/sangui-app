@@ -1,6 +1,7 @@
 import { PECES } from './contingut.js'
 
 const simbols = {
+  energetica: <><rect x="6" y="3" width="12" height="19" rx="3" fill="#ac96cc"/><path d="M7 4h10M8 2h8m-2 4-6 8h4l-1 5 6-8h-4Z" fill="#ffe9a5"/><path d="M8 7v4" stroke="#eaddf7" strokeWidth="2"/></>,
   menjar: <><path d="M12 7c-7-5-13 2-9 10 3 7 6 5 9 4 3 1 6 3 9-4 4-8-2-15-9-10Z" fill="#f47d75"/><path d="M12 8V3m0 2q3-5 7-3-1 5-7 3" fill="#8cc180"/><path d="M6 12v3" stroke="#ffe1bc" strokeWidth="2.5"/></>,
   ampolla: <><path d="M9 2h6v4H9z" fill="#90c4dd"/><path d="M9 6 6 10v10q0 2 2 2h8q2 0 2-2V10l-3-4Z" fill="#bce7f3"/><path d="M7 14h10v5H7Z" fill="#72bee2"/><path d="M10 10v3" stroke="#fff8eb" strokeWidth="2"/></>,
   entrepa: <><path d="M3 10 19 4q3 0 3 3v4L6 17l-4-4Z" fill="#f2c17d"/><path d="m2 13 4 4 16-6v4L6 21l-4-4Z" fill="#f0a45f"/><path d="m3 13 4 2 14-5v3L6 18l-3-2Z" fill="#91c17a"/><path d="m7 8 3 3m3-5 3 3" stroke="#fff1bf" strokeWidth="2"/></>,
@@ -57,12 +58,12 @@ export function Icona({ nom, mida = 24, className }) {
 }
 
 function Consumir({ producte }) {
-  const aigua = producte.id === 'aigua'
+  const aigua = producte.id === 'aigua' || producte.beguda
   return <g className="mascota__consum" transform="translate(110 135)" aria-hidden="true">
     <g className={aigua ? 'mascota__ampolla' : 'mascota__aliment'}>
       <g transform="translate(-16 -5)"><Icona nom={producte.icona} mida={32}/></g>
     </g>
-    {aigua ? <g className="mascota__glops" fill="#9bdcf7"><circle cx="7" cy="9" r="2.7"/><circle cx="12" cy="16" r="2"/></g>
+    {aigua ? <g className="mascota__glops" fill={producte.id === 'energetica' ? '#ead092' : '#9bdcf7'}><circle cx="7" cy="9" r="2.7"/><circle cx="12" cy="16" r="2"/></g>
       : <g className="mascota__molles" fill={producte.id === 'poma' ? '#ffba96' : '#e7b467'}>
         <circle cx="-8" cy="12" r="2.5"/><circle cx="8" cy="17" r="2"/><circle cx="2" cy="25" r="2.5"/>
       </g>}
@@ -80,9 +81,9 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '', c
   const contorn = '#5c101a'
   const roba = PECES.find(p => p.id === aspecte.roba && p.ranura === 'roba') ?? PECES.find(p => p.id === 'dessuadora')
   const { tela, ombra: ombraRoba, llum, vora } = roba.paleta
-  const bevent = consum?.id === 'aigua'
+  const bevent = consum?.id === 'aigua' || consum?.beguda
   return <svg className={'mascota mascota--' + anim + (consum ? bevent ? ' mascota--bevent' : ' mascota--menjant' : '') + ' ' + className}
-    role="img" aria-label={consum ? bevent ? 'En Sangui beu aigua' : 'En Sangui menja ' + consum.nom.toLowerCase() : 'En Sangui ' + etiquetes[anim]} width="220" height="240" viewBox="0 0 220 240">
+    role="img" aria-label={consum ? bevent ? 'En Sangui beu ' + consum.nom.toLowerCase() : 'En Sangui menja ' + consum.nom.toLowerCase() : 'En Sangui ' + etiquetes[anim]} width="220" height="240" viewBox="0 0 220 240">
     <ellipse cx="110" cy="223" rx="61" ry="12" fill="#913e45" opacity=".26"/>
     {aspecte.esquena === 'capa' && <g stroke="#7b293e" strokeWidth="3.5" strokeLinejoin="round">
       <path d="M63 139q47-20 94 0l42 77-32-4-21 12-36-12-36 12-21-12-32 4Z" fill="#d34b64"/>

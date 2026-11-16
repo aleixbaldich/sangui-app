@@ -7,7 +7,6 @@
 .salt-joc { display: grid; align-content: start; gap: 10px; padding: 0 15px 20px; }
 .salt-hud { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-family: var(--titol); }
 .salt-hud > button { font-size: 1.7rem; }
-.salt-hud__urgent { color: #9c3544; }
 .salt-escena { position: relative; overflow: hidden; border: 2px solid #8b9e8a; border-radius: 7px; background: #b8dce9; }
 .app--waterhop .salt-escena { background: #9bd4d2; }
 .salt-escena > svg { width: 100%; height: auto; max-height: calc(100svh - 240px); min-height: 270px; display: block; }

@@ -16,13 +16,14 @@ const vistes = ['habitacio', 'armari', 'botiga', 'jocs', 'social', 'objectius', 
 
 function vistaActual() {
   const id = window.location.hash.slice(1)
-  if (vistes.includes(id) || /^(llico|armari)\/[a-z]+$/.test(id)) return id
+  if (vistes.includes(id) || /^(llico|armari|habitacio)\/[a-z]+$/.test(id)) return id
   return 'habitacio'
 }
 
 export default function App() {
   const [partida, accio] = useReducer(redueix, undefined, () => recuperaPartida())
   const actual = useRef(partida)
+  const casa = useRef(null)
   const [vista, posaVista] = useState(vistaActual)
   const [entrada, posaEntrada] = useState(0)
   const [pagina, detall] = vista.split('/')
@@ -161,11 +162,12 @@ export default function App() {
         reinicia={() => { aturaSons(); accio({ tipus: 'reinicia' }); navega('habitacio') }}/>
       break
     default:
-      contingut = <Habitacio partida={partida} cuida={cuida} navega={navega} navegacio={navegacio.capcalera}/>
+      contingut = <Habitacio ref={casa} partida={partida} cuida={cuida} navega={navega} navegacio={navegacio.capcalera} rebostInicial={detall === 'rebost'}/>
   }
 
   return <div className={'app app--' + pagina + (immersiva ? ' app--immersiva' : '')}>
-    {!minijoc && <EstatJoc key={pagina} partida={partida} botiga={a('botiga')} ajustos={a('ajustos')} canviaSons={canviaSons}/>}
+    {!minijoc && <EstatJoc key={pagina} partida={partida} botiga={a('botiga')} ajustos={a('ajustos')}
+      rebost={() => pagina === 'habitacio' ? casa.current?.obreRebost() : navega('habitacio/rebost')} canviaSons={canviaSons}/>}
     <main key={'pantalla/' + vista} className={'pantalla' + (navegacio.capcalera ? ' pantalla--lateral' : '') + (entrada ? ' pantalla--entra-' + (entrada > 0 ? 'dreta' : 'esquerra') : '')}
       {...navegacio.gestos}>{contingut}</main>
     <CelebracioNivell partida={partida} accepta={() => accio({ tipus: 'nivellVist' })}/>

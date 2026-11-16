@@ -10,17 +10,17 @@ export function Rebost({ partida, compra, dona, jocs, saldo = true }) {
     <div className="rebost__productes">
       {PROVISIONS.map(p => {
         const suficient = partida.gotes >= p.preu
-        const quantitat = partida.rebost[p.id]
+        const quantitat = partida.rebost[p.id] ?? 0
         return <article className="provisio" key={p.id}>
           <Icona nom={p.icona} mida={86}/>
           <div className="provisio__nom"><h3>{p.nom}</h3>
-            <small><Icona nom={p.nivell === 'aigua' ? 'aigua' : 'menjar'} mida={15}/>+{p.quantitat}%<span aria-label={quantitat + ' unitats al rebost'}>×{quantitat}</span></small>
+            <small><Icona nom={p.nivell === 'menjar' ? 'menjar' : p.nivell} mida={15}/>+{p.quantitat}%<span aria-label={quantitat + ' unitats al rebost'}>×{quantitat}</span></small>
           </div>
           <div className="provisio__accions">
             <Boto className="compra-provisio" disabled={!suficient || quantitat >= 99} aria-label={'Comprar ' + p.nom + ' per ' + p.preu + ' gotes' + (!suficient ? '. Saldo insuficient' : quantitat >= 99 ? '. Rebost ple' : '')}
               onClick={() => { compra(p.id); posaMissatge('Compra feta: ' + p.nom + '.') }}><span className="compra-provisio__mes" aria-hidden="true">+</span><Saldo gotes={p.preu} compacte/></Boto>
             {dona && <Boto tipus="clar" disabled={!quantitat || partida.cura.dormint || partida[p.nivell] >= 99.5}
-              aria-label={'Donar ' + p.nom + ' a en Sangui'} onClick={() => { dona(p.id); posaMissatge('Bon profit, Sangui!') }}>Donar</Boto>}
+              aria-label={'Donar ' + p.nom + ' a en Sangui'} onClick={() => { dona(p.id); posaMissatge(p.nivell === 'energia' ? 'Energia recuperada!' : 'Bon profit, Sangui!') }}>Donar</Boto>}
           </div>
         </article>
       })}
@@ -49,7 +49,7 @@ export function NinoInteractiu({ aspecte, estat, acaricia, parlant, consum }) {
 
   return <button type="button" className={'nino-interactiu' + (parlant ? ' nino-interactiu--parlant' : '') + (consum ? ' nino-interactiu--consumint' : '')}
     style={{ '--durada-consum': DURADA_CONSUM + 'ms' }}
-    disabled={dormint || Boolean(consum)} aria-label={dormint ? 'En Sangui està dormint' : consum ? 'En Sangui està ' + (consum.id === 'aigua' ? 'bevent' : 'menjant') : 'Acariciar en Sangui'}
+    disabled={dormint || Boolean(consum)} aria-label={dormint ? 'En Sangui està dormint' : consum ? 'En Sangui està ' + (consum.id === 'aigua' || consum.beguda ? 'bevent' : 'menjant') : 'Acariciar en Sangui'}
     onPointerDown={event => {
       if (event.button !== 0 || !event.isPrimary) return
       moviment.current = { id: event.pointerId, x: event.clientX, y: event.clientY, acariciat: false }

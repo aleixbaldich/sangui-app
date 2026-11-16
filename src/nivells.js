@@ -24,7 +24,11 @@ export function afegeixExperiencia(partida, quantitat) {
 
 export function recuperaProgres(guardat, partida) {
   const anterior = Object.values(partida.lliçons).filter(llico => llico.superada).length * XP_LLICO
-    + Object.entries(XP_JOC).reduce((total, [joc, xp]) => total + (partida.jocs[joc] ?? 0) * xp, 0)
+    + Object.entries(XP_JOC).reduce((total, [joc, xp]) => {
+      if (joc === 'skyjump' && guardat.versioSkyJump === 2) return total + partida.experienciaSkyJump
+      if (joc === 'waterhop' && guardat.versioWaterHop === 2) return total + partida.experienciaWaterHop
+      return total + (partida.jocs[joc] ?? 0) * xp
+    }, 0)
     + partida.objectiusCompletats.length * XP_OBJECTIU + Number(partida.donacio) * XP_DONACIO
   const experiencia = Math.min(MAX_XP, enter(guardat.experiencia) ? guardat.experiencia : anterior)
   const { nivell } = estatNivell(experiencia)

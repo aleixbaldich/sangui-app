@@ -39,17 +39,17 @@ export function AvisJoc({ partida, joc, descansa }) {
   return <div className={'avis-energia' + (!disponible ? ' avis-energia--descans' : '')}>
     <p><Icona nom="energia" mida={19}/><strong>{COST_JOC[joc]} d’energia per partida</strong><span>· Tens {Math.floor(partida.energia)}</span></p>
     {!disponible && <>
-      <p>{partida.cura.dormint ? 'En Sangui està dormint. Desperta’l per jugar.' : 'En Sangui necessita descansar per recuperar energia.'}</p>
+      <p>{partida.cura.dormint ? 'En Sangui està dormint. Desperta’l per jugar.' : 'Descansa o dona-li una beguda energètica del rebost de Casa.'}</p>
       <Boto tipus="clar" icona="nit" onClick={descansa}>{partida.cura.dormint ? 'Anar a despertar-lo' : 'Anar a descansar'}</Boto>
     </>}
   </div>
 }
 
-export function Resultat({ titol, text, premi, experiencia = 0, aspecte, encert = true, assoliment, children }) {
+export function Resultat({ titol, text, premi, experiencia = 0, aspecte, encert = true, assoliment, etiqueta, children }) {
   const [comparteix, posaComparteix] = useState(Boolean(encert && assoliment))
   return <section className="resultat">
     <div className={'resultat__targeta ' + (encert ? 'resultat__targeta--be' : '')}>
-      <span className="etiqueta">{encert ? 'Repte completat' : 'Segueix practicant'}</span>
+      <span className="etiqueta">{etiqueta ?? (encert ? 'Repte completat' : 'Segueix practicant')}</span>
       <Mascota aspecte={aspecte} cansat={!encert}/>
       <h2>{titol}</h2>
       <p>{text}</p>

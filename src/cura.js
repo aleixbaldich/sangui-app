@@ -5,6 +5,7 @@ export const PROVISIONS = [
   { id: 'aigua', nom: 'Aigua', preu: 3, nivell: 'aigua', quantitat: 50, icona: 'ampolla', color: 'blau' },
   { id: 'poma', nom: 'Poma', preu: 5, nivell: 'menjar', quantitat: 40, icona: 'menjar', color: 'verd' },
   { id: 'entrepa', nom: 'Entrepà', preu: 8, nivell: 'menjar', quantitat: 70, icona: 'entrepa', color: 'groc' },
+  { id: 'energetica', nom: 'Beguda energètica', preu: 15, nivell: 'energia', quantitat: 50, icona: 'energetica', color: 'lila', beguda: true },
 ]
 export const rebostNou = () => Object.fromEntries(PROVISIONS.map(p => [p.id, 0]))
 const MINUT = 60_000

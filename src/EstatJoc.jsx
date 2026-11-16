@@ -5,7 +5,7 @@ import { Dialeg } from './Dialeg.jsx'
 import { Boto } from './Interficie.jsx'
 import { BarraNivell } from './Nivells.jsx'
 
-export function EstatJoc({ partida, botiga, ajustos, canviaSons }) {
+export function EstatJoc({ partida, botiga, ajustos, rebost, canviaSons }) {
   const [detall, mostraDetall] = useState(false)
   const indicadors = [
     ['aigua', 'Hidratació', Math.round(partida.aigua), partida.aigua],
@@ -30,6 +30,7 @@ export function EstatJoc({ partida, botiga, ajustos, canviaSons }) {
         <Icona nom={icona} mida={26}/><label>{nom}<progress aria-label={nom} value={nivell} max={100}/></label><strong>{valor}%</strong>
       </div>)}</div>
       {partida.cura.dormint && <p className="nota">Està dormint. La làmpada el desperta.</p>}
+      {!partida.cura.dormint && partida.energia < 99.5 && <Boto tipus="clar" icona="energetica" onClick={() => { mostraDetall(false); rebost() }}>Beguda energètica</Boto>}
       <Boto tipus="clar" icona={partida.cura.sons ? 'so' : 'silenci'} onClick={canviaSons} aria-pressed={partida.cura.sons}>
         {partida.cura.sons ? 'Silenciar els sons' : 'Activar els sons'}
       </Boto>

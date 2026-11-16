@@ -1,58 +1,103 @@
-export const METES_SALT = { skyjump: 1200, waterhop: 24 }
 export const AMPLADA_SALT = 360
 export const ALCADA_SALT = 520
-export const TEMPS_CEL = 100
+export const IMPULS_CEL = 650
+export const GRAVETAT_CEL = 1000
 export const CARRILS = [76, 180, 284]
 
-export function iniciaCel(id) {
-  return {
-    id, joc: 'skyjump', x: 180, y: 36, vy: 480, maxim: 36, camera: 0, temps: 0, resultat: null,
-    plataformes: Array.from({ length: 20 }, (_, i) => ({
-      id: i, x: i === 0 ? 120 : 132 + Math.sin(i * 1.7) * 73,
-      y: 20 + i * 74, ample: i < 5 ? 120 : i < 11 ? 100 : 84,
-    })),
+export function dificultatCel(index) {
+  const progres = index / (index + 45)
+  return { ample: 120 - 76 * progres, salt: 132 + 48 * progres, desplacament: 75 + 35 * progres,
+    amplitud: 10 + 18 * progres, velocitat: .9 + 2.4 * progres }
+}
+
+function aleatoriCel(estat) {
+  estat.llavor = (Math.imul(1664525, estat.llavor) + 1013904223) >>> 0
+  return estat.llavor / 4294967296
+}
+
+function generaNuvul(estat) {
+  const index = ++estat.ultimNuvul
+  const dificultat = dificultatCel(index)
+  const centre = Math.max(32 + dificultat.ample / 2, Math.min(328 - dificultat.ample / 2,
+    estat.ultimCentre + (aleatoriCel(estat) * 2 - 1) * dificultat.desplacament))
+  estat.ultimaAltura += dificultat.salt
+  estat.ultimCentre = centre
+  const baseX = centre - dificultat.ample / 2
+  estat.plataformes.push({ id: index, x: baseX, baseX, y: estat.ultimaAltura, ample: dificultat.ample,
+    mobil: index >= 10 && index % 3 === 0, fragil: index >= 20 && index % 5 === 0,
+    amplitud: dificultat.amplitud, velocitat: dificultat.velocitat, fase: aleatoriCel(estat) * Math.PI * 2,
+    trepitjat: false, trencat: false })
+}
+
+export function iniciaCel(id, llavor = Math.floor(Math.random() * 4294967296)) {
+  const estat = {
+    id, joc: 'skyjump', x: 180, y: 36, vy: IMPULS_CEL, maxim: 36, camera: 0, temps: 0, punts: 0, resultat: null,
+    llavor: llavor >>> 0, ultimNuvul: 0, ultimCentre: 180, ultimaAltura: 20,
+    plataformes: [{ id: 0, x: 120, baseX: 120, y: 20, ample: 120, trepitjat: true }],
   }
+  while (estat.ultimaAltura < ALCADA_SALT + 120) generaNuvul(estat)
+  return estat
 }
 
 export function avancaCel(estat, direccio, dt) {
   if (estat.resultat) return estat
   const abans = estat.y
   estat.temps += dt
+  for (const plataforma of estat.plataformes) {
+    if (plataforma.mobil) plataforma.x = Math.max(12, Math.min(348 - plataforma.ample,
+      plataforma.baseX + Math.sin(estat.temps * plataforma.velocitat + plataforma.fase) * plataforma.amplitud))
+    if (plataforma.desfeta !== undefined) plataforma.desfeta += dt
+  }
   estat.x += Math.sign(direccio) * 235 * dt
   // Sortir per un costat permet tornar a entrar per l'altre.
   if (estat.x < -16) estat.x = AMPLADA_SALT + 16
   if (estat.x > AMPLADA_SALT + 16) estat.x = -16
-  estat.vy -= 1000 * dt
+  estat.vy -= GRAVETAT_CEL * dt
   estat.y += estat.vy * dt
   if (estat.vy <= 0) {
     for (const plataforma of estat.plataformes) {
-      if (abans - 16 >= plataforma.y && estat.y - 16 <= plataforma.y
+      if (!plataforma.trencat && abans - 16 >= plataforma.y && estat.y - 16 <= plataforma.y
         && estat.x + 12 >= plataforma.x && estat.x - 12 <= plataforma.x + plataforma.ample) {
         estat.y = plataforma.y + 16
-        estat.vy = 480
+        estat.vy = IMPULS_CEL
+        if (!plataforma.trepitjat) {
+          plataforma.trepitjat = true
+          estat.punts++
+        }
+        if (plataforma.fragil) { plataforma.trencat = true; plataforma.desfeta = 0 }
         break
       }
     }
   }
   estat.maxim = Math.max(estat.maxim, estat.y)
   estat.camera = Math.max(estat.camera, estat.maxim - 300)
-  if (puntuacioSalt(estat) >= METES_SALT.skyjump) estat.resultat = 'meta'
-  else if (estat.y < estat.camera - 35) estat.resultat = 'caiguda'
-  else if (estat.temps >= TEMPS_CEL) estat.resultat = 'temps'
+  estat.plataformes = estat.plataformes.filter(p => p.y >= estat.camera - 80 && (p.desfeta === undefined || p.desfeta < .45))
+  while (estat.ultimaAltura < estat.camera + ALCADA_SALT + 120) generaNuvul(estat)
+  if (estat.y < estat.camera - 35) estat.resultat = 'caiguda'
   return estat
 }
 
 export function iniciaAigua(id, aleatori = Math.random) {
-  const nenufars = [1]
-  for (let i = 1; i <= METES_SALT.waterhop + 4; i++) {
-    const anterior = nenufars[i - 1]
-    const opcions = [-1, 0, 1].filter(d => anterior + d >= 0 && anterior + d <= 2)
-    nenufars.push(anterior + opcions[Math.min(opcions.length - 1, Math.floor(aleatori() * opcions.length))])
-  }
-  return { id, joc: 'waterhop', pas: 0, carril: 1, espera: 0, salt: null, nenufars, resultat: null }
+  const estat = { id, joc: 'waterhop', pas: 0, carril: 1, espera: 0, salt: null,
+    nenufars: [{ id: 0, carril: 1 }], aleatori, resultat: null }
+  generaNenufars(estat)
+  return estat
 }
 
-export const tempsNenufar = pas => Math.max(1.5, 3.2 - pas * .055)
+function generaNenufars(estat) {
+  while (estat.nenufars.at(-1).id < estat.pas + 5) {
+    const anterior = estat.nenufars.at(-1)
+    const opcions = [-1, 0, 1].filter(d => anterior.carril + d >= 0 && anterior.carril + d <= 2)
+    const desplacament = opcions[Math.min(opcions.length - 1, Math.floor(estat.aleatori() * opcions.length))]
+    estat.nenufars.push({ id: anterior.id + 1, carril: anterior.carril + desplacament })
+  }
+  estat.nenufars = estat.nenufars.filter(nenufar => nenufar.id >= estat.pas - 1)
+}
+
+// El temps disminueix sempre, apropant-se a mig segon sense fer salts impossibles.
+export const tempsNenufar = pas => .5 + 2.7 / (1 + pas / 18)
+
+export const properNenufar = estat => estat.nenufars.find(nenufar => nenufar.id === estat.pas + 1)
 
 export function saltaAigua(estat, direccio) {
   if (estat.resultat || estat.salt || ![-1, 0, 1].includes(direccio)) return false
@@ -65,12 +110,12 @@ export function avancaAigua(estat, dt) {
   if (estat.salt) {
     estat.salt.progres = Math.min(1, estat.salt.progres + dt / .38)
     if (estat.salt.progres >= 1) {
-      if (estat.salt.a !== estat.nenufars[estat.pas + 1]) estat.resultat = 'aigua'
+      if (estat.salt.a !== properNenufar(estat).carril) estat.resultat = 'aigua'
       else {
         estat.carril = estat.salt.a
         estat.pas++
         estat.espera = 0
-        if (estat.pas >= METES_SALT.waterhop) estat.resultat = 'meta'
+        generaNenufars(estat)
       }
       estat.salt = null
     }
@@ -82,5 +127,7 @@ export function avancaAigua(estat, dt) {
 }
 
 export const puntuacioSalt = estat => estat.joc === 'skyjump'
-  ? Math.min(METES_SALT.skyjump, Math.max(0, Math.floor(estat.maxim - 36)))
+  ? estat.punts
   : estat.pas
+
+export const premiSalt = punts => ({ gotes: punts, experiencia: Math.min(30, Math.floor(punts / 5) * 5) })

@@ -29,7 +29,7 @@ export function BarraNivell({ experiencia, compacte = false }) {
       <p className="nivell-progres">{progres.maxim ? 'Has arribat al nivell màxim!' : progres.actual + ' / ' + progres.necessaria + ' XP per al següent nivell'}</p>
       <div className="nivell-premis">
         {[['sang', 'Quiz nou', XP_LLICO], ['jocs', 'Plasma Puzzle', XP_JOC.puzle], ['roda', 'Cursa superada', XP_JOC.cursa],
-          ['estrella', 'Sky Jump', XP_JOC.skyjump], ['aigua', 'Water Hop', XP_JOC.waterhop],
+          ['estrella', 'Sky Jump · cada 5 punts', 5], ['aigua', 'Water Hop · cada 5 salts', 5],
           ['objectius', 'Missió solidària', XP_OBJECTIU], ['insignia', 'Donació de prova', XP_DONACIO]].map(([icona, nom, xp]) =>
           <span key={nom}><Icona nom={icona} mida={22}/>{nom}<b>+{xp} XP</b></span>)}
       </div>

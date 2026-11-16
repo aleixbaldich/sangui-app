@@ -5,7 +5,7 @@ import {
 import { garatgeNou, MAX_GOTES_RODES, PREUS_RODES, recuperaGaratge, terrenyObert, VALOR_GOTA } from './rodes.js'
 import { actualitzaCura, COST_JOC, curaNova, potJugar, PROVISIONS, rebostNou, recuperaCura } from './cura.js'
 import { afegeixExperiencia, estatNivell, nivellPecaObert, recuperaProgres, XP_DONACIO, XP_JOC, XP_LLICO, XP_OBJECTIU } from './nivells.js'
-import { METES_SALT } from './salts.js'
+import { premiSalt } from './salts.js'
 
 export const CLAU = 'sangui.partida.v1'
 export const CODI_DEMO = 'SANGUI-DEMO'
@@ -18,10 +18,12 @@ const nivell = (x, defecte) => Number.isFinite(x) ? limita(x) : defecte
 
 export function partidaNova() {
   return {
-    gotes: GOTES_INICIALS, aigua: 30, menjar: 70, energia: 60, rebost: rebostNou(), donacio: false, donacioPremiada: false, vot: null, nom: '',
+    gotes: GOTES_INICIALS, aigua: 100, menjar: 100, energia: 100, rebost: rebostNou(), donacio: false, donacioPremiada: false, vot: null, nom: '',
     inventari: PECES.filter(p => p.inicial).map(p => p.id), aspecte: { roba: 'dessuadora' },
     lliçons: {}, partidesPremiades: [], jocs: Object.fromEntries(Object.keys(PREMIS_JOC).map(joc => [joc, 0])),
     records: { skyjump: 0, waterhop: 0 },
+    versioSkyJump: 2, experienciaSkyJump: 0,
+    versioWaterHop: 2, experienciaWaterHop: 0,
     garatge: garatgeNou(), objectiusCompletats: [], cura: curaNova(), partidesIniciades: [], experiencia: 0, nivellVist: 1,
   }
 }
@@ -74,7 +76,12 @@ export function recuperaPartida(magatzem) {
         guardat.objectiusCompletats.includes(o.id)).map(o => o.id),
       nom: typeof guardat.nom === 'string' ? guardat.nom.trim().slice(0, 24) : '',
       jocs: Object.fromEntries(Object.keys(PREMIS_JOC).map(joc => [joc, enter(guardat.jocs?.[joc])])),
-      records: Object.fromEntries(Object.entries(METES_SALT).map(([joc, meta]) => [joc, Math.min(meta, enter(guardat.records?.[joc]))])),
+      records: { skyjump: guardat.versioSkyJump === 2 ? enter(guardat.records?.skyjump) : 0,
+        waterhop: enter(guardat.records?.waterhop) },
+      experienciaSkyJump: guardat.versioSkyJump === 2 ? enter(guardat.experienciaSkyJump)
+        : enter(guardat.jocs?.skyjump) * XP_JOC.skyjump,
+      experienciaWaterHop: guardat.versioWaterHop === 2 ? enter(guardat.experienciaWaterHop)
+        : enter(guardat.jocs?.waterhop) * XP_JOC.waterhop,
       garatge: recuperaGaratge(guardat.garatge),
       partidesPremiades: Array.isArray(guardat.partidesPremiades)
         ? guardat.partidesPremiades.filter(x => typeof x === 'string').slice(-40) : [],
@@ -96,16 +103,16 @@ export function redueix(estat, accio) {
       return redueix(estat, { tipus: 'donaCura', id: 'aigua', ara: accio.ara })
     case 'compraCura': {
       const producte = PROVISIONS.find(p => p.id === accio.id)
-      if (!producte || estat.gotes < producte.preu || estat.rebost[producte.id] >= 99) return estat
+      if (!producte || estat.gotes < producte.preu || (estat.rebost[producte.id] ?? 0) >= 99) return estat
       return {
         ...estat, gotes: estat.gotes - producte.preu,
-        rebost: { ...estat.rebost, [producte.id]: estat.rebost[producte.id] + 1 },
+        rebost: { ...estat.rebost, [producte.id]: (estat.rebost[producte.id] ?? 0) + 1 },
       }
     }
     case 'donaCura': {
       const actual = actualitzaCura(estat, accio.ara)
       const producte = PROVISIONS.find(p => p.id === accio.id)
-      if (!producte || actual.cura.dormint || actual.rebost[producte.id] < 1 || actual[producte.nivell] >= 99.5) return actual
+      if (!producte || actual.cura.dormint || (actual.rebost[producte.id] ?? 0) < 1 || actual[producte.nivell] >= 99.5) return actual
       return {
         ...actual, [producte.nivell]: limita(actual[producte.nivell] + producte.quantitat),
         rebost: { ...actual.rebost, [producte.id]: actual.rebost[producte.id] - 1 },
@@ -156,7 +163,7 @@ export function redueix(estat, accio) {
     }
     case 'premiJoc': {
       const premi = PREMIS_JOC[accio.joc]
-      if (!premi || !accio.id || estat.partidesPremiades.includes(accio.id)) return estat
+      if (['skyjump', 'waterhop'].includes(accio.joc) || !premi || !accio.id || estat.partidesPremiades.includes(accio.id)) return estat
       return afegeixExperiencia({
         ...estat, gotes: estat.gotes + premi,
         cura: { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() },
@@ -165,18 +172,23 @@ export function redueix(estat, accio) {
       }, XP_JOC[accio.joc])
     }
     case 'resultatSalt': {
-      const meta = METES_SALT[accio.joc]
-      if (!meta || !accio.id || !estat.partidesIniciades.includes(accio.id) || estat.partidesPremiades.includes(accio.id)
-        || !Number.isSafeInteger(accio.puntuacio) || accio.puntuacio < 0 || accio.puntuacio > meta) return estat
-      const superat = accio.puntuacio >= meta
+      const cel = accio.joc === 'skyjump'
+      if ((!cel && accio.joc !== 'waterhop') || !accio.id || !estat.partidesIniciades.includes(accio.id) || estat.partidesPremiades.includes(accio.id)
+        || !Number.isSafeInteger(accio.puntuacio) || accio.puntuacio < 0) return estat
+      const superat = accio.puntuacio > 0
+      const premi = premiSalt(accio.puntuacio)
+      const campXP = cel ? 'experienciaSkyJump' : 'experienciaWaterHop'
+      const versio = cel ? 'versioSkyJump' : 'versioWaterHop'
+      const recordAnterior = cel && estat.versioSkyJump !== 2 ? 0 : estat.records?.[accio.joc] ?? 0
       return afegeixExperiencia({
         ...estat,
-        gotes: estat.gotes + (superat ? PREMIS_JOC[accio.joc] : 0),
-        records: { ...estat.records, [accio.joc]: Math.max(estat.records?.[accio.joc] ?? 0, accio.puntuacio) },
+        gotes: Math.min(Number.MAX_SAFE_INTEGER, estat.gotes + premi.gotes),
+        records: { ...estat.records, [accio.joc]: Math.max(recordAnterior, accio.puntuacio) },
+        [versio]: 2, [campXP]: Math.min(Number.MAX_SAFE_INTEGER, (estat[campXP] ?? (estat.jocs[accio.joc] ?? 0) * XP_JOC[accio.joc]) + premi.experiencia),
         jocs: { ...estat.jocs, [accio.joc]: (estat.jocs[accio.joc] ?? 0) + Number(superat) },
         cura: superat ? { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() } : estat.cura,
         partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
-      }, superat ? XP_JOC[accio.joc] : 0)
+      }, premi.experiencia)
     }
     case 'resultatRodes': {
       const { superats } = estat.garatge
