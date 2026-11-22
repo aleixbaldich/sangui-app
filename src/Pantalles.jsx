@@ -1,13 +1,14 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Escenari, Icona, Lampada, Mascota } from './Art.jsx'
 import {
-  BANC, CATEGORIES, format, OBJECTIUS_SOLIDARIS, PECES, PODI,
-  PREMI_DONACIO,
+  CATEGORIES, format, OBJECTIUS_SOLIDARIS, PECES, PODI,
+  PREMI_DONACIO, PUNTS_DONACIO,
 } from './contingut.js'
 import { CODI_DEMO, SANG_DEMO_ML } from './estat.js'
 import { Boto, Capcalera, Saldo } from './Interficie.jsx'
 import { Dialeg } from './Dialeg.jsx'
 import { Compartir } from './Compartir.jsx'
+import { CompteDonacio } from './CompteDonacio.jsx'
 import { DURADA_CONSUM, ENERGIA_PER_MINUT, estatMascota, PROVISIONS } from './cura.js'
 import { NinoInteractiu, Rebost } from './Cures.jsx'
 import { useVeu } from './useVeu.js'
@@ -57,8 +58,8 @@ export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = f
       nino={<NinoInteractiu aspecte={partida.aspecte} estat={estat} consum={consum} parlant={veu.fase === 'reproduint'} acaricia={() => cuida('caricia')}/>}>
       <Lampada encesa={!dormint} bloquejada={Boolean(consum)} canvia={() => cuida('descans')}/>
       {!partida.aspecte.fons && <div className="finestra" aria-hidden="true"><span/><i/><Icona nom="bosc" mida={60}/></div>}
-      <button type="button" className="donacio-paret" onClick={() => navega('donacio')} aria-label={partida.donacio ? 'Veure la donació de demostració' : 'Registrar donació de demostració'}>
-        <Icona nom={partida.donacio ? 'insignia' : 'sang'} mida={36}/><small>Demo</small>
+      <button type="button" className="donacio-paret" onClick={() => navega('donacio')}>
+        <Icona nom="sang" mida={23}/><strong>Dona sang</strong>
       </button>
       <div className="cures-rapides">
         <button type="button" className="cura-rapida cura-rapida--aigua" disabled={dormint || Boolean(consum)} onClick={() => dona('aigua')}
@@ -84,6 +85,7 @@ export function Habitacio({ partida, cuida, navega, navegacio, rebostInicial = f
           : <button type="button" onClick={() => obreRebost(true)}><Icona nom="energetica" mida={22}/>Beguda</button>}
       </div>}
     </Escenari>
+    <a className="presentacio-joc" href="./landing.html">Coneix el projecte Sangui</a>
     {rebost && <Dialeg titol="Rebost" tanca={() => obreRebost(false)} className="dialeg-rebost">
       <Rebost partida={partida} compra={id => cuida('compraCura', id)} dona={alimenta}
         jocs={() => { obreRebost(false); navega('jocs') }}/>
@@ -244,7 +246,7 @@ export function Comunitat({ partida, vota, enrere, navegacio }) {
   </>
 }
 
-export function Donacio({ partida, registra, enrere }) {
+export function Donacio({ partida, registra, enrere, demoInicial }) {
   const [codi, posaCodi] = useState('')
   const [error, posaError] = useState(false)
   const [comparteix, posaComparteix] = useState(false)
@@ -258,28 +260,36 @@ export function Donacio({ partida, registra, enrere }) {
     posaComparteix(true)
   }
   return <>
-    <Capcalera titol="Donació" enrere={enrere} ajuda="Aquest registre és una simulació. El codi SANGUI-DEMO dona un premi únic de sang virtual, XP i una insígnia. No valida una donació real amb el Banc de Sang."/>
-    <section className="donacio">
-      <div className="donacio__targeta">
-        <span className="etiqueta">Demostració</span>
-        <Icona nom={partida.donacio ? 'insignia' : 'sang'} mida={140}/>
-        <h2>{partida.donacio ? 'Donació de prova registrada!' : 'Registre de prova'}</h2>
-        <div className="donacio__premis"><Saldo gotes={PREMI_DONACIO} prefix="+" compacte/>
-          <span className="premi-xp"><Icona nom="estrella" mida={23}/>+{XP_DONACIO} XP</span></div>
-        {partida.donacio && <p className="nota nota--be">Sang virtual i insígnia afegides.</p>}
-      </div>
-      {partida.donacio ? <Boto onClick={enrere}>Tornar a l’habitació</Boto> :
-        <form onSubmit={comprova} className="formulari">
-          <label htmlFor="codi">Codi de prova</label>
-          <input id="codi" value={codi} autoComplete="off" placeholder={CODI_DEMO} onChange={event => { posaCodi(event.target.value); posaError(false) }}/>
-          {error && <p role="alert" className="nota nota--error">El codi no coincideix. Fes servir el codi de prova.</p>}
-          <button type="button" className="enllac" onClick={() => { posaCodi(CODI_DEMO); posaError(false) }}>Omple el codi de prova</button>
-          <Boto type="submit" disabled={!codi.trim()}>Simula la donació</Boto>
-        </form>}
-      <small className="donacio__avis">{SANG_DEMO_ML} ml de prova. No registra cap donació real.</small>
-      <a href={BANC + 'donacions/sang/'} target="_blank" rel="noreferrer">Informació oficial del Banc de Sang</a>
-      {partida.donacio && <Boto tipus="clar" icona="compartir" onClick={() => posaComparteix(true)}>Comparteix la teva aportació</Boto>}
-    </section>
+    <Capcalera titol="Donació" enrere={enrere}/>
+    <div className="donacio">
+      <section className="missio-donacio missio-donacio--pagina" aria-labelledby="titol-dona-sang">
+        <Icona nom="sang" mida={52}/>
+        <div>
+          <h2 id="titol-dona-sang">Dona sang</h2>
+          <p>Consulta les campanyes i els punts de donació del Banc de Sang i Teixits.</p>
+          <a className="missio-donacio__accio" href={PUNTS_DONACIO} target="_blank" rel="noreferrer">Troba on donar sang</a>
+        </div>
+      </section>
+      <CompteDonacio/>
+      <details className="donacio-demo" open={demoInicial || undefined}>
+        <summary>Donació de demostració</summary>
+        <div className="donacio-demo__contingut">
+          <h2>{partida.donacio ? 'Donació de prova registrada!' : 'Prova el registre del joc'}</h2>
+          <div className="donacio__premis"><Saldo gotes={PREMI_DONACIO} prefix="+" compacte/>
+            <span className="premi-xp"><Icona nom="estrella" mida={23}/>+{XP_DONACIO} XP</span></div>
+          {partida.donacio ? <p className="nota nota--be">Sang virtual i insígnia afegides.</p> :
+            <form onSubmit={comprova} className="formulari">
+              <label htmlFor="codi">Codi de prova</label>
+              <input id="codi" value={codi} autoComplete="off" placeholder={CODI_DEMO} onChange={event => { posaCodi(event.target.value); posaError(false) }}/>
+              {error && <p role="alert" className="nota nota--error">El codi no coincideix. Fes servir el codi de prova.</p>}
+              <button type="button" className="enllac" onClick={() => { posaCodi(CODI_DEMO); posaError(false) }}>Omple el codi de prova</button>
+              <Boto type="submit" disabled={!codi.trim()}>Simula la donació</Boto>
+            </form>}
+          <small className="donacio__avis">{SANG_DEMO_ML} ml simulats. El premi i la insígnia són del joc.</small>
+          {partida.donacio && <Boto tipus="clar" icona="compartir" onClick={() => posaComparteix(true)}>Comparteix l’assoliment</Boto>}
+        </div>
+      </details>
+    </div>
     {comparteix && <Compartir titol="Gràcies per sumar-t’hi!"
       missatge="He completat la donació de demostració a Sangui i he desbloquejat la insígnia de donant."
       aspecte={partida.aspecte} tanca={() => posaComparteix(false)}/>}
@@ -307,6 +317,15 @@ export function Objectius({ partida, completa, donacio, enrere, navegacio }) {
   return <>
     <Capcalera titol="Reptes" enrere={enrere} navegacio={navegacio} ajuda="Toca una insígnia per veure el repte solidari. Quan l’hagis fet, confirma’l per recollir el premi una vegada. La confirmació és personal i de demostració."/>
     <section className="objectius">
+      <section className="missio-donacio" aria-labelledby="titol-missio-donacio">
+        <Icona nom="sang" mida={48}/>
+        <div>
+          <span className="missio-donacio__etiqueta">Missió principal</span>
+          <h2 id="titol-missio-donacio">Dona sang</h2>
+          <p>Troba un punt de donació i prepara la visita.</p>
+          <button type="button" className="missio-donacio__accio" onClick={donacio}>Planifica la donació</button>
+        </div>
+      </section>
       <div className="objectius__resum">
         <strong><Icona nom="objectius" mida={23}/>{fets.length}/{OBJECTIUS_SOLIDARIS.length}</strong>
         <progress value={fets.length} max={OBJECTIUS_SOLIDARIS.length} aria-label="Objectius solidaris completats"/>
@@ -324,8 +343,6 @@ export function Objectius({ partida, completa, donacio, enrere, navegacio }) {
           </button>
         })}
       </div>
-      <div className="objectius__enllacos"><a href={BANC + 'donacions/sang/on/'} target="_blank" rel="noreferrer">On donar</a>
-        <button type="button" onClick={donacio}><Icona nom="sang" mida={20}/>Donació · Demo</button></div>
     </section>
     {proposta && <Dialeg titol={proposta.nom} tanca={() => posaProposta(null)}>
       <p>{proposta.descripcio}</p>

@@ -1,4 +1,7 @@
 export const BANC = 'https://www.bancsang.net/ca/'
+export const INFORMACIO_DONACIO = `${BANC}donacions/sang/`
+export const PUNTS_DONACIO = `${INFORMACIO_DONACIO}on/`
+export const AREA_DONANT = `${BANC}area-privada-donant/`
 export const format = new Intl.NumberFormat('ca')
 export const PREMI_DONACIO = 1500
 export const PREMI_LLICO = 10

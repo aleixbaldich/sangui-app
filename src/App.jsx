@@ -16,7 +16,7 @@ const vistes = ['habitacio', 'armari', 'botiga', 'jocs', 'social', 'objectius', 
 
 function vistaActual() {
   const id = window.location.hash.slice(1)
-  if (vistes.includes(id) || /^(llico|armari|habitacio)\/[a-z]+$/.test(id)) return id
+  if (vistes.includes(id) || /^(llico|armari|habitacio)\/[a-z]+$/.test(id) || id === 'donacio/reptes' || id === 'donacio/demo') return id
   return 'habitacio'
 }
 
@@ -124,7 +124,7 @@ export default function App() {
     case 'botiga':
       contingut = <Botiga partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} compra={id => accio({ tipus: 'compra', id })}
         prova={id => navega('armari/' + id)} equipa={peca => desaAspecte({ ...partida.aspecte, [peca.ranura]: peca.id })}
-        registraDonacio={a('donacio')} compraCura={id => cuida('compraCura', id)} jocs={aJocs}/>
+        registraDonacio={a('donacio/demo')} compraCura={id => cuida('compraCura', id)} jocs={aJocs}/>
       break
     case 'jocs':
       contingut = <Vestíbul partida={partida} enrere={aCasa} navega={navega} navegacio={navegacio.capcalera}/>
@@ -151,11 +151,13 @@ export default function App() {
       contingut = <Comunitat partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} vota={id => accio({ tipus: 'vot', id })}/>
       break
     case 'objectius':
-      contingut = <Objectius partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} donacio={a('donacio')}
+      contingut = <Objectius partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} donacio={a('donacio/reptes')}
         completa={id => accio({ tipus: 'objectiu', id })}/>
       break
     case 'donacio':
-      contingut = <Donacio partida={partida} enrere={aCasa} registra={codi => accio({ tipus: 'donacio', codi })}/>
+      contingut = <Donacio partida={partida} demoInicial={detall === 'demo'}
+        enrere={detall === 'reptes' ? a('objectius') : detall === 'demo' ? a('botiga') : aCasa}
+        registra={codi => accio({ tipus: 'donacio', codi })}/>
       break
     case 'ajustos':
       contingut = <Ajustos partida={partida} enrere={aCasa} canviaSons={canviaSons} desaNom={nom => accio({ tipus: 'nom', nom })}
