@@ -15,6 +15,11 @@ const instruccions = {
 const unitat = joc => joc === 'skyjump' ? ' punts' : ' salts'
 const recordJoc = (partida, joc) => joc === 'skyjump' && partida.versioSkyJump !== 2 ? 0 : partida.records?.[joc] ?? 0
 
+function direccioCel(event) {
+  const { left, width } = event.currentTarget.getBoundingClientRect()
+  return event.clientX < left + width / 2 ? -1 : 1
+}
+
 function NinoSalt({ x, y, aspecte, gir = 0 }) {
   return <g transform={`translate(${x - 25} ${y - 51}) rotate(${gir} 25 45)`}><g transform="scale(.2273)"><Mascota aspecte={aspecte}/></g></g>
 }
@@ -155,6 +160,17 @@ export function JocSalt({ joc, partida, iniciaJoc, accio, descansa, enrere }) {
       pressions.current.set(event.pointerId, direccio)
     }
   }
+
+  function allibera(event) {
+    pressions.current.delete(event.pointerId)
+  }
+
+  function mouPelCel(event) {
+    if (pressions.current.has(event.pointerId)) {
+      pressions.current.set(event.pointerId, direccioCel(event))
+    }
+  }
+
   function teclaBoto(event, direccio) {
     if (!['Space', 'Enter'].includes(event.code)) return
     event.preventDefault()
@@ -166,11 +182,21 @@ export function JocSalt({ joc, partida, iniciaJoc, accio, descansa, enrere }) {
     else pressions.current.delete(event.code)
   }
 
+  const celTactil = !aigua && !pausat
+  const controlsCel = celTactil ? {
+    onPointerDown: event => prem(event, direccioCel(event)),
+    onPointerMove: mouPelCel,
+    onPointerUp: allibera,
+    onPointerCancel: allibera,
+    onLostPointerCapture: allibera,
+  } : undefined
+
   let contingut
   if (fase === 'inici') contingut = <section className="salt-inici">
     <SaltJoc aigua={aigua}/>
     <h2>{aigua ? 'De nenúfar en nenúfar' : 'Fins als núvols!'}</h2>
     <p>{instruccions[joc]}</p>
+    {!aigua && <p>Mantén premut el costat esquerre o dret del cel per moure en Sangui. Arrossega el dit per canviar de direcció.</p>}
     <small className="salt-record"><Icona nom="trofeu" mida={19}/>Rècord: {recordJoc(partida, joc)}{unitat(joc)}</small>
     <div className="salt-premi"><Icona nom="gota" mida={22}/><span>{aigua ? '1 gota per salt · XP cada 5 salts' : '1 gota per punt · XP cada 5 punts'}</span></div>
     <AvisJoc partida={partida} joc={joc} descansa={descansa}/>
@@ -199,7 +225,7 @@ export function JocSalt({ joc, partida, iniciaJoc, accio, descansa, enrere }) {
         : <span>Tram {1 + Math.floor(fotograma.punts / 10)}</span>}
       <button type="button" className="boto-icona" aria-label={pausat ? 'Reprendre el joc' : 'Posar el joc en pausa'} onClick={() => { pressions.current.clear(); posaPausa(!pausat) }}>{pausat ? '▶' : 'Ⅱ'}</button>
     </div>
-    <div className="salt-escena">
+    <div className={'salt-escena' + (celTactil ? ' salt-escena--tactil' : '')} {...controlsCel}>
       {aigua ? <Estany estat={fotograma} aspecte={partida.aspecte}/> : <Cel estat={fotograma} aspecte={partida.aspecte}/>}
       {pausat && <div className="salt-pausa"><h2>Pausa</h2><Boto onClick={() => posaPausa(false)}>Continuar</Boto></div>}
     </div>
@@ -207,14 +233,14 @@ export function JocSalt({ joc, partida, iniciaJoc, accio, descansa, enrere }) {
     <div className={'salt-controls' + (aigua ? ' salt-controls--tres' : '')} aria-label="Controls de salt">
       {(aigua ? [-1, 0, 1] : [-1, 1]).map(direccio => <Boto key={direccio} tipus="clar" disabled={pausat}
         aria-label={(aigua ? 'Saltar' : 'Moure en Sangui') + (direccio < 0 ? ' a l’esquerra' : direccio > 0 ? ' a la dreta' : ' recte')}
-        onPointerDown={event => prem(event, direccio)} onPointerUp={event => pressions.current.delete(event.pointerId)}
-        onPointerCancel={event => pressions.current.delete(event.pointerId)} onLostPointerCapture={event => pressions.current.delete(event.pointerId)}
+        onPointerDown={event => prem(event, direccio)} onPointerUp={allibera}
+        onPointerCancel={allibera} onLostPointerCapture={allibera}
         onKeyDown={event => teclaBoto(event, direccio)} onKeyUp={event => teclaBoto(event, direccio)}
         onClick={event => { if (event.detail === 0 && aigua && !pausat) saltaAigua(jocActual.current, direccio) }}>
         <span aria-hidden="true">{direccio < 0 ? '←' : direccio > 0 ? '→' : '↑'}</span>
       </Boto>)}
     </div>
-    <p className="ajuda">{aigua ? 'Un toc per salt. El nenúfar amb flor és el següent.' : 'Mantén ← → o A/D. En Sangui salta automàticament.'}</p>
+    <p className="ajuda">{aigua ? 'Un toc per salt. El nenúfar amb flor és el següent.' : 'Mantén premut un costat del cel o fes servir ← → / A D. En Sangui salta sol.'}</p>
   </section>
 
   return <><Capcalera titol={titol} enrere={enrere}/>{contingut}</>
