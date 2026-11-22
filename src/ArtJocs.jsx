@@ -13,7 +13,7 @@ export function CotxeJoc() {
 }
 
 export function ParellesJoc() {
-  return <div className="puzzle-art" aria-hidden="true">{['gota', 'cor', 'estrella', 'sang'].map((icon, i) => <span key={icon} style={{ transform: `rotate(${[-10, 8, -4, 10][i]}deg)` }}><Icona nom={icon} mida={37}/></span>)}</div>
+  return <span className="puzzle-art" aria-hidden="true">{['gota', 'cor', 'estrella', 'sang'].map((icon, i) => <span key={icon} style={{ transform: `rotate(${[-10, 8, -4, 10][i]}deg)` }}><Icona nom={icon} mida={37}/></span>)}</span>
 }
 
 export function LlibreJoc() {

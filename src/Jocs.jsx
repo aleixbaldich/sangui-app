@@ -6,25 +6,41 @@ import { AvisJoc, Boto, Capcalera, Resultat } from './Interficie.jsx'
 import { PREMIS_JOC } from './estat.js'
 import { COST_JOC, potJugar } from './cura.js'
 import { XP_JOC } from './nivells.js'
+import { ArtJocNou } from './JocsNous.jsx'
+import { JOCS_NOUS } from './jocsNous.js'
 
 const novaId = () => globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random()
+const jocsDelVestibul = [...JOCS.filter(joc => joc.id !== 'apren'),
+  ...Object.entries(JOCS_NOUS).map(([id, joc]) => ({ id, nom: joc.nom }))]
+
+function ArtVestibul({ id }) {
+  switch (id) {
+    case 'cursa': return <CotxeJoc/>
+    case 'puzle': return <ParellesJoc/>
+    case 'skyjump':
+    case 'waterhop': return <SaltJoc aigua={id === 'waterhop'}/>
+    default: return <ArtJocNou joc={id}/>
+  }
+}
 
 export function Vestíbul({ partida, enrere, navega, navegacio }) {
   return <>
     <Capcalera titol="Jocs" enrere={enrere} navegacio={navegacio} ajuda="Cada intent dels minijocs costa 10 d’energia. El camí del coneixement no en consumeix i està disponible mentre en Sangui dorm. Les recompenses apareixen en acabar cada activitat."/>
-    {(partida.cura.dormint || partida.energia < 10) && <div className="jocs__descans">
+    {!jocsDelVestibul.some(joc => potJugar(partida, joc.id)) && <div className="jocs__descans">
       <p>{partida.cura.dormint ? 'En Sangui dorm. Pots fer un quiz.' : 'Poca energia. Descansa o fes un quiz.'}</p>
       <Boto tipus="clar" onClick={() => navega('habitacio')}>{partida.cura.dormint ? 'Despertar-lo' : 'Anar a descansar'}</Boto>
     </div>}
-    <div className="llista-jocs">
-      {[...JOCS].sort((a, b) => Number(a.id === 'apren') - Number(b.id === 'apren')).map(joc => <button type="button" className={'targeta-joc targeta-joc--' + joc.id} key={joc.id}
+    <div className="llista-jocs" role="group" aria-label="Minijocs">
+      {jocsDelVestibul.map(joc => <button type="button" className={'targeta-joc targeta-joc--' + joc.id} key={joc.id}
         onClick={() => navega(joc.id)} aria-label={'Jugar a ' + joc.nom}>
-        {joc.id === 'cursa' ? <CotxeJoc/> : joc.id === 'puzle' ? <ParellesJoc/> : joc.id === 'skyjump' || joc.id === 'waterhop' ? <SaltJoc aigua={joc.id === 'waterhop'}/> : <LlibreJoc/>}
-        <h2>{joc.id === 'cursa' ? 'Sobre rodes' : joc.nom}</h2>
-        {COST_JOC[joc.id] ? <small className="cost-joc"><Icona nom="energia" mida={17}/>{COST_JOC[joc.id]}<span className="sr-only"> d’energia per partida</span></small>
-          : <span className="punts-apren" aria-hidden="true"><i/><i/><i/></span>}
+        <span className="targeta-joc__art"><ArtVestibul id={joc.id}/></span>
+        <strong>{joc.id === 'cursa' ? 'Sobre rodes' : joc.nom}</strong>
+        <small className="cost-joc" aria-hidden="true"><Icona nom="energia" mida={16}/>{COST_JOC[joc.id]}</small>
       </button>)}
     </div>
+    <button type="button" className="targeta-joc--apren" onClick={() => navega('apren')}>
+      <LlibreJoc/><span><strong>Camí del coneixement</strong><small>Lliçons sobre la donació de sang</small></span>
+    </button>
   </>
 }
 
