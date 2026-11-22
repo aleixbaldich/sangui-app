@@ -57,7 +57,7 @@ test('reiniciar elimina compres, quiz, nivells, rècords i preferències i deixa
   assert.deepEqual(reiniciada.inventari, PECES.filter(p => p.inicial).map(p => p.id))
   assert.deepEqual(reiniciada.aspecte, { roba: 'dessuadora' })
   assert.deepEqual(reiniciada.lliçons, {})
-  assert.deepEqual(reiniciada.records, { skyjump: 0, waterhop: 0 })
+  assert.deepEqual(reiniciada.records, partidaNova().records)
   assert.ok(Object.values(reiniciada.rebost).every(n => n === 0))
   assert.ok(Object.values(reiniciada.jocs).every(n => n === 0))
   assert.equal(reiniciada.donacio, false)

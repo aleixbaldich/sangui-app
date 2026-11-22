@@ -1,0 +1,166 @@
+.app.app--rebostexpress { --escena:#f4dfbd; }
+.app.app--codidellums { --escena:#ecdded; }
+.app.app--circuitdellum { --escena:#d6e9d7; }
+.app.app--orbitaestellar { --escena:#e2dcec; }
+
+.minijoc-art {
+  display:flex;
+  position:relative;
+  isolation:isolate;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  width:100%;
+  height:100%;
+  min-width:0;
+  border-radius:13px;
+  color:#513640;
+}
+.minijoc-art > svg { width:29%; height:auto; max-width:52px; }
+.minijoc-art--rebostexpress { background:#f8e5c5; }
+.minijoc-art--rebostexpress > svg:first-child { transform:translateY(-27%) rotate(-13deg); }
+.minijoc-art--rebostexpress > svg:last-child { transform:translateY(35%) rotate(12deg); }
+.minijoc-art--codidellums { display:grid; gap:3px; grid-template-columns:repeat(2, auto); align-content:center; background:#eee2f4; }
+.minijoc-art--codidellums > svg { width:clamp(20px,7vw,31px); padding:2px; background:#fff4e7; border-radius:6px; }
+.minijoc-art--codidellums > svg:nth-child(2) { background:#eacaeb; }
+.minijoc-art--circuitdellum { justify-content:space-around; background:#dcefe0; }
+.minijoc-art--circuitdellum::before {
+  position:absolute;
+  z-index:-1;
+  width:61%;
+  height:26%;
+  content:'';
+  border:3px solid #508c78;
+  border-right:0;
+  border-bottom:0;
+  border-radius:6px 0 0;
+  transform:skewY(-14deg);
+}
+.minijoc-art--orbitaestellar { background:#503c64; }
+.minijoc-art--orbitaestellar::before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  width:54%;
+  height:54%;
+  border:2px solid #c7a9de;
+  border-radius:50%;
+  transform:rotate(-30deg);
+}
+.minijoc-art--orbitaestellar > svg:first-child { transform:translate(-25%,-50%); }
+
+.minijoc-inici, .minijoc-partida { display:grid; gap:15px; padding:10px 20px 30px; }
+.minijoc-inici { flex:1; justify-items:center; align-content:center; text-align:center; gap:22px; }
+.minijoc-inici > .minijoc-art { width:min(100%,230px); height:155px; border:1px solid #957987; }
+.minijoc-inici > .minijoc-art--codidellums > svg { width:44px; }
+.minijoc-inici > p { max-width:34ch; }
+.minijoc-marcador { display:flex; gap:9px; align-items:center; min-height:44px; font-family:var(--titol); }
+.minijoc-marcador > button { margin-left:auto; font-size:1.55rem; }
+.minijoc-vides { display:flex; gap:2px; }
+.minijoc-cor-perdut { opacity:.29; }
+.minijoc-pausa { padding:35px 10px; display:grid; gap:22px; justify-items:center; background:#fff5e7; border-radius:16px; }
+.minijoc-estat { min-height:1.45em; text-align:center; font-weight:800; }
+
+.minijoc-rebost {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  min-height:285px;
+  height:min(56svh,450px);
+  background:#fff0cf;
+  border:1px solid #b68e67;
+  border-radius:15px;
+}
+.minijoc-rebost__carril {
+  position:relative;
+  display:grid;
+  justify-items:center;
+  align-items:end;
+  padding:0;
+  min-width:0;
+  border:0;
+  border-radius:14px;
+  background:transparent;
+  color:#583b38;
+  touch-action:manipulation;
+}
+.minijoc-rebost__carril + .minijoc-rebost__carril { border-left:1px dashed #bd9b77; }
+.minijoc-rebost__carril[aria-pressed='true'] { background:#f3dbaa; }
+.minijoc-rebost__objecte { position:absolute; pointer-events:none; }
+.minijoc-rebost__carril .mascota { width:80%; height:auto; max-width:90px; pointer-events:none; }
+
+.minijoc-llums { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.minijoc-llums__boto {
+  display:grid;
+  gap:5px;
+  place-content:center;
+  justify-items:center;
+  min-height:105px;
+  padding:11px;
+  border:2px solid #806880;
+  border-radius:17px;
+  background:#f0c5d7;
+  color:#51324a;
+  font-weight:800;
+  touch-action:manipulation;
+}
+.minijoc-llums__boto--estrella { background:#f4d786; }
+.minijoc-llums__boto--aigua { background:#c3e6ee; }
+.minijoc-llums__boto--energia { background:#cbe3af; }
+.minijoc-llums__boto:disabled { opacity:.64; }
+.minijoc-llums__boto[data-encesa] {
+  opacity:1;
+  outline:3px solid #634365;
+  outline-offset:2px;
+  background:#fff0a8;
+}
+.minijoc-llums__boto[data-encesa] > svg { transform:scale(1.14); }
+
+.minijoc-circuit { position:relative; padding:0 26px; width:min(100%,385px); justify-self:center; }
+.minijoc-circuit__tauler { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; }
+.minijoc-circuit__entrada, .minijoc-circuit__sortida {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  width:25px;
+  height:25px;
+  color:#5b4736;
+}
+.minijoc-circuit__entrada { left:0; top:12%; translate:0 -50%; }
+.minijoc-circuit__sortida { right:0; bottom:12%; translate:0 50%; }
+.minijoc-circuit__peca {
+  --linia:#677085;
+  position:relative;
+  aspect-ratio:1;
+  min-width:0;
+  min-height:44px;
+  padding:0;
+  border:1px solid #869da7;
+  border-radius:7px;
+  background:#eff3e7;
+  touch-action:manipulation;
+}
+.minijoc-circuit__peca[data-encesa] { --linia:#276b55; background:#cbe8be; }
+.minijoc-circuit__peca:focus-visible { z-index:1; }
+.minijoc-circuit__linia { position:absolute; background:var(--linia); pointer-events:none; }
+.minijoc-circuit__linia--dalt { width:16%; height:58%; left:42%; top:0; }
+.minijoc-circuit__linia--baix { width:16%; height:58%; left:42%; bottom:0; }
+.minijoc-circuit__linia--esquerra { height:16%; width:58%; top:42%; left:0; }
+.minijoc-circuit__linia--dreta { height:16%; width:58%; top:42%; right:0; }
+
+.minijoc-orbita {
+  width:min(88%,295px,52svh);
+  aspect-ratio:1;
+  position:relative;
+  display:grid;
+  justify-self:center;
+  place-items:center;
+  isolation:isolate;
+  border:2px solid #65446c;
+  border-radius:50%;
+  color:#4f314e;
+  background:conic-gradient(from var(--inici-objectiu), #ffdc77 0deg var(--amplada-objectiu), #9274a9 var(--amplada-objectiu) 360deg);
+}
+.minijoc-orbita::before { position:absolute; content:''; inset:13%; z-index:-1; border-radius:50%; background:#f1e4ef; }
+.minijoc-orbita .mascota { width:50%; height:auto; }
+.minijoc-orbita__gir { position:absolute; inset:0; display:grid; justify-items:center; align-items:start; transform:rotate(var(--angle)); }
+.minijoc-orbita__gir > svg { transform:translateY(-12%); }

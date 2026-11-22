@@ -5,6 +5,9 @@ import { CLAU, esOberta, recuperaPartida, redueix } from './estat.js'
 import { Puzle, Vestíbul } from './Jocs.jsx'
 import { SobreRodes } from './SobreRodes.jsx'
 import { JocSalt } from './JocsSalt.jsx'
+import { JocNou } from './JocsNous.jsx'
+import { COST_JOC } from './cura.js'
+import { JOCS_NOUS } from './jocsNous.js'
 import { Ajustos, Armari, Botiga, Comunitat, Donacio, Habitacio, Objectius } from './Pantalles.jsx'
 import { aturaSons, sona } from './so.js'
 import { CelebracioNivell } from './Nivells.jsx'
@@ -12,7 +15,7 @@ import { EstatJoc } from './EstatJoc.jsx'
 import { SALES, useNavegacioLateral } from './navegacio.js'
 import './App.css'
 
-const vistes = ['habitacio', 'armari', 'botiga', 'jocs', 'social', 'objectius', 'apren', 'cursa', 'puzle', 'skyjump', 'waterhop', 'donacio', 'ajustos']
+const vistes = ['habitacio', 'armari', 'botiga', 'jocs', 'social', 'objectius', 'apren', 'donacio', 'ajustos', ...Object.keys(COST_JOC)]
 
 function vistaActual() {
   const id = window.location.hash.slice(1)
@@ -114,7 +117,7 @@ export default function App() {
   }
 
   const llico = LLICONS.find(l => l.id === detall && esOberta(partida.lliçons, l.id))
-  const minijoc = ['cursa', 'puzle', 'skyjump', 'waterhop'].includes(pagina)
+  const minijoc = Object.hasOwn(COST_JOC, pagina)
   const immersiva = minijoc || (pagina === 'llico' && Boolean(llico))
   let contingut
   switch (pagina) {
@@ -164,7 +167,9 @@ export default function App() {
         reinicia={() => { aturaSons(); accio({ tipus: 'reinicia' }); navega('habitacio') }}/>
       break
     default:
-      contingut = <Habitacio ref={casa} partida={partida} cuida={cuida} navega={navega} navegacio={navegacio.capcalera} rebostInicial={detall === 'rebost'}/>
+      contingut = Object.hasOwn(JOCS_NOUS, pagina)
+        ? <JocNou key={pagina} joc={pagina} partida={partida} accio={accio} iniciaJoc={iniciaJoc} descansa={aCasa} enrere={aJocs}/>
+        : <Habitacio ref={casa} partida={partida} cuida={cuida} navega={navega} navegacio={navegacio.capcalera} rebostInicial={detall === 'rebost'}/>
   }
 
   return <div className={'app app--' + pagina + (immersiva ? ' app--immersiva' : '')}>
