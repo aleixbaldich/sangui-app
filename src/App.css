@@ -579,19 +579,23 @@ body {
   top:144px;
   right:25px;
   z-index:3;
-  width:44px;
-  min-height:60px;
-  display:grid;
-  justify-items:center;
-  gap:4px;
-  border:0;
-  background:transparent;
-  color:inherit;
-  padding:0;
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  border:1px solid #8b2637;
+  border-radius:14px;
+  background:#fff4e4;
+  color:#812238;
+  padding:4px 8px;
+  font-size:.78rem;
 }
 
-.donacio-paret small {
-  font:500 .65rem var(--titol);
+.presentacio-joc {
+  align-self:center;
+  padding:12px;
+  font-size:.85rem;
+  font-weight:800;
 }
 
 .bombolla-text {
@@ -1800,25 +1804,48 @@ progress::-moz-progress-bar {
   color:#4c683a;
 }
 
-.objectius__enllacos {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  font-size:.8rem;
+.missio-donacio {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:start;
+  gap:12px;
+  padding:17px;
+  border-radius:19px;
+  background:#8d253c;
+  color:#fff6e5;
 }
 
-.objectius__enllacos button {
-  display:flex;
-  gap:4px;
+.missio-donacio h2 {
+  font-size:1.65rem;
+  margin-block:3px 5px;
+}
+
+.missio-donacio__etiqueta {
+  color:#ffd0cc;
+  font-size:.78rem;
+  font-weight:900;
+}
+
+.missio-donacio__accio {
+  display:inline-flex;
   align-items:center;
   min-height:44px;
-  padding:0;
+  margin-top:12px;
+  padding:6px 13px;
   border:0;
-  background:transparent;
-  color:inherit;
-  text-decoration:underline;
-  font-size:inherit;
+  border-radius:10px;
+  background:#fff6e5;
+  color:#7b2035;
+  font-weight:900;
+  text-decoration:none;
+}
+
+.missio-donacio__accio:hover {
+  background:#ffded1;
+}
+
+.missio-donacio__accio:focus-visible {
+  outline-color:#ffe58b;
 }
 
 .repte-premi {
@@ -1958,26 +1985,91 @@ progress::-moz-progress-bar {
   flex:1;
   display:flex;
   flex-direction:column;
-  align-items:center;
   gap:16px;
   padding:15px 34px 24px;
 }
 
-.donacio__targeta {
+.donacio-compte,.donacio-demo {
+  padding:16px;
+  border:1px solid #d3ac93;
+  border-radius:18px;
+  background:#fff6e7;
+}
+
+.donacio-compte,.donacio-demo__contingut {
+  display:grid;
+  gap:12px;
+}
+
+.donacio-compte h2 {
   display:flex;
-  flex-direction:column;
   align-items:center;
-  gap:17px;
-  width:100%;
+  gap:7px;
+  font-size:1.37rem;
 }
 
-.donacio__targeta>.etiqueta {
-  margin-bottom:24px;
+.donacio-compte form label {
+  display:block;
+  margin-bottom:5px;
+  font-size:.86rem;
+  font-weight:900;
 }
 
-.donacio__targeta>h2 {
-  font-size:1.55rem;
-  font-weight:500;
+.donacio-compte__formulari,.donacio-compte__enllacos {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:9px;
+}
+
+.donacio-compte input {
+  min-height:44px;
+  min-width:0;
+  flex:1 1 9ch;
+  padding:4px 7px;
+  border:1px solid #b28c78;
+  border-radius:8px;
+  color:inherit;
+  background:#fffdf6;
+}
+
+.donacio-compte__formulari .boto {
+  padding-inline:10px;
+}
+
+.donacio-compte__resultat {
+  display:grid;
+  padding:10px 13px;
+  background:#f7dfd8;
+  color:#6b2334;
+  border-radius:12px;
+}
+
+.donacio-compte__resultat strong {
+  font:600 1.3rem var(--titol);
+}
+
+.donacio-compte__enllacos,.donacio-compte__nota,.donacio__avis {
+  font-size:.86rem;
+}
+
+.donacio-compte__enllacos,.donacio-compte__esborra {
+  font-weight:800;
+}
+
+.donacio-compte__esborra {
+  justify-self:start;
+}
+
+.donacio-demo summary {
+  padding-block:10px;
+  cursor:pointer;
+  font-weight:900;
+}
+
+.donacio-demo__contingut {
+  justify-items:center;
+  padding-top:10px;
   text-align:center;
 }
 
@@ -2004,12 +2096,6 @@ progress::-moz-progress-bar {
 
 .donacio .formulari {
   margin-top:13px;
-}
-
-.donacio>a,.donacio__avis {
-  font-size:.73rem;
-  text-align:center;
-  color:#806447;
 }
 
 .formulari {
@@ -2282,9 +2368,25 @@ progress::-moz-progress-bar {
   min-height:44px;
   display:inline-flex;
   align-items:center;
-  padding:5px 10px;
-  color:#79603f;
+  gap:7px;
+  padding:5px 12px;
+  border-radius:12px;
   font-weight:800;
+  text-decoration:none;
+}
+
+.compartir__whatsapp {
+  color:#135a38;
+  background:#d9f4e3;
+}
+
+.compartir__x {
+  color:#fff;
+  background:#242124;
+}
+
+.compartir__xarxes a:hover {
+  text-decoration:underline;
 }
 
 .compartir__estat {
@@ -2580,13 +2682,6 @@ progress::-moz-progress-bar {
   }
   .donacio {
     padding-inline:28px;
-  }
-  .donacio__targeta>svg {
-    width:115px;
-    height:115px;
-  }
-  .donacio__targeta>h2 {
-    font-size:1.4rem;
   }
   .tauler {
     gap:8px;

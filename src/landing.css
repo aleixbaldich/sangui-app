@@ -1,0 +1,57 @@
+body { background:#fff4e6; color:#382025; }
+.ample { width:min(1120px, 100% - 64px); margin-inline:auto; }
+.portada-cap { min-height:81px; display:flex; justify-content:space-between; align-items:center; gap:20px; border-bottom:1px solid #e5cfc3; }
+.portada-marca { display:inline-flex; align-items:center; gap:7px; font:650 2rem var(--titol); text-decoration:none; color:#782538; }
+.portada-cap nav { display:flex; align-items:center; gap:25px; }
+.portada-cap nav a { font-weight:900; color:#6e2338; text-decoration:none; }
+.portada-cap nav a:hover { text-decoration:underline; }
+.cap-juga { border:1px solid #b87a7f; border-radius:13px; padding:9px 14px; text-align:center; }
+.portada { display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:48px; padding-block:68px 76px; }
+.portada-context { color:#8d273a; font-size:.94rem; font-weight:900; }
+.portada h1 { margin-block:15px 22px; font-size:clamp(3.05rem, 5.1vw, 4.8rem); line-height:1.02; letter-spacing:-.038em; }
+.portada h1 em { color:#a52b43; font-style:normal; }
+.portada-resum { max-width:40ch; font-size:clamp(1.05rem, 1.5vw, 1.25rem); }
+.portada-accions { display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:26px; }
+.portada-boto { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:8px 18px; border-radius:13px; background:#8b263c; color:#fff9ef; text-align:center; text-decoration:none; font-weight:900; }
+.portada-boto:hover { background:#6c1c32; }
+.portada-enllac { font-weight:900; text-underline-offset:4px; }
+.portada-escena { position:relative; min-width:0; aspect-ratio:1.06; display:grid; place-items:center; isolation:isolate; overflow:hidden; border-radius:48% 48% 23px 23px; color:#ffcfb8; background:#772038; }
+.portada-orbita { position:absolute; width:79%; aspect-ratio:1; border:2px dashed #d98490; border-radius:50%; opacity:.85; }
+.portada-escena .mascota { z-index:1; width:77%; max-width:390px; height:auto; transform:rotate(-6deg); }
+.portada-escena > :is(.portada-cor,.portada-estrella,.portada-aigua) { position:absolute; z-index:2; }
+.portada-cor { top:22%; left:14%; transform:rotate(-17deg); }
+.portada-estrella { top:21%; right:13%; transform:rotate(13deg); }
+.portada-aigua { right:14%; bottom:23%; transform:rotate(15deg); }
+.portada-terra { position:absolute; bottom:11%; width:49%; height:5%; border-radius:50%; background:#581326; }
+.portada-com { background:#efdce7; padding-block:49px 56px; }
+.portada h2,.portada-com h2,.portada-donacio h2 { font-size:clamp(2.1rem, 4vw, 3rem); }
+.portada-activitats { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:26px; }
+.portada-activitats article { display:grid; align-content:start; gap:10px; padding-inline:27px; border-left:1px solid #c59aac; }
+.portada-activitats article:first-child { padding-left:0; border:0; }
+.portada-activitats article:last-child { padding-right:0; }
+.portada-activitats svg { width:64px; height:57px; }
+.portada-activitats h3 { font-size:1.4rem; }
+.portada-activitats a { font-weight:900; text-underline-offset:3px; }
+.portada-donacio { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:24px; padding-block:56px; }
+.portada-donacio p { margin-top:9px; max-width:52ch; }
+.portada-peu { display:flex; gap:16px; align-items:baseline; padding-block:23px; border-top:1px solid #e4cbbf; color:#633e47; }
+.portada-peu span { font:650 1.25rem var(--titol); }
+
+@media(max-width:780px) {
+  .ample { width:calc(100% - 42px); }
+  .portada { grid-template-columns:1fr; gap:35px; padding-block:42px; }
+  .portada-escena { width:min(100%, 480px); justify-self:center; }
+  .portada-activitats { grid-template-columns:1fr; gap:20px; }
+  .portada-activitats article { padding:18px 0 0; border:0; border-top:1px solid #c59aac; }
+  .portada-activitats article:first-child { padding:0; }
+  .portada-donacio { grid-template-columns:auto 1fr; gap:14px; padding-block:39px; }
+  .portada-donacio > svg { width:53px; height:53px; }
+  .portada-donacio .portada-boto { grid-column:2; justify-self:start; }
+}
+
+@media(max-width:430px) {
+  .ample { width:calc(100% - 32px); }
+  .portada-cap { min-height:66px; }
+  .cap-descobreix { display:none; }
+  .portada h1 { font-size:clamp(2.65rem, 12vw, 3.1rem); }
+}
