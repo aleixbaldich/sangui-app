@@ -1,3 +1,6 @@
+import { triaAmbLlavor as tria } from './atzarJoc.js'
+import { iniciaJocLogic, JOCS_LOGICA, jugaJocLogic } from './jocsLogica.js'
+
 export const JOCS_NOUS = {
   rebostexpress: {
     nom: 'Rebost exprés', unitat: 'provisions', maxim: 16, gotes: 2, xp: 1,
@@ -15,6 +18,7 @@ export const JOCS_NOUS = {
     nom: 'Òrbita estel·lar', unitat: 'estrelles', maxim: 12, gotes: 2, xp: 1,
     instruccions: 'Atrapa l’estrella quan passi per la zona daurada. A cada encert girarà més de pressa. Pots fallar tres vegades.',
   },
+  ...JOCS_LOGICA,
 }
 
 export const IDS_JOCS_NOUS = Object.keys(JOCS_NOUS)
@@ -23,12 +27,6 @@ export const MIDA_CIRCUIT = 4
 export const COSTATS = ['dalt', 'dreta', 'baix', 'esquerra']
 const DARRERA_PECA = MIDA_CIRCUIT ** 2 - 1
 const TEMPS_SIMBOL = 0.8
-
-function tria(llavor, index, limit) {
-  const a = Math.imul(llavor ^ Math.imul(index + 1, 0x9e3779b9), 0x85ebca6b)
-  const b = Math.imul(a ^ (a >>> 13), 0xc2b2ae35)
-  return Math.floor(((b ^ (b >>> 16)) >>> 0) / 2 ** 32 * limit)
-}
 
 export function premiMinijoc(joc, punts) {
   const { gotes, xp } = JOCS_NOUS[joc]
@@ -156,6 +154,8 @@ export function iniciaMinijoc(joc, id, llavor) {
       return { ...estat, peces: taulerCircuit(llavor, 0), moviments: 26, resolt: false }
     case 'orbitaestellar':
       return { ...estat, angle: 0, objectiu: 50 + tria(llavor, 0, 260), torn: 0, vides: 3, encert: null }
+    default:
+      return iniciaJocLogic(estat)
   }
 }
 
@@ -178,5 +178,6 @@ export function jugaMinijoc(estat, boto) {
       ? { ...estat, peces: taulerCircuit(estat.llavor, estat.punts), moviments: 26 - 2 * estat.punts, resolt: false }
       : tornarAGirar(estat, boto)
     case 'orbitaestellar': return capturarEstrella(estat)
+    default: return jugaJocLogic(estat, boto)
   }
 }

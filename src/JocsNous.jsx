@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Icona, Mascota } from './Art.jsx'
 import { AvisJoc, Boto, Capcalera, Resultat } from './Interficie.jsx'
 import { potJugar } from './cura.js'
+import { ArtJocLogic, Camins, Mosaic, Sudoku } from './JocsLogica.jsx'
+import { JOCS_LOGICA } from './jocsLogica.js'
 import { avancaMinijoc, COSTATS, iniciaMinijoc, JOCS_NOUS, jugaMinijoc, llargadaCodi, llumActiva, margeOrbita,
   MIDA_CIRCUIT, objectesRebost, premiMinijoc, puntsConnectats, SIMBOLS_LLUM, tempsCaiguda } from './jocsNous.js'
 import './jocsNous.css'
@@ -71,7 +73,8 @@ function Orbita({ estat, aspecte, juga }) {
   </>
 }
 
-const taulers = { rebostexpress: Rebost, codidellums: Llums, circuitdellum: Circuit, orbitaestellar: Orbita }
+const taulers = { rebostexpress: Rebost, codidellums: Llums, circuitdellum: Circuit, orbitaestellar: Orbita,
+  caminsdecolors: Camins, sudoku: Sudoku, mosaiclliscant: Mosaic }
 const missatgesFinal = {
   rebostexpress: 'El rebost ja és ple.', codidellums: 'Has recordat els quatre codis.',
   circuitdellum: 'Has encès les tres estrelles.', orbitaestellar: 'Has atrapat totes les estrelles.',
@@ -83,7 +86,7 @@ export function JocNou({ joc, partida, iniciaJoc, accio, descansa, enrere }) {
   const dades = JOCS_NOUS[joc]
   const Tauler = taulers[joc]
   const actiu = Boolean(estat && !estat.final)
-  const anima = actiu && joc !== 'circuitdellum' && (joc !== 'codidellums' || estat.fase === 'mostra')
+  const anima = actiu && (joc === 'rebostexpress' || joc === 'orbitaestellar' || (joc === 'codidellums' && estat.fase === 'mostra'))
 
   function comenca() {
     const id = `${joc}:${globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random()}`
@@ -137,7 +140,7 @@ export function JocNou({ joc, partida, iniciaJoc, accio, descansa, enrere }) {
     const completat = estat.punts === dades.maxim
     const recordNou = estat.punts > estat.recordInicial
     contingut = <Resultat titol={`${estat.punts}/${dades.maxim} ${dades.unitat}`} aspecte={partida.aspecte} encert={estat.punts > 0}
-      etiqueta={completat ? 'Repte completat' : 'Fi de la partida'} text={completat ? missatgesFinal[joc] : recordNou ? 'Nou rècord!' : undefined}
+      etiqueta={completat ? 'Repte completat' : 'Fi de la partida'} text={completat ? dades.missatgeFinal ?? missatgesFinal[joc] : recordNou ? 'Nou rècord!' : undefined}
       premi={premi.gotes} experiencia={premi.experiencia}
       assoliment={recordNou ? `He aconseguit ${estat.punts}/${dades.maxim} ${dades.unitat} al minijoc ${dades.nom} de Sangui!` : undefined}>
       {avis}
@@ -162,6 +165,7 @@ export function JocNou({ joc, partida, iniciaJoc, accio, descansa, enrere }) {
 }
 
 export function ArtJocNou({ joc }) {
+  if (Object.hasOwn(JOCS_LOGICA, joc)) return <ArtJocLogic joc={joc}/>
   const icones = {
     rebostexpress: ['ampolla', 'entrepa', 'menjar'], codidellums: SIMBOLS_LLUM,
     circuitdellum: ['energia', 'estrella'], orbitaestellar: ['estrella', 'nit'],

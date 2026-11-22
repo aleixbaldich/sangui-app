@@ -56,6 +56,9 @@ La [landing del projecte](landing.html) es pot obrir amb `/landing.html`. El joc
 - A **Circuit de llum**, gira les peces del tauler per fer arribar l’energia del llamp a l’estrella. Tens un límit de girs a cada tauler.
 - A **Òrbita estel·lar**, prem quan l’estrella entri a la zona daurada. Es mou més ràpid a cada encert.
 - Els quatre minijocs guarden el rècord i afegeixen gotes i XP en funció del resultat. Pots posar-los en pausa i compartir el resultat quan fas un rècord nou.
+- A **Camins de colors**, uneix símbols iguals arrossegant el dit o tocant les caselles. Completa tres taulers de 4 × 4, 5 × 5 i 6 × 6. Els camins han d’ocupar totes les caselles sense creuar-se.
+- El **Sudoku** genera una graella de 9 × 9 amb solució única. Toca una casella i escriu el número amb el teclat de pantalla o les tecles 1–9. Les caselles repetides es marquen i les pistes inicials són fixes.
+- A **Mosaic lliscant**, toca una peça al costat del buit per ordenar dos taulers de 3 × 3 i un de 4 × 4. Els taulers es barregen amb moviments vàlids.
 - Vota un personatge fictici a la passarel·la i comprova el recompte.
 - Prova el registre simulat d’una donació amb el codi `SANGUI-DEMO`. Dona 1.500 gotes i equipa una insígnia exclusiva, una sola vegada. Les partides amb una donació registrada abans de l’actualització reben el premi en carregar-se.
 - Completa els objectius solidaris a **Reptes**. Resoldre un dubte amb informació oficial dona 125 gotes, compartir una campanya en dona 150, convidar algú en dona 200, ajudar a preparar una visita en dona 250, acompanyar algú en dona 300 i organitzar una visita en grup en dona 400. Cada premi es recull una vegada amb confirmació.
