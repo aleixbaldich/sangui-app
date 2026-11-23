@@ -46,7 +46,14 @@ const simbols = {
   capa: <><path d="M8 4h8l7 16-7-1-4 3-4-3-7 1Z" fill="#d84f61"/><path d="M8 5q4 5 8 0m-8 7-2 5m10-5 2 5" stroke="#ffb1aa"/><circle cx="12" cy="8" r="2" fill="#ffda69"/></>,
   bosc: <><path d="M2 21h20" stroke="#7f6242"/><path d="m7 2-6 12h4l-4 5h12l-4-5h4Zm11 4-5 10h3l-3 4h10l-3-4h3Z" fill="#5ba67a"/></>,
   platja: <><circle cx="18" cy="6" r="4" fill="#ffcf68"/><path d="M1 17q5-3 11 0t11 0v6H1Z" fill="#f3cb8d"/><path d="m6 19 1-12m0 0q-7-6-7 1m7-1q4-7 8-2m-8 2q6-1 7 5" stroke="#438d68" strokeWidth="2.5"/></>,
+  muntanya: <><path d="M1 20 8 8l7 12Z" fill="#5c7a94"/><path d="M8 8 6 12l2 1 2-2 1 2 2-1Z" fill="#fff"/><path d="M11 20 17 5l6 15Z" fill="#47627a"/><path d="M17 5l-2 4 2 1 2-1 1 2 2-1Z" fill="#fff"/></>,
   nit: <><path d="M16 2a9 9 0 1 0 6 13A9 9 0 0 1 16 2Z" fill="#ffe6a0"/><path d="m18 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#ddbcf2"/></>,
+  ulleresdesol: <><path d="M3 10h8l-1 5q-3 2-6 0Z" fill="#303545"/><path d="M13 10h8l-1 5q-3 2-6 0Z" fill="#303545"/><path d="M11 11h2M2 10l2 1m18-1-2 1"/><path d="M4 11l2 3m10-3 2 3" stroke="#7786a5"/></>,
+  ullerescor: <><path d="M7 16 3 11c-2-2-1-5 2-5 2 0 3 1 4 2 1-1 2-2 4-2 3 0 4 3 2 5Zm10 0-4-5c-2-2-1-5 2-5 2 0 3 1 4 2 1-1 2-2 4-2 3 0 4 3 2 5Z" fill="#f4435b"/><path d="M10 11h4M1 10l2 1m20-1-2 1"/></>,
+  antifas: <path d="M2 11c3-4 6-4 10-2 4-2 7-2 10 2 1 4-1 6-4 5-4-1-6-3-6-3s-2 2-6 3c-3 1-5-1-4-5Z" fill="#3a5180"/>,
+  boina: <><ellipse cx="12" cy="13" rx="10" ry="4" fill="#cf703a"/><path d="M12 9V7" stroke="#683416" strokeWidth="2"/><path d="M5 14q7 4 14 0" fill="none" stroke="#7b3915"/></>,
+  auriculars: <><path d="M5 13C4 6 8 3 12 3s8 3 7 10" fill="none" stroke="#33425b" strokeWidth="2.5"/><rect x="3" y="11" width="4" height="8" rx="2" fill="#4ec3e0"/><rect x="17" y="11" width="4" height="8" rx="2" fill="#4ec3e0"/></>,
+  barretpirata: <><path d="M3 17C4 11 8 7 12 7s8 4 9 10q-4-3-9-3t-9 3Z" fill="#353047"/><circle cx="12" cy="11" r="2" fill="#ffd15c"/></>,
 }
 
 export function Icona({ nom, mida = 24, className }) {
@@ -191,6 +198,25 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '', c
         <circle r="4.5" fill="#ffdb6d" stroke="#b08136"/>
       </g>)}
     </g>}
+    {aspecte.cap === 'boina' && <g stroke="#562c16" strokeWidth="3.4" strokeLinejoin="round">
+      <ellipse cx="106" cy="62" rx="56" ry="22" transform="rotate(-12 106 62)" fill="#c96d3b"/>
+      <path d="M62 67c10 11 38 18 72 13" fill="none" stroke="#87401c" strokeWidth="3.2"/>
+      <path d="M101 40v-8" fill="none" stroke="#562c16" strokeWidth="3" strokeLinecap="round"/>
+    </g>}
+    {aspecte.cap === 'auriculars' && <g stroke="#1d2636" strokeWidth="3.5" strokeLinejoin="round">
+      <path d="M52 110C48 55 72 32 110 32s62 23 58 78" fill="none" strokeWidth="6" stroke="#2a374d"/>
+      <path d="M75 36q35-8 70 0" fill="none" stroke="#4ec3e0" strokeWidth="4" strokeLinecap="round"/>
+      <rect x="36" y="94" width="20" height="34" rx="9" fill="#3b4d6b"/>
+      <rect x="164" y="94" width="20" height="34" rx="9" fill="#3b4d6b"/>
+      <circle cx="46" cy="111" r="5" fill="#4ec3e0" stroke="none"/>
+      <circle cx="174" cy="111" r="5" fill="#4ec3e0" stroke="none"/>
+    </g>}
+    {aspecte.cap === 'barretpirata' && <g stroke="#1a1824" strokeWidth="3.5" strokeLinejoin="round">
+      <path d="M42 84C46 52 75 30 110 30s64 22 68 54q-34-14-68-14t-68 14Z" fill="#2d283e"/>
+      <path d="M46 80q32-12 64-12t64 12" fill="none" stroke="#ffd15c" strokeWidth="3"/>
+      <circle cx="110" cy="52" r="7" fill="#ffd15c"/>
+      <path d="M110 48c-2 2-3 4-3 5a3 3 0 0 0 6 0c0-1-1-3-3-5Z" fill="#d93644" stroke="none"/>
+    </g>}
     {aspecte.ulls === 'ulleresrodones' && <g stroke="#3a3953" strokeWidth="3.3" fill="#d0edf4" fillOpacity=".28">
       <circle cx="81" cy="113" r="20"/><circle cx="139" cy="113" r="20"/>
       <path d="M101 109q9-9 18 0m-58-3-8-4m106 4 8-4" fill="none"/>
@@ -200,6 +226,23 @@ export function Mascota({ aspecte = {}, cansat = false, estat, className = '', c
       <path d="m80 91 7 13 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Zm60 0 7 13 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z" fill="#9e61b4"/>
       <path d="M101 109h18m-65-3 6 2m100 0 7-4" fill="none"/>
       <path d="m74 106 10 10m50-10 10 10" fill="none" stroke="#efc8f5" strokeWidth="3"/>
+    </g>}
+    {aspecte.ulls === 'ulleresdesol' && <g stroke="#1a1c24" strokeWidth="3.2" strokeLinejoin="round">
+      <path d="M57 101h46l-4 22q-19 6-38 0Z" fill="#232733"/>
+      <path d="M117 101h46l-4 22q-19 6-38 0Z" fill="#232733"/>
+      <path d="M103 103h14m-61 0-7-4m107 4 7-4" fill="none"/>
+      <path d="M63 105l8 12m60-12 8 12" fill="none" stroke="#67738f" strokeWidth="2.2" strokeLinecap="round" opacity=".7"/>
+    </g>}
+    {aspecte.ulls === 'ullerescor' && <g stroke="#5c1020" strokeWidth="3" strokeLinejoin="round">
+      <path d="M81 127 65 110c-6-6-3-15 5-16 6-1 10 3 11 6 1-3 5-7 11-6 8 1 11 10 5 16Z" fill="#f4435b" fillOpacity=".85"/>
+      <path d="M139 127 123 110c-6-6-3-15 5-16 6-1 10 3 11 6 1-3 5-7 11-6 8 1 11 10 5 16Z" fill="#f4435b" fillOpacity=".85"/>
+      <path d="M98 107q12-3 24 0m-63 0-6-3m75 3 6-3" fill="none"/>
+      <path d="M69 105q3-4 6-2m58 2q3-4 6-2" fill="none" stroke="#ffc0cb" strokeWidth="2"/>
+    </g>}
+    {aspecte.ulls === 'antifas' && <g stroke="#182747" strokeWidth="3.2" strokeLinejoin="round">
+      <path d="M51 113c12-16 28-15 48-7 6 3 16 3 22 0 20-8 36-9 48 7 3 15-4 25-18 20-15-5-22-12-41-12s-26 7-41 12c-14 5-21-5-18-20Z" fill="#2c4270"/>
+      <ellipse cx="81" cy="115" rx="14" ry="10" fill="#fff7f2" stroke="#182747" strokeWidth="2.5"/>
+      <ellipse cx="139" cy="115" rx="14" ry="10" fill="#fff7f2" stroke="#182747" strokeWidth="2.5"/>
     </g>}
     {aspecte.ulls === 'ulleres' && <g transform="translate(0 -12)" stroke="#24222e" strokeWidth="3.4" strokeLinejoin="round"><path d="M54 114q18-7 39-4l15 5 15-5q24-4 45 2l-1 5-4 2c-1 11-4 21-17 23-16 4-27-4-31-17-2-5-10-5-12 0-4 13-12 20-28 17-13-2-16-12-17-23l-4-2z" fill="#2a3448"/><path d="m68 118 10 12m1-14 11 11m39-10 11 12m1-15 10 10" fill="none" stroke="#7991a5" strokeWidth="2.2" opacity=".76"/></g>}
     {consum && <Consumir key={consum.torn} producte={consum}/>}
@@ -223,6 +266,18 @@ const decorats = {
     <path d="M0 181q70-18 150 0t210-3v62H0Z" fill="#f2ce9c"/>
     <path d="m47 184 8-103" fill="none" stroke="#a97b53" strokeWidth="9"/>
     <path d="M55 82Q15 47 0 79q27-9 55 3-7-46 29-39-26 12-29 39 31-35 60-2-34-8-60 2 33 2 37 32-21-21-37-32Z" fill="#4e9b76"/>
+  </>,
+  muntanya: <>
+    <path d="M0 160q60-20 120 0t120-10 120 10v80H0Z" fill="#8ca870"/>
+    <g stroke="#395268" strokeWidth="2.5" strokeLinejoin="round">
+      <path d="M20 175 95 62l65 113Z" fill="#5c7a94"/>
+      <path d="M95 62 76 92l19 8 15-12 11 14 15-10-26-30Z" fill="#eaf4fb"/>
+      <path d="M140 180 235 45l80 135Z" fill="#4a667e"/>
+      <path d="M235 45l-24 38 22 10 19-14 16 16 18-12-27-38Z" fill="#ffffff"/>
+      <path d="M280 185 330 98l40 87Z" fill="#53728b"/>
+      <path d="M330 98l-14 24 14 6 12-8 10 10 8-8-16-24Z" fill="#eaf4fb"/>
+    </g>
+    <path d="M0 205q80-18 170 0t190-6v41H0Z" fill="#6e8f52"/>
   </>,
   nit: <>
     <path d="M300 27a29 29 0 1 0 24 42 29 29 0 0 1-24-42Z" fill="#ffe4a6"/>

@@ -2,7 +2,8 @@ import { useRef } from 'react'
 
 export const SALES = [
   { id: 'armari', nom: 'Armari' },
-  { id: 'botiga', nom: 'Botiga' },
+  { id: 'botiga', nom: 'Tenda de roba' },
+  { id: 'mercat', nom: 'Mercat' },
   { id: 'habitacio', nom: 'Casa' },
   { id: 'jocs', nom: 'Jocs' },
   { id: 'objectius', nom: 'Reptes' },

@@ -8,17 +8,18 @@ import { JocSalt } from './JocsSalt.jsx'
 import { JocNou } from './JocsNous.jsx'
 import { COST_JOC } from './cura.js'
 import { JOCS_NOUS } from './jocsNous.js'
-import { Ajustos, Armari, Botiga, Comunitat, Donacio, Habitacio, Objectius } from './Pantalles.jsx'
+import { Ajustos, Armari, Comunitat, Donacio, Habitacio, Objectius, PantallaMercat, TendaRoba } from './Pantalles.jsx'
 import { aturaSons, sona } from './so.js'
 import { CelebracioNivell } from './Nivells.jsx'
 import { EstatJoc } from './EstatJoc.jsx'
 import { SALES, useNavegacioLateral } from './navegacio.js'
 import './App.css'
 
-const vistes = ['habitacio', 'armari', 'botiga', 'jocs', 'social', 'objectius', 'apren', 'donacio', 'ajustos', ...Object.keys(COST_JOC)]
+const vistes = ['habitacio', 'armari', 'botiga', 'mercat', 'rebost', 'roba', 'tenda', 'jocs', 'social', 'objectius', 'apren', 'donacio', 'ajustos', ...Object.keys(COST_JOC)]
 
 function vistaActual() {
-  const id = window.location.hash.slice(1)
+  const hash = window.location.hash.slice(1)
+  const id = hash === 'roba' || hash === 'tenda' ? 'botiga' : hash === 'rebost' ? 'mercat' : hash
   if (vistes.includes(id) || /^(llico|armari|habitacio)\/[a-z]+$/.test(id) || id === 'donacio/reptes' || id === 'donacio/demo') return id
   return 'habitacio'
 }
@@ -120,10 +121,17 @@ export default function App() {
     case 'armari':
       contingut = <Armari key={vista} partida={partida} desa={desaAspecte} enrere={aCasa} inicial={detall} navegacio={navegacio.capcalera}/>
       break
+    case 'mercat':
+    case 'rebost':
+      contingut = <PantallaMercat partida={partida} enrere={aCasa} navegacio={navegacio.capcalera}
+        compraCura={id => cuida('compraCura', id)} jocs={aJocs}/>
+      break
     case 'botiga':
-      contingut = <Botiga partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} compra={id => accio({ tipus: 'compra', id })}
+    case 'roba':
+    case 'tenda':
+      contingut = <TendaRoba partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} compra={id => accio({ tipus: 'compra', id })}
         prova={id => navega('armari/' + id)} equipa={peca => desaAspecte({ ...partida.aspecte, [peca.ranura]: peca.id })}
-        registraDonacio={a('donacio/demo')} compraCura={id => cuida('compraCura', id)} jocs={aJocs}/>
+        registraDonacio={a('donacio/demo')}/>
       break
     case 'jocs':
       contingut = <Vestíbul partida={partida} enrere={aCasa} navega={navega} navegacio={navegacio.capcalera}/>
@@ -167,7 +175,7 @@ export default function App() {
 
   return <div className={'app app--' + pagina + (immersiva ? ' app--immersiva' : '')}>
     {!minijoc && <EstatJoc key={pagina} partida={partida} botiga={a('botiga')} ajustos={a('ajustos')}
-      rebost={() => pagina === 'habitacio' ? casa.current?.obreRebost() : navega('habitacio/rebost')} canviaSons={canviaSons}/>}
+      rebost={() => pagina === 'habitacio' ? casa.current?.obreRebost() : navega('mercat')} canviaSons={canviaSons}/>}
     <main key={'pantalla/' + vista} className={'pantalla' + (navegacio.capcalera ? ' pantalla--lateral' : '') + (entrada ? ' pantalla--entra-' + (entrada > 0 ? 'dreta' : 'esquerra') : '')}
       {...navegacio.gestos}>{contingut}</main>
     <CelebracioNivell partida={partida} accepta={() => accio({ tipus: 'nivellVist' })}/>

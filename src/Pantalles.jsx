@@ -163,8 +163,18 @@ export function Armari({ partida, desa, enrere, inicial, navegacio }) {
   </>
 }
 
-export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere, compraCura, jocs, navegacio }) {
-  const [seccio, posaSeccio] = useState('cures')
+export function PantallaMercat({ partida, compraCura, jocs, enrere, navegacio }) {
+  return <>
+    <Capcalera titol="Mercat" enrere={enrere} navegacio={navegacio} ajuda="Compra aigua, menjar i begudes energètiques amb sang virtual per omplir el rebost. Pots donar-les a en Sangui des de Casa."/>
+    <div className="rebost__pantalla">
+      <Rebost partida={partida} compra={compraCura} jocs={jocs} saldo={false}/>
+    </div>
+  </>
+}
+
+export const PantallaRebost = PantallaMercat
+
+export function TendaRoba({ partida, compra, equipa, prova, registraDonacio, enrere, navegacio }) {
   const [proposta, posaProposta] = useState(null)
   const [missatge, posaMissatge] = useState('')
   const [categoria, posaCategoria] = useState('Caps')
@@ -175,13 +185,8 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
     posaProposta(null)
   }
   return <>
-    <Capcalera titol="Botiga" enrere={enrere} navegacio={navegacio} ajuda="Les cures es compren amb sang virtual i es guarden al rebost. Dona-les a en Sangui des de Casa. A Estil hi trobaràs els accessoris; alguns necessiten un nivell més alt."/>
+    <Capcalera titol="Tenda de roba" enrere={enrere} navegacio={navegacio} ajuda="Descobreix accessoris i roba amb sang virtual per personalitzar en Sangui. Trobaràs peces per al cap, ulleres, roba i fons; alguns necessiten un nivell més alt."/>
     <div className="botiga__contingut">
-      <div className="botiga__seccions" aria-label="Seccions de la botiga">
-        <button type="button" aria-pressed={seccio === 'cures'} onClick={() => posaSeccio('cures')}><Icona nom="menjar"/>Cures</button>
-        <button type="button" aria-pressed={seccio === 'estil'} onClick={() => posaSeccio('estil')}><Icona nom="dessuadora"/>Estil</button>
-      </div>
-      {seccio === 'cures' ? <Rebost partida={partida} compra={compraCura} jocs={jocs} saldo={false}/> : <>
       <Pestanyes categoria={categoria} canvia={posaCategoria}/>
       {missatge && <p className="nota nota--be" role="status">{missatge}</p>}
       <div className="productes">
@@ -200,7 +205,6 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
           </article>
         })}
       </div>
-      </>}
     </div>
     {proposta && <Dialeg titol={'Comprar ' + proposta.nom} tanca={() => posaProposta(null)}>
       <Icona nom={proposta.id} mida={63}/>
@@ -210,6 +214,8 @@ export function Botiga({ partida, compra, equipa, prova, registraDonacio, enrere
     </Dialeg>}
   </>
 }
+
+export const Botiga = TendaRoba
 
 export function Comunitat({ partida, vota, enrere, navegacio }) {
   const [comparteix, posaComparteix] = useState(false)

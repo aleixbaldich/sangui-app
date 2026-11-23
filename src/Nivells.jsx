@@ -57,7 +57,7 @@ function AvisPujada({ nivell, anterior, accepta }) {
   return <Dialeg titol="Has pujat de nivell!" className="dialeg-nivell celebracio-nivell" tanca={accepta}>
     <div className="nivell-medalla"><Icona nom="estrella" mida={94}/><strong>{nivell}</strong></div>
     <h3>Nivell {nivell}</h3>
-    {desbloquejades.length > 0 && <><p>Nous accessoris a la botiga</p><AccessorisNivell peces={desbloquejades}/></>}
+    {desbloquejades.length > 0 && <><p>Nous accessoris a la tenda de roba</p><AccessorisNivell peces={desbloquejades}/></>}
     <Boto onClick={accepta}>Genial!</Boto>
   </Dialeg>
 }

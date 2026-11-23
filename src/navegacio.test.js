@@ -5,7 +5,11 @@ import { direccioDelGest, salaVeina } from './navegacio.js'
 test('la fila comença a Armari, passa per Casa i acaba a Social sense donar la volta', () => {
   assert.equal(salaVeina('armari', -1), undefined)
   assert.equal(salaVeina('armari', 1)?.id, 'botiga')
-  assert.equal(salaVeina('habitacio', -1)?.id, 'botiga')
+  assert.equal(salaVeina('botiga', -1)?.id, 'armari')
+  assert.equal(salaVeina('botiga', 1)?.id, 'mercat')
+  assert.equal(salaVeina('mercat', -1)?.id, 'botiga')
+  assert.equal(salaVeina('mercat', 1)?.id, 'habitacio')
+  assert.equal(salaVeina('habitacio', -1)?.id, 'mercat')
   assert.equal(salaVeina('habitacio', 1)?.id, 'jocs')
   assert.equal(salaVeina('jocs', 1)?.id, 'objectius')
   assert.equal(salaVeina('objectius', 1)?.id, 'social')
