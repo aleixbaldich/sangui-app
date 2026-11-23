@@ -16,7 +16,7 @@ const ranures = ['cap', 'ulls', 'esquena', 'fons', 'pit', 'roba']
 const limita = (x) => Math.max(0, Math.min(100, x))
 const enter = (x, defecte = 0) => Number.isSafeInteger(x) && x >= 0 ? x : defecte
 const nivell = (x, defecte) => Number.isFinite(x) ? limita(x) : defecte
-const partidesPerJoc = [...Object.keys(PREMIS_JOC), ...IDS_JOCS_NOUS]
+const partidesPerJoc = Object.keys({ ...PREMIS_JOC, ...JOCS_NOUS })
 const idMinijocValid = (joc, id) => typeof id === 'string' && id.startsWith(joc + ':') && id.length > joc.length + 1
 
 export function partidaNova() {
@@ -81,7 +81,7 @@ export function recuperaPartida(magatzem) {
       jocs: Object.fromEntries(partidesPerJoc.map(joc => [joc, enter(guardat.jocs?.[joc])])),
       records: { skyjump: guardat.versioSkyJump === 2 ? enter(guardat.records?.skyjump) : 0,
         waterhop: enter(guardat.records?.waterhop),
-        ...Object.fromEntries(IDS_JOCS_NOUS.map(joc => [joc, Math.min(JOCS_NOUS[joc].maxim, enter(guardat.records?.[joc]))])) },
+        ...Object.fromEntries(IDS_JOCS_NOUS.map(joc => [joc, enter(guardat.records?.[joc])])) },
       experienciaSkyJump: guardat.versioSkyJump === 2 ? enter(guardat.experienciaSkyJump)
         : enter(guardat.jocs?.skyjump) * XP_JOC.skyjump,
       experienciaWaterHop: guardat.versioWaterHop === 2 ? enter(guardat.experienciaWaterHop)
@@ -169,16 +169,6 @@ export function redueix(estat, accio) {
           ultimaAlegria: puntuacio >= notaMinima(llico) ? (accio.ara ?? Date.now()) : estat.cura.ultimaAlegria },
       }, novaSuperada ? XP_LLICO : 0)
     }
-    case 'premiJoc': {
-      const premi = PREMIS_JOC[accio.joc]
-      if (['skyjump', 'waterhop'].includes(accio.joc) || !premi || !accio.id || estat.partidesPremiades.includes(accio.id)) return estat
-      return afegeixExperiencia({
-        ...estat, gotes: estat.gotes + premi,
-        cura: { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() },
-        jocs: { ...estat.jocs, [accio.joc]: estat.jocs[accio.joc] + 1 },
-        partidesPremiades: [...estat.partidesPremiades.slice(-39), accio.id],
-      }, XP_JOC[accio.joc])
-    }
     case 'resultatSalt': {
       const cel = accio.joc === 'skyjump'
       if ((!cel && accio.joc !== 'waterhop') || !accio.id || !estat.partidesIniciades.includes(accio.id) || estat.partidesPremiades.includes(accio.id)
@@ -201,12 +191,13 @@ export function redueix(estat, accio) {
     case 'resultatMinijoc': {
       const { joc, id, puntuacio } = accio
       if (!Object.hasOwn(JOCS_NOUS, joc) || !idMinijocValid(joc, id) || !estat.partidesIniciades.includes(id) || estat.partidesPremiades.includes(id)
-        || !Number.isSafeInteger(puntuacio) || puntuacio < 0 || puntuacio > JOCS_NOUS[joc].maxim) return estat
+        || !Number.isSafeInteger(puntuacio) || puntuacio < 0) return estat
       const premi = premiMinijoc(joc, puntuacio)
       return afegeixExperiencia({
         ...estat, gotes: Math.min(Number.MAX_SAFE_INTEGER, estat.gotes + premi.gotes),
         records: { ...estat.records, [joc]: Math.max(estat.records[joc], puntuacio) },
         jocs: { ...estat.jocs, [joc]: estat.jocs[joc] + Number(puntuacio > 0) },
+        cura: puntuacio > 0 ? { ...estat.cura, ultimaAlegria: accio.ara ?? Date.now() } : estat.cura,
         partidesPremiades: [...estat.partidesPremiades.slice(-39), id],
       }, premi.experiencia)
     }

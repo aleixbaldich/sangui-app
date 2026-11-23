@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { Cami, Llico } from './Apren.jsx'
 import { LLICONS } from './contingut.js'
 import { CLAU, esOberta, recuperaPartida, redueix } from './estat.js'
-import { Puzle, Vestíbul } from './Jocs.jsx'
+import { Vestíbul } from './Jocs.jsx'
 import { SobreRodes } from './SobreRodes.jsx'
 import { JocSalt } from './JocsSalt.jsx'
 import { JocNou } from './JocsNous.jsx'
@@ -90,10 +90,6 @@ export default function App() {
     navega('habitacio')
   }
 
-  function premia(joc, id) {
-    accio({ tipus: 'premiJoc', joc, id })
-  }
-
   function iniciaJoc(joc, id) {
     const ordre = { tipus: 'iniciaJoc', joc, id, ara: Date.now() }
     if (actual.current.partidesIniciades.includes(id)) return false
@@ -142,9 +138,6 @@ export default function App() {
       break
     case 'cursa':
       contingut = <SobreRodes partida={partida} accio={accio} iniciaJoc={iniciaJoc} descansa={aCasa} enrere={aJocs}/>
-      break
-    case 'puzle':
-      contingut = <Puzle partida={partida} iniciaJoc={iniciaJoc} descansa={aCasa} premia={premia} enrere={aJocs}/>
       break
     case 'skyjump':
     case 'waterhop':

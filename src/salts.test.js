@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { ALCADA_SALT, avancaAigua, avancaCel, dificultatCel, GRAVETAT_CEL, IMPULS_CEL, iniciaAigua, iniciaCel, premiSalt, properNenufar, puntuacioSalt, saltaAigua, tempsNenufar } from './salts.js'
+import { ALCADA_SALT, avancaAigua, avancaCel, dificultatCel, GRAVETAT_CEL, IMPULS_CEL, iniciaAigua, iniciaCel, premiSalt, properNenufar, puntuacioSalt,
+  saltaAigua, tempsNenufar, tramCel, TRAM_CEL_DIFICIL, VELOCITAT_CEL } from './salts.js'
 import { partidaNova, recuperaPartida, redueix } from './estat.js'
 
 test('Sky Jump compta cada núvol nou una vegada i manté la càmera', () => {
@@ -40,10 +41,15 @@ test('Sky Jump continua després de 1.200 m i de 100 segons sense acumular plata
     for (let i = 0; i < 120 * 240 && !joc.resultat && joc.punts < 160; i++) {
       const desti = joc.plataformes.find(p => p.id === objectiu)
       assert.ok(desti, 'La següent plataforma és visible i està generada')
+      if (tramCel(joc.punts) >= TRAM_CEL_DIFICIL) assert.equal(desti.fragil, true)
       const centre = desti.x + desti.ample / 2
       const baixava = joc.vy < 0
       avancaCel(joc, Math.abs(joc.x - centre) < 2 ? 0 : Math.sign(centre - joc.x), 1 / 120)
-      if (baixava && joc.vy > 0) objectiu = joc.plataformes.find(p => p.y + 16 === joc.y).id + 1
+      if (baixava && joc.vy > 0) {
+        const tocat = joc.plataformes.find(p => p.y + 16 === joc.y)
+        if (tramCel(tocat.id - 1) >= TRAM_CEL_DIFICIL) assert.equal(tocat.trencat, true)
+        objectiu = tocat.id + 1
+      }
       assert.ok(joc.plataformes.length < 9)
     }
     assert.equal(joc.resultat, null)
@@ -53,6 +59,23 @@ test('Sky Jump continua després de 1.200 m i de 100 segons sense acumular plata
     assert.ok(!joc.plataformes.some(p => p.id === 0))
     assert.ok(joc.plataformes.some(p => p.mobil))
   }
+})
+
+test('el tram 8 obre la zona de núvols d’un sol ús i el tram 9 augmenta la separació', () => {
+  const abans = dificultatCel(70)
+  const tram8 = dificultatCel(71)
+  const tram9 = dificultatCel(81)
+  assert.equal(tramCel(70), TRAM_CEL_DIFICIL)
+  assert.equal(tramCel(80), 9)
+  assert.equal(abans.unSolUs, undefined)
+  assert.ok(tram8.unSolUs && tram9.unSolUs)
+  assert.ok(tram9.ample < tram8.ample && tram8.ample < abans.ample)
+  assert.ok(tram8.salt > abans.salt + 20 && tram9.salt > tram8.salt + 10)
+  assert.ok(tram8.separacio > abans.desplacament && tram9.separacio > tram8.separacio)
+
+  const tard = dificultatCel(5000)
+  const arribada = (IMPULS_CEL + Math.sqrt(IMPULS_CEL ** 2 - 2 * GRAVETAT_CEL * tard.salt)) / GRAVETAT_CEL
+  assert.ok(tard.desplacament + tard.amplitud < arribada * VELOCITAT_CEL)
 })
 
 test('la dificultat augmenta amb salts possibles i els núvols fràgils es desfan', () => {
@@ -69,6 +92,10 @@ test('la dificultat augmenta amb salts possibles i els núvols fràgils es desfa
   joc.x = nuvol.x + nuvol.ample / 2; joc.y = nuvol.y + 17; joc.vy = -100
   avancaCel(joc, 0, 1 / 60)
   assert.equal(nuvol.trencat, true)
+  assert.equal(joc.punts, 1)
+  joc.y = nuvol.y + 17; joc.vy = -100
+  avancaCel(joc, 0, 1 / 60)
+  assert.ok(joc.vy < 0)
   assert.equal(joc.punts, 1)
   for (let i = 0; i < 60; i++) avancaCel(joc, 0, 1 / 120)
   assert.ok(!joc.plataformes.includes(nuvol))

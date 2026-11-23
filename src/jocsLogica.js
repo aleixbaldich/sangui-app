@@ -2,19 +2,16 @@ import { barrejaAmbLlavor, triaAmbLlavor as tria } from './atzarJoc.js'
 
 export const JOCS_LOGICA = {
   caminsdecolors: {
-    nom: 'Camins de colors', unitat: 'taulers', maxim: 3, gotes: 8, xp: 5,
-    instruccions: 'Uneix cada parella de símbols amb el dit. Els camins no es poden creuar i han d’ocupar totes les caselles.',
-    missatgeFinal: 'Has completat els tres taulers de camins.',
+    nom: 'Camins de colors', unitat: 'taulers', singular: 'tauler', gotes: 8, xp: 5,
+    instruccions: 'Connecta parelles iguals sense creuar els camins i omple el tauler abans que s’acabi el temps. Més endavant hi haurà més parelles i menys temps per casella.',
   },
   sudoku: {
-    nom: 'Sudoku', unitat: 'sudoku', maxim: 1, gotes: 25, xp: 20,
-    instruccions: 'Omple la graella amb els números de l’1 al 9. Cada número ha d’aparèixer un sol cop per fila, columna i quadrat de 3 × 3.',
-    missatgeFinal: 'Has completat el sudoku sense repetir cap número.',
+    nom: 'Sudoku', unitat: 'sudokus', singular: 'sudoku', gotes: 25, xp: 20,
+    instruccions: 'Omple la graella amb els números de l’1 al 9, un cop per fila, columna i quadrat. Cada ronda té menys pistes i un número incorrecte acaba la partida.',
   },
   mosaiclliscant: {
-    nom: 'Mosaic lliscant', unitat: 'mosaics', maxim: 3, gotes: 8, xp: 5,
-    instruccions: 'Toca una peça al costat del buit per fer-la lliscar. Ordena els números i deixa el buit a baix a la dreta.',
-    missatgeFinal: 'Has ordenat els tres mosaics.',
+    nom: 'Mosaic lliscant', unitat: 'mosaics', singular: 'mosaic', gotes: 8, xp: 5,
+    instruccions: 'Fes lliscar les peces fins a ordenar-les amb el buit a baix a la dreta. Els mosaics es fan més grans i tens menys marge de moviments.',
   },
 }
 
@@ -22,7 +19,6 @@ export const MIDA_SUDOKU = 9
 export const NUMEROS_SUDOKU = Array.from({ length: MIDA_SUDOKU }, (_, i) => i + 1)
 const INDEX_SUDOKU = Array.from({ length: MIDA_SUDOKU ** 2 }, (_, i) => i)
 const BITS_SUDOKU = (1 << MIDA_SUDOKU) - 1
-const MINIM_PISTES = 36
 
 export function veinsGraella(index, mida) {
   const columna = index % mida
@@ -39,23 +35,6 @@ const grupsDeCasella = INDEX_SUDOKU.map(index => {
   const columna = index % MIDA_SUDOKU
   return [fila, MIDA_SUDOKU + columna, 2 * MIDA_SUDOKU + Math.floor(fila / 3) * 3 + Math.floor(columna / 3)]
 })
-const grupsSudoku = Array.from({ length: 3 * MIDA_SUDOKU }, (_, grup) => INDEX_SUDOKU.filter(i => grupsDeCasella[i].includes(grup)))
-
-export function conflictesSudoku(tauler) {
-  const repetides = new Set()
-  for (const grup of grupsSudoku) {
-    const vistos = new Map()
-    for (const i of grup) {
-      const numero = tauler[i]
-      if (!numero) continue
-      if (vistos.has(numero)) {
-        repetides.add(i)
-        repetides.add(vistos.get(numero))
-      } else vistos.set(numero, i)
-    }
-  }
-  return repetides
-}
 
 export function resolSudoku(tauler, limit = 2) {
   const caselles = [...tauler]
@@ -104,15 +83,17 @@ export function resolSudoku(tauler, limit = 2) {
   return { nombre, solucio }
 }
 
-function pistesSudoku(llavor) {
+function taulerSudoku(llavor, ronda) {
+  llavor += 367 * ronda
   const base = [0, 1, 2]
   const ordre = inici => barrejaAmbLlavor(base, llavor, inici).flatMap(grup =>
     barrejaAmbLlavor(base, llavor, inici + 4 + 4 * grup).map(i => 3 * grup + i))
   const files = ordre(0)
   const columnes = ordre(20)
   const numeros = barrejaAmbLlavor(NUMEROS_SUDOKU, llavor, 40)
-  const pistes = files.flatMap(fila => columnes.map(columna => numeros[(fila * 3 + Math.floor(fila / 3) + columna) % MIDA_SUDOKU]))
-  let pendents = pistes.length - MINIM_PISTES
+  const solucio = files.flatMap(fila => columnes.map(columna => numeros[(fila * 3 + Math.floor(fila / 3) + columna) % MIDA_SUDOKU]))
+  const pistes = [...solucio]
+  let pendents = pistes.length - Math.max(24, 40 - ronda * 2)
   for (const i of barrejaAmbLlavor(INDEX_SUDOKU, llavor, 60)) {
     if (!pendents) break
     const numero = pistes[i]
@@ -120,16 +101,18 @@ function pistesSudoku(llavor) {
     if (resolSudoku(pistes).nombre === 1) pendents--
     else pistes[i] = numero
   }
-  return pistes
+  return { pistes, solucio, caselles: [...pistes], seleccionada: pistes.indexOf(0), resolt: false }
 }
 
 function jugaSudoku(estat, { tipus, index, valor }) {
+  if (estat.resolt) return tipus === 'seguent' ? { ...estat, ...taulerSudoku(estat.llavor, estat.punts) } : estat
   if (tipus === 'selecciona') return INDEX_SUDOKU.includes(index) ? { ...estat, seleccionada: index } : estat
   if (tipus !== 'escriu' || estat.pistes[estat.seleccionada] || !Number.isInteger(valor) || valor < 0 || valor > MIDA_SUDOKU) return estat
+  if (valor && valor !== estat.solucio[estat.seleccionada]) return { ...estat, final: true, motiuFinal: 'El número no encaixava amb la solució del sudoku.' }
   const caselles = [...estat.caselles]
   caselles[estat.seleccionada] = valor
-  const final = caselles.every(Boolean) && conflictesSudoku(caselles).size === 0
-  return { ...estat, caselles, final, punts: Number(final) }
+  const resolt = caselles.every(Boolean)
+  return { ...estat, caselles, resolt, punts: estat.punts + Number(resolt) }
 }
 
 function camiComplet(mida, llavor) {
@@ -156,11 +139,11 @@ function camiComplet(mida, llavor) {
 }
 
 export function caminsBase(llavor, ronda) {
-  const mida = 4 + ronda
+  const mida = 4 + Math.min(2, ronda)
   const cami = camiComplet(mida, llavor + ronda * 71)
   const rutes = []
   let inici = 0
-  for (let pendents = 3 + ronda; pendents > 1; pendents--) {
+  for (let pendents = Math.min(7, 3 + ronda); pendents > 1; pendents--) {
     const restant = cami.length - inici
     const maxim = Math.min(restant - (pendents - 1) * 3, Math.ceil(restant / pendents) + 1)
     const possibles = Array.from({ length: maxim - 2 }, (_, i) => i + 3)
@@ -177,7 +160,8 @@ export function caminsBase(llavor, ronda) {
 function taulerCamins(llavor, ronda) {
   const { mida, rutes } = caminsBase(llavor, ronda)
   const parelles = rutes.map(ruta => [ruta[0], ruta.at(-1)])
-  return { mida, parelles, rutes: parelles.map(() => []), activa: null, resolt: false }
+  const temps = Math.ceil(mida ** 2 * (1.5 + 1.4 / (1 + ronda / 5)))
+  return { mida, parelles, rutes: parelles.map(() => []), activa: null, resolt: false, temps }
 }
 
 export function rutaConnectada(ruta, parella) {
@@ -211,10 +195,7 @@ function dibuixaCasella(estat, index, prem) {
 }
 
 function jugaCamins(estat, { tipus, index }) {
-  if (tipus === 'seguent' && estat.resolt) {
-    return estat.punts === JOCS_LOGICA.caminsdecolors.maxim ? { ...estat, final: true }
-      : { ...estat, ...taulerCamins(estat.llavor, estat.punts) }
-  }
+  if (tipus === 'seguent' && estat.resolt) return { ...estat, ...taulerCamins(estat.llavor, estat.punts) }
   if (tipus === 'neteja' && !estat.resolt) return { ...estat, activa: null, rutes: estat.parelles.map(() => []) }
   if (estat.resolt || !['prem', 'arrossega'].includes(tipus) || !Number.isInteger(index) || index < 0 || index >= estat.mida ** 2) return estat
   const origen = estat.rutes[estat.activa]?.at(-1)
@@ -236,7 +217,7 @@ function mosaicOrdenat(peces) {
 }
 
 export function mosaicBase(llavor, ronda) {
-  const mida = ronda === 2 ? 4 : 3
+  const mida = ronda < 2 ? 3 : ronda < 7 ? 4 : 5
   const peces = Array.from({ length: mida ** 2 }, (_, i) => (i + 1) % mida ** 2)
   let buit = peces.length - 1, anterior = -1
   const girs = []
@@ -246,18 +227,18 @@ export function mosaicBase(llavor, ronda) {
     anterior = buit
     buit = index
   }
-  const movimentsBarreja = [12, 18, 24][ronda]
+  const movimentsBarreja = Math.min(90, 12 + 5 * ronda + 3 * (mida - 3))
   for (let pas = 0; pas < movimentsBarreja; pas++) {
     const opcions = veinsGraella(buit, mida).filter(i => i >= 0 && i !== anterior)
-    mou(opcions[tria(llavor, ronda * 32 + pas, opcions.length)])
+    mou(opcions[tria(llavor, ronda * 128 + pas, opcions.length)])
   }
   if (mosaicOrdenat(peces)) mou(veinsGraella(buit, mida).find(i => i >= 0))
   return { mida, peces, buit, solucio: girs.reverse() }
 }
 
 function taulerMosaic(llavor, ronda) {
-  const { mida, peces, buit } = mosaicBase(llavor, ronda)
-  return { mida, peces, buit, moviments: 0, resolt: false }
+  const { mida, peces, buit, solucio } = mosaicBase(llavor, ronda)
+  return { mida, peces, buit, moviments: solucio.length + Math.max(2, 12 - Math.floor(ronda * .75)), resolt: false }
 }
 
 function jugaMosaic(estat, index) {
@@ -267,18 +248,23 @@ function jugaMosaic(estat, index) {
   ;[peces[index], peces[estat.buit]] = [0, peces[index]]
   const resolt = mosaicOrdenat(peces)
   const punts = estat.punts + Number(resolt)
-  return { ...estat, peces, buit: index, moviments: estat.moviments + 1, resolt, punts, final: punts === JOCS_LOGICA.mosaiclliscant.maxim }
+  const moviments = estat.moviments - 1
+  const final = !resolt && !moviments
+  return { ...estat, peces, buit: index, moviments, resolt, punts, final, motiuFinal: final ? 'T’has quedat sense moviments.' : undefined }
 }
 
 export function iniciaJocLogic(estat) {
   switch (estat.joc) {
-    case 'sudoku': {
-      const pistes = pistesSudoku(estat.llavor)
-      return { ...estat, pistes, caselles: [...pistes], seleccionada: pistes.indexOf(0) }
-    }
+    case 'sudoku': return { ...estat, ...taulerSudoku(estat.llavor, 0) }
     case 'caminsdecolors': return { ...estat, ...taulerCamins(estat.llavor, 0) }
     case 'mosaiclliscant': return { ...estat, ...taulerMosaic(estat.llavor, 0) }
   }
+}
+
+export function avancaJocLogic(estat, dt) {
+  if (estat.joc !== 'caminsdecolors' || estat.resolt) return estat
+  const temps = Math.max(0, estat.temps - dt)
+  return temps ? { ...estat, temps } : { ...estat, temps, final: true, motiuFinal: 'S’ha acabat el temps per completar el tauler.' }
 }
 
 export function jugaJocLogic(estat, boto) {

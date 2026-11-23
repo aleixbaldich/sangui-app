@@ -3,13 +3,14 @@ import { Icona, Mascota } from './Art.jsx'
 import { SaltJoc } from './ArtJocs.jsx'
 import { AvisJoc, Boto, Capcalera, Resultat } from './Interficie.jsx'
 import { potJugar } from './cura.js'
-import { ALCADA_SALT, avancaAigua, avancaCel, CARRILS, iniciaAigua, iniciaCel, premiSalt, properNenufar, puntuacioSalt, saltaAigua, tempsNenufar } from './salts.js'
+import { ALCADA_SALT, avancaAigua, avancaCel, CARRILS, iniciaAigua, iniciaCel, premiSalt, properNenufar, puntuacioSalt,
+  saltaAigua, tempsNenufar, tramCel, TRAM_CEL_DIFICIL } from './salts.js'
 import './salts.css'
 
 const PAS = 1 / 120
 const noms = { skyjump: 'Sky Jump', waterhop: 'Water Hop' }
 const instruccions = {
-  skyjump: 'Puja tant com puguis! Cada núvol nou on aterres suma 1 punt. Com més puges, més petits, mòbils i fràgils són els núvols.',
+  skyjump: 'Cada núvol nou suma un punt. A partir del tram 8 els núvols s’allunyen, es fan més petits i només aguanten un salt.',
   waterhop: 'Salta de nenúfar en nenúfar sense límit. A cada salt tindràs menys temps per decidir. El nenúfar amb flor és el següent!',
 }
 const unitat = joc => joc === 'skyjump' ? ' punts' : ' salts'
@@ -27,7 +28,7 @@ function NinoSalt({ x, y, aspecte, gir = 0 }) {
 function Cel({ estat, aspecte }) {
   const pantallaY = y => ALCADA_SALT - (y - estat.camera)
   return <svg viewBox="0 0 360 520" role="img" aria-label="Cel amb plataformes de núvols. Mou en Sangui per continuar pujant.">
-    <rect width="360" height="520" fill={estat.punts < 20 ? '#b8dce9' : estat.punts < 50 ? '#bad0e6' : '#c0c5e0'}/>
+    <rect width="360" height="520" fill={tramCel(estat.punts) >= TRAM_CEL_DIFICIL ? '#999bc7' : estat.punts < 20 ? '#b8dce9' : estat.punts < 50 ? '#bad0e6' : '#c0c5e0'}/>
     <circle cx="303" cy="58" r="27" fill="#fff0af"/>
     {[0, 1].map(i => <g key={i} transform={`translate(${i % 2 ? 274 : 32} ${(i * 320 + estat.camera * .12) % 720 - 80})`} fill="#e3f0e8" opacity=".6">
       <ellipse rx="42" ry="11"/><ellipse cx="-16" cy="-9" rx="20" ry="15"/>
@@ -222,7 +223,7 @@ export function JocSalt({ joc, partida, iniciaJoc, accio, descansa, enrere }) {
   } else contingut = <section className="salt-joc">
     <div className="salt-hud"><strong>{aigua ? 'Salts ' + puntuacioSalt(fotograma) : puntuacioSalt(fotograma) + ' punts'}</strong>
       {aigua ? <span aria-label="Temps per salt">{Math.max(0, tempsNenufar(fotograma.pas) - (fotograma.salt ? 0 : fotograma.espera)).toFixed(1)} s</span>
-        : <span>Tram {1 + Math.floor(fotograma.punts / 10)}</span>}
+        : <span>Tram {tramCel(fotograma.punts)}{tramCel(fotograma.punts) >= TRAM_CEL_DIFICIL && ' · Un sol ús'}</span>}
       <button type="button" className="boto-icona" aria-label={pausat ? 'Reprendre el joc' : 'Posar el joc en pausa'} onClick={() => { pressions.current.clear(); posaPausa(!pausat) }}>{pausat ? '▶' : 'Ⅱ'}</button>
     </div>
     <div className={'salt-escena' + (celTactil ? ' salt-escena--tactil' : '')} {...controlsCel}>

@@ -3,8 +3,20 @@ export const ALCADA_SALT = 520
 export const IMPULS_CEL = 650
 export const GRAVETAT_CEL = 1000
 export const CARRILS = [76, 180, 284]
+export const TRAM_CEL_DIFICIL = 8
+export const VELOCITAT_CEL = 235
+
+export const tramCel = punts => 1 + Math.floor(punts / 10)
 
 export function dificultatCel(index) {
+  if (tramCel(index - 1) >= TRAM_CEL_DIFICIL) {
+    const extra = index - 10 * (TRAM_CEL_DIFICIL - 1) - 1
+    const entrada = Math.min(1, extra / 10)
+    const progres = extra / (extra + 75)
+    return { ample: 52 - 12 * entrada - 9 * progres, salt: 183 + 11 * entrada + 7 * progres,
+      separacio: 120 + 13 * entrada + 7 * progres, desplacament: 144 + 12 * entrada + 7 * progres,
+      amplitud: 9 + 3 * progres, velocitat: 2.6 + entrada + 1.5 * progres, unSolUs: true }
+  }
   const progres = index / (index + 45)
   return { ample: 120 - 76 * progres, salt: 132 + 48 * progres, desplacament: 75 + 35 * progres,
     amplitud: 10 + 18 * progres, velocitat: .9 + 2.4 * progres }
@@ -18,13 +30,18 @@ function aleatoriCel(estat) {
 function generaNuvul(estat) {
   const index = ++estat.ultimNuvul
   const dificultat = dificultatCel(index)
-  const centre = Math.max(32 + dificultat.ample / 2, Math.min(328 - dificultat.ample / 2,
-    estat.ultimCentre + (aleatoriCel(estat) * 2 - 1) * dificultat.desplacament))
+  const aleatori = aleatoriCel(estat)
+  const desplacament = dificultat.unSolUs
+    ? (estat.ultimCentre <= AMPLADA_SALT / 2 ? 1 : -1) * (dificultat.separacio + aleatori * (dificultat.desplacament - dificultat.separacio))
+    : (aleatori * 2 - 1) * dificultat.desplacament
+  const marge = (dificultat.unSolUs ? 12 : 32) + dificultat.ample / 2
+  const centre = Math.max(marge, Math.min(AMPLADA_SALT - marge, estat.ultimCentre + desplacament))
   estat.ultimaAltura += dificultat.salt
   estat.ultimCentre = centre
   const baseX = centre - dificultat.ample / 2
   estat.plataformes.push({ id: index, x: baseX, baseX, y: estat.ultimaAltura, ample: dificultat.ample,
-    mobil: index >= 10 && index % 3 === 0, fragil: index >= 20 && index % 5 === 0,
+    mobil: dificultat.unSolUs ? index % 2 === 0 : index >= 10 && index % 3 === 0,
+    fragil: dificultat.unSolUs || (index >= 20 && index % 5 === 0),
     amplitud: dificultat.amplitud, velocitat: dificultat.velocitat, fase: aleatoriCel(estat) * Math.PI * 2,
     trepitjat: false, trencat: false })
 }
@@ -48,7 +65,7 @@ export function avancaCel(estat, direccio, dt) {
       plataforma.baseX + Math.sin(estat.temps * plataforma.velocitat + plataforma.fase) * plataforma.amplitud))
     if (plataforma.desfeta !== undefined) plataforma.desfeta += dt
   }
-  estat.x += Math.sign(direccio) * 235 * dt
+  estat.x += Math.sign(direccio) * VELOCITAT_CEL * dt
   // Sortir per un costat permet tornar a entrar per l'altre.
   if (estat.x < -16) estat.x = AMPLADA_SALT + 16
   if (estat.x > AMPLADA_SALT + 16) estat.x = -16
