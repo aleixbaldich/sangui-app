@@ -54,9 +54,8 @@
 .sudoku__casella[data-separa-dreta] { border-inline-end:2px solid #526180; }
 .sudoku__casella[data-separa-baix] { border-block-end:2px solid #526180; }
 .sudoku__casella[data-fixa] { background:#ebf0f6; color:#283346; font-weight:700; }
-.sudoku__casella[data-repetida] { background:#fce0df; color:#9b1732; }
 .sudoku__casella[aria-pressed='true'] { position:relative; z-index:1; box-shadow:inset 0 0 0 2px #315887; }
-.sudoku__casella[aria-pressed='true']:not([data-repetida]) { background:#cedffc; }
+.sudoku__casella[aria-pressed='true'] { background:#cedffc; }
 .sudoku__teclat { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
 .sudoku__teclat button {
   min-height:44px;

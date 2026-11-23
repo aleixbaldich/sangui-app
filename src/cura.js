@@ -4,7 +4,7 @@ export const ENERGIA_PER_MINUT = 5
 export const ENERGIA_DESPERT_PER_HORA = 5
 export const ENERGIA_MINIMA_DESPERT = 10
 export const DURADA_CONSUM = 2200
-export const COST_JOC = { cursa: 10, puzle: 10, skyjump: 10, waterhop: 10,
+export const COST_JOC = { cursa: 10, skyjump: 10, waterhop: 10,
   ...Object.fromEntries(IDS_JOCS_NOUS.map(joc => [joc, 10])) }
 export const PROVISIONS = [
   { id: 'aigua', nom: 'Aigua', preu: 3, nivell: 'aigua', quantitat: 50, icona: 'ampolla', color: 'blau' },

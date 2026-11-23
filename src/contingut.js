@@ -324,7 +324,7 @@ export const PODI = [
 export const JOCS = [
   { id: 'apren', nom: 'Camí del coneixement', descripcio: 'Avança lliçó a lliçó i posa a prova el que saps.', premi: '+' + PREMI_LLICO + ' per lliçó nova', icona: 'sang', color: 'rosa' },
   { id: 'cursa', nom: 'Sangui sobre rodes', descripcio: 'Condueix entre turons i recull gotes i rellotges.', premi: '+' + PREMIS_JOC.cursa + ' a la meta i les gotes recollides', icona: 'roda', color: 'verd' },
-  { id: 'puzle', nom: 'Plasma Puzzle', descripcio: 'Gira les cartes i troba les parelles.', premi: '+' + PREMIS_JOC.puzle + ' gotes', icona: 'aigua', color: 'blau' },
+  { id: 'puzle', nom: 'Plasma Puzzle', descripcio: 'Memoritza les cartes i troba les parelles.', premi: 'Gotes per tauler resolt', icona: 'aigua', color: 'blau' },
   { id: 'skyjump', nom: 'Sky Jump', descripcio: 'Puja sense límit i suma un punt per cada núvol nou.', premi: '1 gota per punt', icona: 'estrella', color: 'blau' },
   { id: 'waterhop', nom: 'Water Hop', descripcio: 'Salta sense límit entre nenúfars, cada vegada amb menys temps.', premi: '1 gota per salt', icona: 'aigua', color: 'verd' },
 ]

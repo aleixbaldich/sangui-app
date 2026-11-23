@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { Icona } from './Art.jsx'
 import { Boto } from './Interficie.jsx'
-import { conflictesSudoku, JOCS_LOGICA, MIDA_SUDOKU, NUMEROS_SUDOKU, rutaConnectada, veinsGraella } from './jocsLogica.js'
+import { MIDA_SUDOKU, NUMEROS_SUDOKU, rutaConnectada, veinsGraella } from './jocsLogica.js'
 import './jocsLogica.css'
 
 const direccions = ['dalt', 'dreta', 'baix', 'esquerra']
@@ -11,19 +11,20 @@ const parelles = [
   { icona: 'estrella', nom: 'Estrella', color: '#a16916' },
   { icona: 'energia', nom: 'Llamp', color: '#286d56' },
   { icona: 'flors', nom: 'Flors', color: '#7551ab' },
+  { icona: 'nit', nom: 'Lluna', color: '#635054' },
+  { icona: 'menjar', nom: 'Poma', color: '#b44e2e' },
 ]
 
 const nomCasella = (i, mida) => `Fila ${Math.floor(i / mida) + 1}, columna ${i % mida + 1}`
 
 export function Sudoku({ estat, juga }) {
-  const { caselles, pistes, seleccionada } = estat
-  const repetides = conflictesSudoku(caselles)
+  const { caselles, pistes, seleccionada, resolt } = estat
   const pendents = caselles.filter(valor => !valor).length
   const fixa = Boolean(pistes[seleccionada])
   const escriu = valor => juga({ tipus: 'escriu', valor })
 
   function tecles(event) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return
+    if (resolt || event.ctrlKey || event.metaKey || event.altKey) return
     if (/^[1-9]$/.test(event.key) || ['Backspace', 'Delete'].includes(event.key)) {
       event.preventDefault()
       escriu(Number(event.key) || 0)
@@ -39,24 +40,24 @@ export function Sudoku({ estat, juga }) {
   }
 
   return <section className="sudoku" aria-label="Sudoku 9 × 9" onKeyDown={tecles}>
-    <p className="minijoc-estat" role="status">{repetides.size > 0 ? 'Revisa els números repetits' : pendents === 1 ? 'Queda una casella' : `Queden ${pendents} caselles`}</p>
+    <p className="minijoc-estat" role="status">{resolt ? 'Sudoku complet!' : pendents === 1 ? 'Queda una casella' : `Queden ${pendents} caselles`}</p>
     <div className="sudoku__tauler" role="group" aria-label="Graella del sudoku">
       {caselles.map((valor, i) => {
         const fila = Math.floor(i / MIDA_SUDOKU)
         const columna = i % MIDA_SUDOKU
         const fixaCasella = Boolean(pistes[i])
         return <button key={i} type="button" className="sudoku__casella" data-sudoku-index={i} tabIndex={seleccionada === i ? 0 : -1}
-          data-fixa={fixaCasella || undefined} data-repetida={repetides.has(i) || undefined}
+          data-fixa={fixaCasella || undefined} disabled={resolt}
           data-separa-dreta={columna % 3 === 2 && columna < MIDA_SUDOKU - 1 || undefined}
           data-separa-baix={fila % 3 === 2 && fila < MIDA_SUDOKU - 1 || undefined}
-          aria-pressed={seleccionada === i} aria-label={`${nomCasella(i, MIDA_SUDOKU)}, ${valor || 'buida'}${fixaCasella ? ', pista fixa' : ''}${repetides.has(i) ? ', número repetit' : ''}`}
+          aria-pressed={seleccionada === i} aria-label={`${nomCasella(i, MIDA_SUDOKU)}, ${valor || 'buida'}${fixaCasella ? ', pista fixa' : ''}`}
           onClick={() => juga({ tipus: 'selecciona', index: i })}>{valor || ''}</button>
       })}
     </div>
-    <div className="sudoku__teclat" role="group" aria-label="Números del sudoku">
+    {resolt ? <Boto onClick={() => juga({ tipus: 'seguent' })}>Sudoku següent</Boto> : <div className="sudoku__teclat" role="group" aria-label="Números del sudoku">
       {NUMEROS_SUDOKU.map(valor => <button key={valor} type="button" disabled={fixa} onClick={() => escriu(valor)}>{valor}</button>)}
       <button type="button" className="sudoku__esborra" disabled={fixa || !caselles[seleccionada]} onClick={() => escriu(0)}>Esborra</button>
-    </div>
+    </div>}
   </section>
 }
 
@@ -129,9 +130,7 @@ export function Camins({ estat, juga }) {
         </button>
       })}
     </div>
-    {estat.resolt ? <Boto {...accioTauler('seguent')}>
-      {estat.punts === JOCS_LOGICA.caminsdecolors.maxim ? 'Veure el resultat' : 'Tauler següent'}
-    </Boto>
+    {estat.resolt ? <Boto {...accioTauler('seguent')}>Tauler següent</Boto>
       : <Boto tipus="clar" disabled={!caselles.size} {...accioTauler('neteja')}>Esborra els camins</Boto>}
     <p className="ajuda minijoc-logica__ajuda">Pots arrossegar el dit o tocar les caselles una a una.</p>
   </>
@@ -140,7 +139,7 @@ export function Camins({ estat, juga }) {
 export function Mosaic({ estat, juga }) {
   const veins = veinsGraella(estat.buit, estat.mida)
   return <>
-    <p className="minijoc-estat" role="status">{estat.resolt ? 'Mosaic ordenat!' : `${estat.moviments} ${estat.moviments === 1 ? 'moviment' : 'moviments'}`}</p>
+    <p className="minijoc-estat" role="status">{estat.resolt ? 'Mosaic ordenat!' : estat.moviments === 1 ? 'Queda un moviment' : `Queden ${estat.moviments} moviments`}</p>
     <div className="mosaic__tauler" role="group" aria-label={`Mosaic ${estat.mida} × ${estat.mida}`} style={{ '--columnes': estat.mida }}>
       {estat.peces.map((peca, i) => peca ? <button key={peca} type="button" className="mosaic__peca" data-peca={peca}
         data-en-ordre={peca === i + 1 || undefined} disabled={estat.resolt || !veins.includes(i)}

@@ -2412,7 +2412,7 @@ progress::-moz-progress-bar {
   color:#56743f;
 }
 
-.resultat,.joc-puzle {
+.resultat {
   padding:20px 24px 26px;
   display:grid;
   gap:20px;
@@ -2451,38 +2451,6 @@ progress::-moz-progress-bar {
 
 .resultat__accions>.boto:first-child:not(:last-child) {
   font-size:1rem;
-}
-
-.puzle-inici {
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  gap:22px;
-  padding:30px 24px;
-  text-align:center;
-}
-
-.puzle-inici h2,.joc-puzle h2 {
-  font-size:1.6rem;
-  font-weight:500;
-}
-
-.puzle-inici>p {
-  font-size:.9rem;
-  line-height:1.5;
-}
-
-.joc-puzle {
-  text-align:center;
-}
-
-.progres-joc {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  font-size:.85rem;
 }
 
 .tauler {
