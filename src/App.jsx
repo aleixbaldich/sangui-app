@@ -15,7 +15,7 @@ import { EstatJoc } from './EstatJoc.jsx'
 import { SALES, useNavegacioLateral } from './navegacio.js'
 import './App.css'
 
-const vistes = ['habitacio', 'armari', 'botiga', 'mercat', 'rebost', 'roba', 'tenda', 'jocs', 'social', 'objectius', 'apren', 'donacio', 'ajustos', ...Object.keys(COST_JOC)]
+const vistes = ['habitacio', 'armari', 'botiga', 'mercat', 'jocs', 'social', 'objectius', 'apren', 'donacio', 'ajustos', ...Object.keys(COST_JOC)]
 
 function vistaActual() {
   const hash = window.location.hash.slice(1)
@@ -122,13 +122,10 @@ export default function App() {
       contingut = <Armari key={vista} partida={partida} desa={desaAspecte} enrere={aCasa} inicial={detall} navegacio={navegacio.capcalera}/>
       break
     case 'mercat':
-    case 'rebost':
       contingut = <PantallaMercat partida={partida} enrere={aCasa} navegacio={navegacio.capcalera}
         compraCura={id => cuida('compraCura', id)} jocs={aJocs}/>
       break
     case 'botiga':
-    case 'roba':
-    case 'tenda':
       contingut = <TendaRoba partida={partida} enrere={aCasa} navegacio={navegacio.capcalera} compra={id => accio({ tipus: 'compra', id })}
         prova={id => navega('armari/' + id)} equipa={peca => desaAspecte({ ...partida.aspecte, [peca.ranura]: peca.id })}
         registraDonacio={a('donacio/demo')}/>

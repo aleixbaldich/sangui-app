@@ -1,4 +1,4 @@
-export const DURADA_VEU = 8000
+const DURADA_VEU = 8000
 const TIPUS_AUDIO = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus']
 
 // L'àudio queda a la memòria del dispositiu: no s'envia ni es desa a la partida.

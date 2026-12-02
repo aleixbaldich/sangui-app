@@ -31,7 +31,7 @@ export function partidaNova() {
   }
 }
 
-export function netejaAspecte(aspecte, inventari) {
+function netejaAspecte(aspecte, inventari) {
   return Object.fromEntries(ranures.flatMap(ranura => {
     const id = aspecte?.[ranura] ?? (ranura === 'roba' ? 'dessuadora' : undefined)
     return inventari.includes(id) && PECES.some(p => p.id === id && p.ranura === ranura)

@@ -1,4 +1,4 @@
-export function urlDelJoc(adreca) {
+function urlDelJoc(adreca) {
   try {
     const url = new URL(adreca)
     const host = url.hostname.toLowerCase().replace(/\.$/, '')

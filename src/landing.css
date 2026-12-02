@@ -24,7 +24,7 @@ body { background:#fff4e6; color:#382025; }
 .portada-aigua { right:14%; bottom:23%; transform:rotate(15deg); }
 .portada-terra { position:absolute; bottom:11%; width:49%; height:5%; border-radius:50%; background:#581326; }
 .portada-com { background:#efdce7; padding-block:49px 56px; }
-.portada h2,.portada-com h2,.portada-donacio h2 { font-size:clamp(2.1rem, 4vw, 3rem); }
+.portada-com h2,.portada-donacio h2 { font-size:clamp(2.1rem, 4vw, 3rem); }
 .portada-activitats { display:grid; grid-template-columns:repeat(3, 1fr); margin-top:26px; }
 .portada-activitats article { display:grid; align-content:start; gap:10px; padding-inline:27px; border-left:1px solid #c59aac; }
 .portada-activitats article:first-child { padding-left:0; border:0; }

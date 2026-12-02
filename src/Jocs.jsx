@@ -6,9 +6,8 @@ import { COST_JOC, potJugar } from './cura.js'
 import { ArtJocNou } from './JocsNous.jsx'
 import { JOCS_NOUS } from './jocsNous.js'
 
-const jocsExistents = JOCS.filter(joc => joc.id !== 'apren')
-const jocsDelVestibul = [...jocsExistents,
-  ...Object.entries(JOCS_NOUS).filter(([id]) => !jocsExistents.some(joc => joc.id === id)).map(([id, joc]) => ({ id, nom: joc.nom }))]
+const jocsDelVestibul = [...JOCS,
+  ...Object.entries(JOCS_NOUS).filter(([id]) => !JOCS.some(joc => joc.id === id)).map(([id, joc]) => ({ id, nom: joc.nom }))]
 
 function ArtVestibul({ id }) {
   switch (id) {

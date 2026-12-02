@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { avancaCursa, iniciaCursa, milloresVehicle, recuperaGaratge, TERRENYS, VEHICLES } from './rodes.js'
+import { avancaCursa, iniciaCursa, milloresVehicle, recuperaGaratge, TERRENYS } from './rodes.js'
 import { partidaNova, redueix } from './estat.js'
 
 test('en l’aire l’accelerador dóna voltes cap endavant i el fre cap enrere', () => {

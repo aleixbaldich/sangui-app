@@ -25,7 +25,7 @@ body {
   --escena:#c9dfdd;
 }
 
-.app--botiga,.app--roba,.app--tenda,.app--rebost,.app--mercat {
+.app--botiga,.app--mercat {
   --escena:#f2dabe;
 }
 
@@ -211,13 +211,6 @@ body {
   box-shadow:0 3px #637b48;
 }
 
-.boto--blau {
-  color:#3e6271;
-  background:#b9dce5;
-  border-color:#7199a6;
-  box-shadow:0 3px #7199a6;
-}
-
 .boto-objecte {
   border:0;
   box-shadow:none;
@@ -270,13 +263,6 @@ body {
   line-height:1.4;
   color:var(--suau);
   text-align:center;
-}
-
-.sobretitol {
-  font-size:.7rem;
-  font-weight:800;
-  letter-spacing:.06em;
-  color:var(--suau);
 }
 
 .etiqueta {
@@ -506,10 +492,6 @@ body {
   background:#2423418c;
   pointer-events:none;
   z-index:2;
-}
-
-.bombolles,.pedestal,.cortina {
-  display:none;
 }
 
 .finestra {
@@ -999,36 +981,6 @@ button.peca {
   display:flex;
   flex-direction:column;
   gap:12px;
-}
-
-.botiga__seccions {
-  display:flex;
-  justify-content:center;
-  gap:40px;
-  min-height:52px;
-}
-
-.botiga__seccions button {
-  display:flex;
-  align-items:center;
-  gap:7px;
-  min-height:44px;
-  padding:0 6px 9px;
-  border:0;
-  border-bottom:3px solid transparent;
-  background:transparent;
-  color:inherit;
-  font:500 1.3rem var(--titol);
-  opacity:.65;
-}
-
-.botiga__seccions button>svg {
-  display:none;
-}
-
-.botiga__seccions button[aria-pressed=true] {
-  border-color:#b65a51;
-  opacity:1;
 }
 
 .rebost {

@@ -311,7 +311,7 @@ const estrellesFons = Array.from({ length: 42 }, (_, i) => ({
   x: 4 + (i * 37 % 93), y: 4 + (i * 23 % 87), mida: i % 5 === 0 ? 21 : i % 3 === 0 ? 14 : 8,
 }))
 
-export function Escenari({ tipus = 'habitacio', aspecte, cansat, estat, text, children, nino }) {
+export function Escenari({ tipus = 'habitacio', aspecte, estat, text, children, nino }) {
   return <div className={'escenari escenari--' + tipus + (aspecte.fons ? ' escenari--' + aspecte.fons : '') + (estat === 'dormint' ? ' escenari--dormint' : '')}>
     {decorats[aspecte.fons] && <svg className="escenari__decorat" viewBox="0 0 360 240" preserveAspectRatio="none" aria-hidden="true">{decorats[aspecte.fons]}</svg>}
     {aspecte.fons === 'estrelles' && <div className="escenari__estrelles" aria-hidden="true">
@@ -322,18 +322,8 @@ export function Escenari({ tipus = 'habitacio', aspecte, cansat, estat, text, ch
       </svg>)}
     </div>}
     {text && <span className="bombolla-text">{text}</span>}
-    {nino ?? <Mascota aspecte={aspecte} cansat={cansat} estat={estat}/>}
+    {nino ?? <Mascota aspecte={aspecte} estat={estat}/>}
     {children}
     {estat === 'dormint' && <div className="escenari__foscor" aria-hidden="true"/>}
-  </div>
-}
-
-export function Mostrador({ jocs = false }) {
-  return <div className={'mostrador ' + (jocs ? 'mostrador--jocs' : '')}>
-    {jocs ? <><div className="cortina esquerra"/><div className="cortina dreta"/></> : <div className="tendal"/>}
-    <div className="prestatge" aria-hidden="true"><Icona nom="armari"/><Icona nom="gota"/></div>
-    <span className="cartell">{jocs ? 'A jugar!' : 'Benvingut!'}</span>
-    <Mascota aspecte={jocs ? { cap: 'gorra' } : {}}/>
-    <div className="taulell" aria-hidden="true"/>
   </div>
 }

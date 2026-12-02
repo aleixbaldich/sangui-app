@@ -9,10 +9,6 @@
   --titol: 'Fredoka', 'Arial Rounded MT Bold', 'Trebuchet MS', sans-serif;
   --tinta: #614337;
   --suau: #80664e;
-  --vermell: #a92938;
-  --ombra-vermella: #822838;
-  --vora: #b59571;
-  --crema: #fff1d8;
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { min-width: 300px; min-height: 100vh; margin: 0; }

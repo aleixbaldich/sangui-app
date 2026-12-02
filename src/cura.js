@@ -1,7 +1,7 @@
 import { IDS_JOCS_NOUS } from './jocsNous.js'
 
 export const ENERGIA_PER_MINUT = 5
-export const ENERGIA_DESPERT_PER_HORA = 5
+const ENERGIA_DESPERT_PER_HORA = 5
 export const ENERGIA_MINIMA_DESPERT = 10
 export const DURADA_CONSUM = 2200
 export const COST_JOC = { cursa: 10, skyjump: 10, waterhop: 10,

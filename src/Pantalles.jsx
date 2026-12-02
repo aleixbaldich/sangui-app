@@ -172,8 +172,6 @@ export function PantallaMercat({ partida, compraCura, jocs, enrere, navegacio })
   </>
 }
 
-export const PantallaRebost = PantallaMercat
-
 export function TendaRoba({ partida, compra, equipa, prova, registraDonacio, enrere, navegacio }) {
   const [proposta, posaProposta] = useState(null)
   const [missatge, posaMissatge] = useState('')
@@ -214,8 +212,6 @@ export function TendaRoba({ partida, compra, equipa, prova, registraDonacio, enr
     </Dialeg>}
   </>
 }
-
-export const Botiga = TendaRoba
 
 export function Comunitat({ partida, vota, enrere, navegacio }) {
   const [comparteix, posaComparteix] = useState(false)

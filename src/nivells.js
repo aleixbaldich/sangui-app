@@ -1,4 +1,4 @@
-export const LLINDARS_NIVELL = [0, 50, 120, 220, 360, 550, 800, 1100]
+const LLINDARS_NIVELL = [0, 50, 120, 220, 360, 550, 800, 1100]
 export const XP_LLICO = 30
 export const XP_JOC = { puzle: 10, cursa: 15, skyjump: 15, waterhop: 15 }
 export const XP_OBJECTIU = 60

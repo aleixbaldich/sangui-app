@@ -15,12 +15,6 @@ Obre l’adreça local que indiqui Vite. A macOS o Linux, fes servir `npm` en aq
 
 La [landing del projecte](landing.html) es pot obrir amb `/landing.html`. El joc continua a l’arrel i conserva els enllaços directes a les pantalles. `npm.cmd run build` genera les dues entrades dins de `dist/`.
 
-## Campanya i presentació
-
-- [Dos cartells A3 per imprimir](materials/cartells-sangui.pdf), un per presentar el projecte i un per convidar a consultar els punts de donació.
-- [Diapositiva final editable](materials/sangui-propers-passos.pptx) amb el pressupost orientatiu del pilot i els passos per portar-lo a producció.
-- La missió principal **Dona sang** obre els punts oficials i un recordatori opcional. La data introduïda es desa en aquest navegador i es pot esborrar des del recordatori. El compte es basa en els dos mesos mínims del Banc de Sang per a la sang sencera. L’Àrea Privada del donant permet consultar la data personal.
-
 ## Què es pot provar
 
 - La interfície té escenes planes, objectes tocables, peces a l’armari, prestatges a la botiga i insígnies als Reptes.

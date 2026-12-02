@@ -68,7 +68,7 @@ export const MILLORES_RODES = [
 
 export const PREUS_RODES = [80, 150, 260]
 export const VALOR_GOTA = VALOR_GOTA_CIRCUIT
-export const TEMPS_RELLOTGE = 5
+const TEMPS_RELLOTGE = 5
 const RECOLLIBLES = 20
 const POSICIONS_RELLOTGES = [4, 10, 16]
 export const MAX_GOTES_RODES = (RECOLLIBLES - POSICIONS_RELLOTGES.length) * VALOR_GOTA
@@ -80,7 +80,7 @@ const VELOCITAT_CIM = 105
 const limita = (x, min, max) => Math.max(min, Math.min(max, x))
 const angleNormal = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 
-export function milloresVehicleBuides() {
+function milloresVehicleBuides() {
   return { motor: 0, pneumatics: 0, suspensio: 0, turbo: 0 }
 }
 

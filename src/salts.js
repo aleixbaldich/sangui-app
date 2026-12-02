@@ -1,4 +1,4 @@
-export const AMPLADA_SALT = 360
+const AMPLADA_SALT = 360
 export const ALCADA_SALT = 520
 export const IMPULS_CEL = 650
 export const GRAVETAT_CEL = 1000

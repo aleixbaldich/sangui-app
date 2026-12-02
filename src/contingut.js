@@ -1,4 +1,4 @@
-export const BANC = 'https://www.bancsang.net/ca/'
+const BANC = 'https://www.bancsang.net/ca/'
 export const INFORMACIO_DONACIO = `${BANC}donacions/sang/`
 export const PUNTS_DONACIO = `${INFORMACIO_DONACIO}on/`
 export const AREA_DONANT = `${BANC}area-privada-donant/`
@@ -41,7 +41,7 @@ export const OBJECTIUS_SOLIDARIS = [
     confirmacio: 'He ajudat el meu grup a organitzar una visita a una campanya.',
   },
 ]
-export const PREPARACIO = `${BANC}donacions/sang/abans-de-donar/`
+const PREPARACIO = `${BANC}donacions/sang/abans-de-donar/`
 const PREGUNTES = `${BANC}preguntes-frequents/cat/54/sang`
 const MITES = `${BANC}noticies/1636/7-falses-creences-que-impedeixen-donar-sang`
 const PLASMA = `${BANC}preguntes-frequents/cat/55/plasma`
@@ -333,15 +333,14 @@ export const PECES = [
 export const CATEGORIES = ['Caps', 'Ulls', 'Roba', 'Fons']
 
 export const PODI = [
-  { id: 'lia', nom: 'Lia_G', vots: 1340, color: 'rosa', aspecte: { cap: 'gorra', ulls: 'ulleres' } },
-  { id: 'joan', nom: 'Joan_88', vots: 1850, color: 'groc', aspecte: { cap: 'corona', esquena: 'ales' } },
-  { id: 'marc', nom: 'Marc_BCN', vots: 1100, color: 'lila', aspecte: { cap: 'gorra' } },
+  { id: 'lia', nom: 'Lia_G', vots: 1340, aspecte: { cap: 'gorra', ulls: 'ulleres' } },
+  { id: 'joan', nom: 'Joan_88', vots: 1850, aspecte: { cap: 'corona', esquena: 'ales' } },
+  { id: 'marc', nom: 'Marc_BCN', vots: 1100, aspecte: { cap: 'gorra' } },
 ]
 
 export const JOCS = [
-  { id: 'apren', nom: 'Camí del coneixement', descripcio: 'Avança lliçó a lliçó i posa a prova el que saps.', premi: '+' + PREMI_LLICO + ' per lliçó nova', icona: 'sang', color: 'rosa' },
-  { id: 'cursa', nom: 'Sangui sobre rodes', descripcio: 'Condueix entre turons i recull gotes i rellotges.', premi: '+' + PREMIS_JOC.cursa + ' a la meta i les gotes recollides', icona: 'roda', color: 'verd' },
-  { id: 'puzle', nom: 'Plasma Puzzle', descripcio: 'Memoritza les cartes i troba les parelles.', premi: 'Gotes per tauler resolt', icona: 'aigua', color: 'blau' },
-  { id: 'skyjump', nom: 'Sky Jump', descripcio: 'Puja sense límit i suma un punt per cada núvol nou.', premi: '1 gota per punt', icona: 'estrella', color: 'blau' },
-  { id: 'waterhop', nom: 'Water Hop', descripcio: 'Salta sense límit entre nenúfars, cada vegada amb menys temps.', premi: '1 gota per salt', icona: 'aigua', color: 'verd' },
+  { id: 'cursa', nom: 'Sangui sobre rodes' },
+  { id: 'puzle', nom: 'Plasma Puzzle' },
+  { id: 'skyjump', nom: 'Sky Jump' },
+  { id: 'waterhop', nom: 'Water Hop' },
 ]

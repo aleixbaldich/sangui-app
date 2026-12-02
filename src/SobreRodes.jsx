@@ -5,7 +5,7 @@ import { potJugar } from './cura.js'
 import { XP_JOC } from './nivells.js'
 import {
   alturaTerreny, avancaCursa, iniciaCursa, milloresVehicle, MILLORES_RODES, PREUS_RODES,
-  TEMPS_RELLOTGE, TERRENYS, terrenyObert, VEHICLES,
+  TERRENYS, terrenyObert, VEHICLES,
 } from './rodes.js'
 import { PREMIS_JOC } from './estat.js'
 import './rodes.css'
@@ -27,7 +27,7 @@ function Roda({ x, y = 10, r = 10, angle, estils = {} }) {
   </g>
 }
 
-export function Cotxe({ aspecte, girRodes = 0, tipus = 'classic' }) {
+function Cotxe({ aspecte, girRodes = 0, tipus = 'classic' }) {
   if (tipus === 'motocross') {
     return <>
       <Roda x={-20} y={10} r={10} angle={girRodes}/>
